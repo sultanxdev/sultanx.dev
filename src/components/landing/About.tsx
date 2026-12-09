@@ -38,7 +38,7 @@ export default function About() {
             src={heroConfig.avatar}
             alt={about.name}
             sizes="(max-width: 767px) 100vw, 210px"
-            className="border-border aspect-[16/10] w-full rounded-xl border md:aspect-square md:h-[210px] md:w-[210px] dark:border-white/12"
+            className="border-border aspect-square h-auto w-full rounded-xl border md:h-[210px] md:w-[210px] dark:border-white/12"
           />
 
           <div
@@ -65,10 +65,6 @@ export default function About() {
               );
             })}
           </div>
-
-          <p className="text-muted-foreground text-center font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase">
-            {about.location}
-          </p>
         </div>
 
         {/* Right Column — Introduction & Parsona */}

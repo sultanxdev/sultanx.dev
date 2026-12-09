@@ -193,14 +193,27 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Oversized subtle watermark */}
+          {/* Full-width subtle SULTAN watermark with 2px top spacing */}
           <div
             aria-hidden="true"
-            className="pointer-events-none mt-2 flex justify-center overflow-hidden select-none"
+            className="pointer-events-none mt-[2px] w-full pb-2 select-none"
           >
-            <span className="-mb-[0.18em] text-[8.5rem] leading-[0.8] font-black tracking-[-0.04em] text-white/[0.06] md:text-[10.5rem]">
-              SULTAN
-            </span>
+            <svg
+              viewBox="0 0 800 132"
+              className="block h-auto w-full"
+              preserveAspectRatio="xMidYMid meet"
+            >
+              <text
+                x="0"
+                y="120"
+                textLength="800"
+                lengthAdjust="spacingAndGlyphs"
+                className="fill-white/[0.08] font-black"
+                style={{ fontSize: '146px', fontWeight: 900 }}
+              >
+                SULTAN
+              </text>
+            </svg>
           </div>
         </Container>
       </div>

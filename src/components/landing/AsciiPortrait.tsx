@@ -37,7 +37,7 @@ export default function AsciiPortrait({
         fill
         sizes={sizes}
         priority={priority}
-        className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:transform-none"
+        className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:transform-none"
       />
       <div
         aria-hidden="true"
