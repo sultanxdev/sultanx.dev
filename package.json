@@ -13,7 +13,8 @@
     "format:all": "bun run format:prettierrc && bun run format:prettierrcjson",
     "prepare": "husky",
     "knip": "knip",
-    "test-telegram": "bun src/validate/testTelegram.ts"
+    "test-telegram": "bun src/validate/testTelegram.ts",
+    "test-social": "bun src/validate/testSocialCards.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

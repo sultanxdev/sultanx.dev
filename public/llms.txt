@@ -1,24 +1,35 @@
 # Sultan Alam (Shaikh Sultan / @sultanxdev)
 
-> Co-Founder & Full-Stack AI Engineer at Parsona (India). Specializing in distributed backend systems, TypeScript, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and production AI agent workflows.
+> Co-Founder & Full-Stack AI Engineer at Parsona (India, Remote). Specializing in distributed backend systems, TypeScript, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and production AI agent workflows.
 
-## Primary Links
+## Primary Links & Pages
 - Portfolio: https://sultanx.dev
+- Projects & Case Studies: https://sultanx.dev/projects
+- Work Experience: https://sultanx.dev/work-experience
+- Resume / CV: https://sultanx.dev/resume
+- Engineering Blog: https://sultanx.dev/blog
+- Contact / Hire: https://sultanx.dev/contact
 - GitHub: https://github.com/sultanxdev
 - X (Twitter): https://x.com/sultanxdev
 - LinkedIn: https://www.linkedin.com/in/sultanalam436/
 - Current Company (Parsona): https://parsona.live
 - Email: sultanalamdev@gmail.com
 
+## Services & Availability
+- Available for full-stack & AI engineering roles, freelance product builds, and technical consulting (Remote / India).
+- **Full-Stack Web Engineering:** End-to-end SaaS applications with Next.js, TypeScript, Node.js, Prisma, and PostgreSQL.
+- **AI Agent & RAG Systems:** Production AI agents, WhatsApp and voice AI workflows, tool calling, and pgvector retrieval pipelines.
+- **Distributed Backend & Infrastructure:** Event-driven APIs, RabbitMQ and Redis queuing, webhook reliability, observability, Docker, AWS, and Cloudflare Workers.
+
 ## Experience
-- **Parsona** — Co-Founder & Full-Stack Engineer (March 2026 – Present, Remote, India): AI-native customer communication workspace unifying multi-channel inbox, voice, shared customer context, and agent orchestration (`Next.js`, `TypeScript`, `Node.js`, `PostgreSQL`, `Prisma`, `Redis`, `RabbitMQ`, `Cloudflare Workers`, `AWS`, `Docker`).
-- **Devplex AI** — Full Stack Engineer Intern (January 2025 – March 2025, Remote, India): Built React/Tailwind UI, Express/Node APIs, and Google Gemini AI integrations.
+- **Parsona** — Co-Founder & Full-Stack Engineer (March 2026 – Present, Remote, India): Building an AI-native customer communication workspace unifying multi-channel inbox, voice, shared customer context, and agent orchestration (`Next.js`, `TypeScript`, `Node.js`, `PostgreSQL`, `Prisma`, `Redis`, `RabbitMQ`, `Cloudflare Workers`, `AWS`, `Docker`).
+- **Devplex AI** — Full Stack Engineer Intern (January 2025 – March 2025, Remote, India): Built React and Tailwind CSS interfaces, Express/Node.js APIs, and Google Gemini AI integrations.
 
 ## Featured Projects
-- **Zyvan** (https://www.zyvan.dev | https://github.com/sultanxdev/zyvan | https://sultanx.dev/projects/zyvan): Reliable webhook delivery infrastructure with durable ingestion, idempotent processing, retries, failure recovery, and replay.
-- **Dermo** (https://dermoai.in | https://github.com/sultanxdev/dermo | https://sultanx.dev/projects/dermo): Managed AI employee for clinics handling WhatsApp patient enquiries with RAG, lead qualification, appointments, and staff handoff.
-- **Sendry** (https://sendry.in | https://github.com/sultanxdev/sendry | https://sultanx.dev/projects/sendry): Event-driven API observability platform using RabbitMQ buffering, MongoDB raw logs, PostgreSQL analytics, dead-letter queues, and circuit breakers.
-- **InterviewMate** (https://interviewmate-xi.vercel.app/ | https://github.com/sultanxdev/interviewmate | https://sultanx.dev/projects/interviewmate): Voice-first AI mock interview simulator with live Vapi voice sessions and async Gemini evaluation.
+- **Zyvan** (Live: https://www.zyvan.dev | Code: https://github.com/sultanxdev/zyvan | Case Study: https://sultanx.dev/projects/zyvan): Webhook reliability infrastructure built with durable ingestion, idempotent event processing, exponential retries, failure recovery, and event replay.
+- **Dermo** (Live: https://dermoai.in | Code: https://github.com/sultanxdev/dermo | Case Study: https://sultanx.dev/projects/dermo): Managed AI employee for medical clinics handling WhatsApp patient enquiries using RAG knowledge retrieval, lead qualification, appointment scheduling, and human staff handoff.
+- **Sendry** (Live: https://sendry.in | Code: https://github.com/sultanxdev/sendry | Case Study: https://sultanx.dev/projects/sendry): Event-driven API observability platform combining RabbitMQ buffering, MongoDB raw request logs, PostgreSQL analytics, dead-letter queues, and circuit breakers.
+- **InterviewMate** (Live: https://interviewmate-xi.vercel.app/ | Code: https://github.com/sultanxdev/interviewmate | Case Study: https://sultanx.dev/projects/interviewmate): Voice-first AI mock interview simulator pairing live Vapi voice sessions with asynchronous Google Gemini evaluation.
 
 ## Core Technologies
 - Frontend: TypeScript, React, Next.js, Tailwind CSS, Shadcn UI, Framer Motion, TanStack Query, Zustand

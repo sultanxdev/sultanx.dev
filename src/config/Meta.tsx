@@ -205,6 +205,62 @@ export const pageMetadata: Record<string, PageMeta> = {
     ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary',
   },
+
+  // Blog index page
+  '/blog': {
+    title: `Blog — Engineering Notes by Sultan Alam`,
+    description:
+      'Technical articles and architecture notes by Sultan Alam on Next.js, TypeScript, distributed backend systems, PostgreSQL, Redis, RabbitMQ, and AI agent engineering.',
+    keywords: [
+      'Sultan Alam blog',
+      'full stack engineering blog',
+      'AI engineering articles',
+      'Next.js architecture',
+      'distributed systems notes',
+    ],
+    ogImage: '/meta/twitter-card.png',
+    twitterCard: 'summary_large_image',
+  },
+
+  // Journey page
+  '/journey': {
+    title: `Journey — Sultan Alam`,
+    description:
+      'Timeline of Sultan Alam’s software engineering journey, milestones, open-source builds, and AI systems work.',
+    keywords: ['Sultan Alam journey', 'software engineer timeline', 'sultanxdev'],
+    ogImage: '/meta/twitter-card.png',
+    twitterCard: 'summary',
+  },
+
+  // Certificates page
+  '/journey/certificates': {
+    title: `Certificates — Sultan Alam`,
+    description:
+      'Verified technical certifications and credentials earned by Sultan Alam in full-stack development, cloud, and AI.',
+    keywords: ['Sultan Alam certificates', 'developer certifications'],
+    ogImage: '/meta/twitter-card.png',
+    twitterCard: 'summary',
+  },
+
+  // Gears page
+  '/gears': {
+    title: `Gears & Tools — Sultan Alam`,
+    description:
+      'Hardware, developer tools, browser extensions, and software stack used daily by Sultan Alam.',
+    keywords: ['Sultan Alam gear', 'developer setup', 'software tools'],
+    ogImage: '/meta/twitter-card.png',
+    twitterCard: 'summary',
+  },
+
+  // Setup page
+  '/setup': {
+    title: `Dev Setup — Sultan Alam`,
+    description:
+      'Editor, terminal, and workstation configuration used by Sultan Alam for full-stack and AI engineering.',
+    keywords: ['Sultan Alam setup', 'VS Code setup', 'developer workstation'],
+    ogImage: '/meta/twitter-card.png',
+    twitterCard: 'summary',
+  },
 };
 
 // Helper function to get metadata for a specific page

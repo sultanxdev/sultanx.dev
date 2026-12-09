@@ -81,6 +81,45 @@ export default function PersonJsonLd() {
           '@type': 'Country',
           name: 'India',
         },
+        hasOccupation: {
+          '@type': 'Occupation',
+          name: 'Full-Stack & AI Software Engineer',
+          occupationLocation: {
+            '@type': 'Country',
+            name: 'India',
+          },
+          skills:
+            'TypeScript, React, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, Docker, AI Agents, RAG',
+        },
+        makesOffer: [
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Full-Stack Web Application Development',
+              description:
+                'End-to-end product engineering with Next.js, TypeScript, Node.js, and PostgreSQL.',
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'AI Agent & RAG Systems Engineering',
+              description:
+                'Production AI agents, WhatsApp/voice assistants, tool calling, and retrieval-augmented generation workflows.',
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Distributed Backend & Webhook Infrastructure',
+              description:
+                'Event-driven APIs, durable queues with RabbitMQ and Redis, observability, and cloud deployment on AWS and Cloudflare.',
+            },
+          },
+        ],
       },
       {
         '@type': 'ItemList',
