@@ -1,392 +1,589 @@
 'use client';
 
+import type {
+  GitHubCommitSummary,
+  GitHubContributionItem,
+  GitHubRepoSummary,
+} from '@/app/api/github-activity/route';
 import { githubConfig } from '@/config/Github';
+import {
+  ArrowUpRight,
+  Box,
+  GitBranch,
+  GitCommitHorizontal,
+  Star,
+  Terminal,
+} from 'lucide-react';
 import { useTheme } from 'next-themes';
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 import Container from '../common/Container';
 import GithubIcon from '../svgs/Github';
-import { Button } from '../ui/button';
 
-// Hook to measure container width for responsive graph sizing
-function useContainerWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+type PeriodRange = 'last12' | 'thisYear';
 
-  const measure = useCallback(() => {
-    if (ref.current) {
-      setWidth(ref.current.getBoundingClientRect().width);
-    }
-  }, []);
-
-  useEffect(() => {
-    measure();
-    const observer = new ResizeObserver(() => measure());
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [measure]);
-
-  return { ref, width };
+interface GitHubActivityPayload {
+  username: string;
+  year: number;
+  publicRepos: number | null;
+  lastYearContributions: GitHubContributionItem[];
+  thisYearContributions: GitHubContributionItem[];
+  recentCommits: GitHubCommitSummary[];
+  topRepositories: GitHubRepoSummary[];
 }
 
-const ActivityCalendar = dynamic(
-  () => import('react-activity-calendar').then((mod) => mod.default),
-  { ssr: false },
-);
+const HEATMAP_DARK = [
+  '#18181b',
+  '#0e4429',
+  '#006d32',
+  '#26a641',
+  '#39d353',
+];
 
-type ContributionItem = {
-  date: string;
-  count: number;
-  level: 0 | 1 | 2 | 3 | 4;
-};
+const HEATMAP_LIGHT = [
+  '#ebedf0',
+  '#9be9a8',
+  '#40c463',
+  '#30a14e',
+  '#216e39',
+];
 
-// Filter contributions to a specific year
-function filterByYear(
-  contributions: ContributionItem[],
-  year: number,
-): ContributionItem[] {
-  return contributions.filter((item) => {
-    const itemYear = new Date(item.date).getFullYear();
-    return itemYear === year;
+function formatRelativeDate(isoDate: string): string {
+  const ts = new Date(isoDate).getTime();
+  if (Number.isNaN(ts)) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHours = Math.floor(diffMin / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 30) return `${diffDays}d ago`;
+  return new Date(isoDate).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
   });
 }
 
-// Filter contributions to the last 365 days
-function filterLastYear(contributions: ContributionItem[]): ContributionItem[] {
-  const oneYearAgo = new Date();
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-
-  return contributions.filter((item) => {
-    const itemDate = new Date(item.date);
-    return itemDate >= oneYearAgo;
-  });
-}
-
-// Year dropdown component
-function YearSelector({
-  selectedYear,
-  onYearChange,
-  years,
+function ContributionHeatmap({
+  contributions,
+  isDark,
 }: {
-  selectedYear: string;
-  onYearChange: (year: string) => void;
-  years: string[];
+  contributions: GitHubContributionItem[];
+  isDark: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState<{
+    item: GitHubContributionItem;
+    x: number;
+    y: number;
+  } | null>(null);
 
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setOpen(false);
+  const { weeks, monthLabels, svgWidth, svgHeight, step, block, leftPad, topPad } =
+    useMemo(() => {
+      if (contributions.length === 0) {
+        return {
+          weeks: [] as Array<Array<GitHubContributionItem | null>>,
+          monthLabels: [] as Array<{ label: string; weekIdx: number }>,
+          svgWidth: 720,
+          svgHeight: 112,
+          step: 13,
+          block: 10,
+          leftPad: 28,
+          topPad: 18,
+        };
       }
-    }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, []);
+
+      const firstDay = new Date(`${contributions[0].date}T00:00:00Z`).getUTCDay();
+      const padded: Array<GitHubContributionItem | null> = [
+        ...new Array<null>(firstDay).fill(null),
+        ...contributions,
+      ];
+
+      const weekCols: Array<Array<GitHubContributionItem | null>> = [];
+      for (let i = 0; i < padded.length; i += 7) {
+        weekCols.push(padded.slice(i, i + 7));
+      }
+
+      const months: Array<{ label: string; weekIdx: number }> = [];
+      let lastMonth = -1;
+      weekCols.forEach((col, weekIdx) => {
+        const firstReal = col.find((c) => c !== null);
+        if (!firstReal) return;
+        const m = new Date(`${firstReal.date}T00:00:00Z`).getUTCMonth();
+        if (m !== lastMonth) {
+          lastMonth = m;
+          months.push({ label: githubConfig.months[m], weekIdx });
+        }
+      });
+
+      const blockSize = 10;
+      const gap = 3;
+      const cellStep = blockSize + gap;
+      const padLeft = 28;
+      const padTop = 18;
+      return {
+        weeks: weekCols,
+        monthLabels: months,
+        svgWidth: padLeft + weekCols.length * cellStep,
+        svgHeight: padTop + 7 * cellStep + 2,
+        step: cellStep,
+        block: blockSize,
+        leftPad: padLeft,
+        topPad: padTop,
+      };
+    }, [contributions]);
+
+  const palette = isDark ? HEATMAP_DARK : HEATMAP_LIGHT;
+
+  if (contributions.length === 0) {
+    return (
+      <p className="text-muted-foreground py-8 text-center text-xs">
+        Contribution graph unavailable right now.
+      </p>
+    );
+  }
 
   return (
-    <div className="relative" ref={dropdownRef}>
-      <button
-        onClick={() => setOpen(!open)}
-        className="border-border bg-background hover:bg-accent text-foreground inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
-      >
-        {selectedYear === 'current' ? 'Current' : selectedYear}
+    <div className="relative">
+      <div className="w-full overflow-x-auto pb-1">
         <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+          className="block h-auto min-w-[640px] w-full select-none"
+          role="img"
+          aria-label="GitHub contribution heatmap"
         >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
-
-      {open && (
-        <div className="border-border bg-background absolute right-0 z-50 mt-1 min-w-[120px] overflow-hidden rounded-lg border shadow-lg">
-          {years.map((year) => (
-            <button
-              key={year}
-              onClick={() => {
-                onYearChange(year);
-                setOpen(false);
-              }}
-              className={`hover:bg-accent flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left text-sm transition-colors ${selectedYear === year
-                ? 'text-primary font-medium'
-                : 'text-foreground'
-                }`}
+          {/* Month labels */}
+          {monthLabels.map((m) => (
+            <text
+              key={`${m.label}-${m.weekIdx}`}
+              x={leftPad + m.weekIdx * step}
+              y={10}
+              fontSize={9}
+              className="fill-muted-foreground"
             >
-              {year === 'current' ? 'Current' : year}
-              {selectedYear === year && (
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  className="text-primary"
-                >
-                  <path d="M5 12l5 5L20 7" />
-                </svg>
-              )}
-            </button>
+              {m.label}
+            </text>
           ))}
+
+          {/* Weekday labels */}
+          {[
+            { label: 'Mon', row: 1 },
+            { label: 'Wed', row: 3 },
+            { label: 'Fri', row: 5 },
+          ].map(({ label, row }) => (
+            <text
+              key={label}
+              x={0}
+              y={topPad + row * step + 8}
+              fontSize={9}
+              className="fill-muted-foreground"
+            >
+              {label}
+            </text>
+          ))}
+
+          {/* Intensity cells */}
+          {weeks.map((week, wIdx) =>
+            week.map((item, dIdx) => {
+              if (!item) return null;
+              return (
+                <rect
+                  key={item.date}
+                  x={leftPad + wIdx * step}
+                  y={topPad + dIdx * step}
+                  width={block}
+                  height={block}
+                  rx={2}
+                  ry={2}
+                  fill={palette[item.level]}
+                  className="cursor-pointer transition-opacity duration-150 hover:opacity-80"
+                  onMouseEnter={(e) =>
+                    setHovered({
+                      item,
+                      x: e.clientX,
+                      y: e.clientY,
+                    })
+                  }
+                  onMouseMove={(e) =>
+                    setHovered({
+                      item,
+                      x: e.clientX,
+                      y: e.clientY,
+                    })
+                  }
+                  onMouseLeave={() => setHovered(null)}
+                />
+              );
+            }),
+          )}
+        </svg>
+      </div>
+
+      {hovered && (
+        <div
+          role="tooltip"
+          style={{ left: hovered.x + 12, top: hovered.y - 34 }}
+          className="pointer-events-none fixed z-50 rounded-md border border-white/10 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-zinc-100 shadow-lg"
+        >
+          <span className="font-semibold">{hovered.item.count}</span>{' '}
+          {hovered.item.count === 1 ? 'contribution' : 'contributions'} on{' '}
+          {hovered.item.date}
         </div>
       )}
     </div>
   );
 }
 
-// Number of weeks in a full year of contributions
-const WEEKS_IN_YEAR = 53;
-// Rows = 7 days
-//const DAYS_IN_WEEK = 7;
-
-function ResponsiveGraph({
-  contributions,
-  theme,
-}: {
-  contributions: ContributionItem[];
-  theme: string | undefined;
-}) {
-  const { ref, width } = useContainerWidth();
-
-  // Calculate responsive block size based on available width
-  // We subtract padding (p-4 on mobile = 32px, p-6 on desktop = 48px) and some margin for labels
-  const padding = width < 500 ? 32 : 48;
-  const labelSpace = width < 400 ? 0 : 28; // space for weekday labels on the left
-  const availableWidth = Math.max(width - padding - labelSpace, 100);
-
-  // Calculate block size and margin that fits all 53 weeks
-  // totalWidth = WEEKS * (blockSize + blockMargin) - blockMargin
-  // So: blockSize + blockMargin = availableWidth / WEEKS (approximately)
-  const cellTotal = availableWidth / WEEKS_IN_YEAR;
-
-  // Keep a ratio of ~3:1 for block:margin
-  let blockMargin = Math.max(Math.floor(cellTotal / 4), 1);
-  let blockSize = Math.max(Math.floor(cellTotal - blockMargin), 2);
-
-  // Cap at reasonable max sizes
-  blockSize = Math.min(blockSize, 11);
-  blockMargin = Math.min(blockMargin, 4);
-
-  // Font size scales with block size
-  const fontSize = blockSize <= 4 ? 7 : blockSize <= 6 ? 8 : 10;
-  const isMobile = width > 0 && width < 500;
-
-  // Don't render until we have a width measurement
-  if (width === 0) {
-    return (
-      <div ref={ref} className="relative w-full">
-        <div className="bg-background/50 relative rounded-lg border border-dashed border-black/20 p-4 backdrop-blur-sm sm:p-6 dark:border-white/10">
-          <div className="flex items-center justify-center py-8">
-            <div className="border-primary mx-auto h-6 w-6 animate-spin rounded-full border-2 border-t-transparent"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div ref={ref} className="relative w-full overflow-hidden">
-      <div className="bg-background/50 relative flex w-full justify-center rounded-lg border border-dashed border-black/20 p-3 backdrop-blur-sm sm:p-6 dark:border-white/10">
-        <div className="flex w-full items-center justify-center overflow-x-auto">
-          <ActivityCalendar
-            data={contributions}
-            blockSize={blockSize}
-            blockMargin={blockMargin}
-            fontSize={fontSize}
-            colorScheme={theme === 'dark' ? 'dark' : 'light'}
-            maxLevel={githubConfig.maxLevel}
-            hideTotalCount={true}
-            hideColorLegend={isMobile}
-            hideMonthLabels={false}
-            theme={githubConfig.theme}
-            labels={{
-              months: githubConfig.months,
-              weekdays: isMobile ? ['', '', '', '', '', '', ''] : githubConfig.weekdays,
-              totalCount: githubConfig.totalCountLabel,
-            }}
-            style={{
-              color: 'rgb(139, 148, 158)',
-            }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Github() {
-  const [allContributions, setAllContributions] = useState<ContributionItem[]>(
-    [],
-  );
-  const [contributions, setContributions] = useState<ContributionItem[]>([]);
-  const [totalContributions, setTotalContributions] = useState<number>(0);
+  const [activity, setActivity] = useState<GitHubActivityPayload | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
-  const [selectedYear, setSelectedYear] = useState<string>('current');
-  const { theme } = useTheme();
-
-  const currentYear = new Date().getFullYear();
-  // Generate years from currentYear down to the year the account started (2025)
-  const availableYears = ['current'];
-  for (let y = currentYear; y >= 2025; y--) {
-    availableYears.push(String(y));
-  }
+  const [period, setPeriod] = useState<PeriodRange>('last12');
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme !== 'light';
 
   useEffect(() => {
-    async function fetchData() {
+    let active = true;
+    async function load() {
       try {
         setIsLoading(true);
-        const response = await fetch(
-          `/api/github-contributions?username=${githubConfig.username}`,
+        setHasError(false);
+        const res = await fetch(
+          `/api/github-activity?username=${githubConfig.username}`,
         );
-        // jogruber API returns: { contributions: [{date, count, level}], total: number }
-        const data: {
-          contributions?: { date: string; count: number; level: number }[];
-          total?: number;
-        } = await response.json();
-
-        if (data?.contributions && Array.isArray(data.contributions)) {
-          const validContributions = data.contributions
-            .filter(
-              (item) =>
-                typeof item === 'object' &&
-                item !== null &&
-                'date' in item &&
-                'count' in item &&
-                'level' in item,
-            )
-            .map((item) => ({
-              date: String(item.date),
-              count: Number(item.count || 0),
-              level: Math.min(
-                4,
-                Math.max(0, Number(item.level || 0)),
-              ) as ContributionItem['level'],
-            }));
-
-          if (validContributions.length > 0) {
-            setAllContributions(validContributions);
-
-            // Default to "current" — last 365 days
-            const filtered = filterLastYear(validContributions);
-            setContributions(filtered);
-
-            const total = filtered.reduce((sum, item) => sum + item.count, 0);
-            setTotalContributions(total);
-          } else {
-            setHasError(true);
-          }
-        } else {
-          setHasError(true);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as GitHubActivityPayload;
+        if (active) setActivity(data);
       } catch (err) {
-        console.error('Failed to fetch GitHub contributions:', err);
-        setHasError(true);
+        console.error('Failed to fetch GitHub activity:', err);
+        if (active) setHasError(true);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     }
-
-    fetchData();
+    load();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // When year changes, re-filter contributions
-  useEffect(() => {
-    if (allContributions.length === 0) return;
+  const activeContributions = useMemo(() => {
+    if (!activity) return [];
+    return period === 'last12'
+      ? activity.lastYearContributions
+      : activity.thisYearContributions;
+  }, [activity, period]);
 
-    let filtered: ContributionItem[];
-    if (selectedYear === 'current') {
-      filtered = filterLastYear(allContributions);
-    } else {
-      filtered = filterByYear(allContributions, Number(selectedYear));
-    }
+  const totalContributions = useMemo(
+    () => activeContributions.reduce((sum, c) => sum + c.count, 0),
+    [activeContributions],
+  );
 
-    setContributions(filtered);
-    const total = filtered.reduce((sum, item) => sum + item.count, 0);
-    setTotalContributions(total);
-  }, [selectedYear, allContributions]);
+  const weekCount = useMemo(() => {
+    if (activeContributions.length === 0) return 0;
+    return Math.ceil(activeContributions.length / 7);
+  }, [activeContributions.length]);
+
+  const recentCommits = activity?.recentCommits ?? [];
+  const topRepos = activity?.topRepositories ?? [];
+  const palette = isDark ? HEATMAP_DARK : HEATMAP_LIGHT;
 
   return (
-    <Container className="mt-20">
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <Container id="github" className="mt-20">
+      <div className="space-y-4">
+        {/* 1. Header */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-foreground text-2xl font-bold">
-              {githubConfig.title}
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              <b>{githubConfig.username}</b>&apos;s {githubConfig.subtitle}
+            <p className="text-muted-foreground font-mono text-[11px] font-semibold tracking-[0.12em] uppercase">
+              Open Source / Development
             </p>
-            {!isLoading && !hasError && totalContributions > 0 && (
-              <p className="text-primary mt-1 text-sm font-medium">
-                Total:{' '}
-                <span className="font-black">
-                  {totalContributions.toLocaleString()}
-                </span>{' '}
-                contributions
-                {selectedYear !== 'current' && ` in ${selectedYear}`}
+            <h2 className="text-foreground mt-1 text-2xl font-bold tracking-tight sm:text-[1.7rem]">
+              GitHub Activity
+              <span className="text-emerald-500">.</span>
+            </h2>
+            <p className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
+              @{githubConfig.username} &middot; Building consistently, in public.
+            </p>
+          </div>
+
+          <a
+            href={`https://github.com/${githubConfig.username}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border-border bg-card text-foreground hover:bg-accent inline-flex w-fit items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors"
+          >
+            <span className="size-3.5 shrink-0">
+              <GithubIcon />
+            </span>
+            <span>View on GitHub</span>
+            <ArrowUpRight className="text-muted-foreground size-3.5" />
+          </a>
+        </div>
+
+        {/* 2. Three Compact Summary Cards */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+              <Terminal className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-foreground text-lg leading-tight font-bold tabular-nums">
+                {isLoading
+                  ? '—'
+                  : totalContributions > 0
+                    ? totalContributions.toLocaleString()
+                    : '—'}
               </p>
+              <p className="text-muted-foreground truncate text-xs">
+                {period === 'last12'
+                  ? 'Contributions (last 12 months)'
+                  : `Contributions (${activity?.year ?? new Date().getFullYear()})`}
+              </p>
+            </div>
+          </div>
+
+          <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+              <Box className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-foreground text-lg leading-tight font-bold tabular-nums">
+                {isLoading
+                  ? '—'
+                  : activity?.publicRepos !== null &&
+                      activity?.publicRepos !== undefined
+                    ? activity.publicRepos
+                    : '—'}
+              </p>
+              <p className="text-muted-foreground truncate text-xs">
+                Public repositories
+              </p>
+            </div>
+          </div>
+
+          <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+              <GitCommitHorizontal className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-foreground text-lg leading-tight font-bold tabular-nums">
+                {isLoading ? '—' : recentCommits.length}
+              </p>
+              <p className="text-muted-foreground truncate text-xs">
+                Recent commits
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. Large Contribution Heatmap Card */}
+        <div className="border-border rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-foreground text-sm font-semibold">
+              Contribution activity
+            </h3>
+
+            <div
+              role="group"
+              aria-label="Contribution range"
+              className="border-border bg-background/70 inline-flex items-center rounded-lg border p-0.5 dark:border-white/[0.08] dark:bg-[#0b0b0d]"
+            >
+              <button
+                type="button"
+                onClick={() => setPeriod('last12')}
+                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  period === 'last12'
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Last 12 months
+              </button>
+              <button
+                type="button"
+                onClick={() => setPeriod('thisYear')}
+                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  period === 'thisYear'
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                This year
+              </button>
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="flex items-center justify-center py-10">
+              <div className="border-primary size-6 animate-spin rounded-full border-2 border-t-transparent" />
+            </div>
+          ) : hasError && activeContributions.length === 0 ? (
+            <div className="py-8 text-center">
+              <p className="text-muted-foreground text-xs">
+                {githubConfig.errorState.title}.{' '}
+                <a
+                  href={`https://github.com/${githubConfig.username}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-foreground underline"
+                >
+                  View profile
+                </a>
+              </p>
+            </div>
+          ) : (
+            <ContributionHeatmap
+              contributions={activeContributions}
+              isDark={isDark}
+            />
+          )}
+
+          <div className="text-muted-foreground mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex items-center gap-1.5">
+              <span>Less</span>
+              {palette.map((color, idx) => (
+                <span
+                  key={idx}
+                  className="inline-block size-2.5 rounded-[2px]"
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+              <span>More</span>
+            </div>
+            <span className="tabular-nums">
+              {weekCount > 0 ? `${weekCount} weeks · ` : ''}
+              {totalContributions.toLocaleString()} contributions
+            </span>
+          </div>
+        </div>
+
+        {/* 4. Bottom 65% / 35% Layout: Recent Public Commits + Top Repositories */}
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
+          {/* Left 65%: Recent Public Commits */}
+          <div className="border-border flex flex-col rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-foreground text-sm font-semibold">
+                  Recent Public Commits
+                </h3>
+                <p className="text-muted-foreground text-xs">
+                  Latest public development activity
+                </p>
+              </div>
+              <a
+                href={`https://github.com/${githubConfig.username}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:text-emerald-400 inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors"
+              >
+                <span>View all commits</span>
+                <ArrowUpRight className="size-3.5" />
+              </a>
+            </div>
+
+            {isLoading ? (
+              <div className="flex flex-1 items-center justify-center py-8">
+                <div className="border-primary size-5 animate-spin rounded-full border-2 border-t-transparent" />
+              </div>
+            ) : recentCommits.length === 0 ? (
+              <p className="text-muted-foreground py-6 text-xs">
+                No recent public commits returned by GitHub API right now.
+              </p>
+            ) : (
+              <div className="divide-border/70 divide-y dark:divide-white/[0.06]">
+                {recentCommits.map((commit) => (
+                  <a
+                    key={commit.sha}
+                    href={commit.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 py-2.5 first:pt-1 last:pb-0"
+                  >
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+                      <GitCommitHorizontal className="size-3.5" />
+                    </span>
+
+                    <span className="text-foreground/90 hidden w-24 shrink-0 truncate font-mono text-xs font-medium sm:inline-block">
+                      {commit.repo}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-foreground group-hover:text-emerald-400 truncate text-xs font-medium transition-colors">
+                        {commit.message}
+                      </p>
+                      <div className="text-muted-foreground mt-0.5 flex items-center gap-1.5 font-mono text-[11px]">
+                        <span className="sm:hidden">{commit.repo} &middot;</span>
+                        <span className="inline-flex items-center gap-1 text-emerald-500">
+                          <GitBranch className="size-3" />
+                          {commit.branch}
+                        </span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span>{commit.shortSha}</span>
+                      </div>
+                    </div>
+
+                    <span className="text-muted-foreground shrink-0 text-[11px] tabular-nums">
+                      {formatRelativeDate(commit.date)}
+                    </span>
+                  </a>
+                ))}
+              </div>
             )}
           </div>
 
-          {/* Year Selector */}
-          {!isLoading && !hasError && (
-            <YearSelector
-              selectedYear={selectedYear}
-              onYearChange={setSelectedYear}
-              years={availableYears}
-            />
-          )}
-        </div>
-
-        {/* Content */}
-        {isLoading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="text-center">
-              <div className="border-primary mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"></div>
-              <p className="text-muted-foreground text-sm">
-                {githubConfig.loadingState.description}
+          {/* Right 35%: Top Repositories */}
+          <div className="border-border flex flex-col rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="mb-3">
+              <h3 className="text-foreground text-sm font-semibold">
+                Top Repositories
+              </h3>
+              <p className="text-muted-foreground text-xs">
+                Most active public repositories
               </p>
             </div>
+
+            {isLoading ? (
+              <div className="flex flex-1 items-center justify-center py-8">
+                <div className="border-primary size-5 animate-spin rounded-full border-2 border-t-transparent" />
+              </div>
+            ) : topRepos.length === 0 ? (
+              <p className="text-muted-foreground py-6 text-xs">
+                Public repositories unavailable right now.
+              </p>
+            ) : (
+              <div className="divide-border/70 divide-y dark:divide-white/[0.06]">
+                {topRepos.map((repo) => (
+                  <a
+                    key={repo.fullName}
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start justify-between gap-2.5 py-2.5 first:pt-1 last:pb-0"
+                  >
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <span className="text-muted-foreground mt-0.5 size-4 shrink-0">
+                        <GithubIcon />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-foreground group-hover:text-emerald-400 truncate text-xs font-semibold transition-colors">
+                          {repo.name}
+                        </p>
+                        <p className="text-muted-foreground mt-0.5 line-clamp-1 text-[11px]">
+                          {repo.description || 'Public repository'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 pt-0.5 text-[11px] font-medium tabular-nums">
+                      <Star className="size-3 fill-current" />
+                      {repo.stars}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
-        ) : hasError || contributions.length === 0 ? (
-          <div className="text-muted-foreground border-border rounded-xl border-2 border-dashed p-8 text-center">
-            <div className="bg-muted mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full">
-              <GithubIcon className="h-8 w-8" />
-            </div>
-            <p className="mb-2 font-medium">{githubConfig.errorState.title}</p>
-            <p className="mb-4 text-sm">
-              {githubConfig.errorState.description}
-            </p>
-            <Button variant="outline" asChild>
-              <Link
-                href={`https://github.com/${githubConfig.username}`}
-                className="inline-flex items-center gap-2"
-              >
-                <GithubIcon className="h-4 w-4" />
-                {githubConfig.errorState.buttonText}
-              </Link>
-            </Button>
-          </div>
-        ) : (
-          <ResponsiveGraph
-            contributions={contributions}
-            theme={theme}
-          />
-        )}
+        </div>
       </div>
     </Container>
   );

@@ -8,7 +8,22 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
+        allow: ['/', '/llms.txt'],
+        disallow: ['/api/'],
+      },
+      {
+        userAgent: 'Googlebot',
         allow: '/',
+        disallow: ['/api/'],
+      },
+      {
+        userAgent: 'OAI-SearchBot',
+        allow: ['/', '/llms.txt'],
+        disallow: ['/api/'],
+      },
+      {
+        userAgent: 'PerplexityBot',
+        allow: ['/', '/llms.txt'],
         disallow: ['/api/'],
       },
     ],

@@ -21,7 +21,7 @@ export default function Hero() {
             <AsciiPortrait
               src={avatar}
               alt={name}
-              cellSize={3.4}
+              priority
               sizes="(max-width: 639px) 88px, 196px"
               className="col-start-1 row-start-2 size-[88px] rounded-[14px] border-[1.5px] border-black/15 shadow-md sm:size-[196px] dark:border-white/15"
             />

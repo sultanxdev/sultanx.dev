@@ -1,0 +1,26 @@
+# Sultan Alam (Shaikh Sultan / @sultanxdev)
+
+> Co-Founder & Full-Stack AI Engineer at Parsona (India). Specializing in distributed backend systems, TypeScript, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and production AI agent workflows.
+
+## Primary Links
+- Portfolio: https://sultanx.dev
+- GitHub: https://github.com/sultanxdev
+- X (Twitter): https://x.com/sultanxdev
+- LinkedIn: https://www.linkedin.com/in/sultanalam436/
+- Current Company (Parsona): https://parsona.live
+- Email: sultanalamdev@gmail.com
+
+## Experience
+- **Parsona** — Co-Founder & Full-Stack Engineer (March 2026 – Present, Remote, India): AI-native customer communication workspace unifying multi-channel inbox, voice, shared customer context, and agent orchestration (`Next.js`, `TypeScript`, `Node.js`, `PostgreSQL`, `Prisma`, `Redis`, `RabbitMQ`, `Cloudflare Workers`, `AWS`, `Docker`).
+- **Devplex AI** — Full Stack Engineer Intern (January 2025 – March 2025, Remote, India): Built React/Tailwind UI, Express/Node APIs, and Google Gemini AI integrations.
+
+## Featured Projects
+- **Zyvan** (https://www.zyvan.dev | https://github.com/sultanxdev/zyvan | https://sultanx.dev/projects/zyvan): Reliable webhook delivery infrastructure with durable ingestion, idempotent processing, retries, failure recovery, and replay.
+- **Dermo** (https://dermoai.in | https://github.com/sultanxdev/dermo | https://sultanx.dev/projects/dermo): Managed AI employee for clinics handling WhatsApp patient enquiries with RAG, lead qualification, appointments, and staff handoff.
+- **Sendry** (https://sendry.in | https://github.com/sultanxdev/sendry | https://sultanx.dev/projects/sendry): Event-driven API observability platform using RabbitMQ buffering, MongoDB raw logs, PostgreSQL analytics, dead-letter queues, and circuit breakers.
+- **InterviewMate** (https://interviewmate-xi.vercel.app/ | https://github.com/sultanxdev/interviewmate | https://sultanx.dev/projects/interviewmate): Voice-first AI mock interview simulator with live Vapi voice sessions and async Gemini evaluation.
+
+## Core Technologies
+- Frontend: TypeScript, React, Next.js, Tailwind CSS, Shadcn UI, Framer Motion, TanStack Query, Zustand
+- Backend & Data: Node.js, Express, Socket.IO, Prisma, PostgreSQL, MongoDB, Redis, RabbitMQ, pgvector
+- Cloud & AI: AWS (EC2, S3, RDS), Cloudflare Workers, Docker, GitHub Actions, OpenAI API, Google Gemini API, LangChain, RAG, Tool Calling

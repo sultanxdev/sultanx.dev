@@ -10,6 +10,9 @@ export interface Project {
   details: boolean;
   projectDetailsPageSlug: string;
   isWorking: boolean;
+  category?: string;
+  year?: string;
+  challenge?: string;
 }
 
 export interface ProjectCaseStudyFrontmatter {

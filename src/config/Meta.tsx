@@ -13,8 +13,8 @@ export interface PageMeta {
 export const siteConfig = {
   name: heroConfig.name,
   title: `${heroConfig.name} | Full Stack & AI Engineer`,
-  description: `${heroConfig.name} is a Full Stack & AI Engineer specializing in TypeScript, React, Next.js, Node.js, AWS, and PostgreSQL. Building scalable, production-ready web applications with clean architecture and strong UI quality.`,
-  url: 'https://www.sultanx.dev',
+  description: `${heroConfig.name} (Shaikh Sultan / @sultanxdev) is Co-Founder at Parsona and a Full-Stack & AI Engineer specializing in TypeScript, React, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and AI agent systems.`,
+  url: (process.env.NEXT_PUBLIC_URL || 'https://sultanx.dev').replace(/\/$/, ''),
   ogImage: '/meta/opengraph-image.png',
   author: {
     name: about.name,
@@ -25,16 +25,19 @@ export const siteConfig = {
   },
   keywords: [
     'Sultan Alam',
+    'Shaikh Sultan',
     'sultanxdev',
+    'Parsona',
     'Full Stack Engineer',
-    'Full Stack Developer',
+    'AI Engineer',
+    'Full Stack Developer India',
     'React developer',
     'Next.js developer',
     'TypeScript developer',
     'Node.js developer',
-    'web development',
-    'portfolio',
-    'software engineer India',
+    'Webhook Infrastructure',
+    'Distributed Systems',
+    'AI Agents & RAG',
   ],
 };
 
@@ -97,18 +100,18 @@ export const pageMetadata: Record<string, PageMeta> = {
 
   // Projects page
   '/projects': {
-    title: `Sultan Alam — Projects Portfolio | Full Stack Web Apps`,
+    title: `Sultan Alam — Projects Portfolio | Full Stack & AI Systems`,
     description:
-      'Browse Sultan Alam\'s portfolio of full-stack projects — including Sendry (API observability), InterviewMate (AI interviews), Waani (voice AI), and Zyvan (webhook infrastructure).',
+      'Browse Sultan Alam\'s portfolio of full-stack & AI engineering projects — including Zyvan (webhook infrastructure), Dermo (clinic AI employee), Sendry (API observability), and InterviewMate (voice AI).',
     keywords: [
       'Sultan Alam projects',
       'full stack projects portfolio',
       'React Next.js projects',
       'Node.js projects',
+      'Zyvan',
+      'Dermo',
       'Sendry',
       'InterviewMate',
-      'Waani',
-      'Zyvan',
       'web app projects India',
       'software engineer portfolio',
     ],
@@ -219,12 +222,29 @@ export function generateMetadata(pathname: string) {
 
   return {
     metadataBase: new URL(siteConfig.url),
+    applicationName: `${siteConfig.name} Portfolio`,
     title: pageMeta.title,
     description: pageMeta.description,
     keywords: pageMeta.keywords?.join(', '),
     authors: [{ name: siteConfig.author.name, url: siteConfig.url }],
     creator: siteConfig.author.name,
     publisher: siteConfig.author.name,
+    category: 'technology',
+    icons: {
+      icon: [
+        { url: '/icon.png', type: 'image/png', sizes: '96x96' },
+        { url: '/assets/favicon.ico', sizes: '32x32' },
+      ],
+      shortcut: ['/assets/favicon.ico'],
+      apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? {
+          verification: {
+            google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+          },
+        }
+      : {}),
     openGraph: {
       type: 'website',
       url: pageUrl,

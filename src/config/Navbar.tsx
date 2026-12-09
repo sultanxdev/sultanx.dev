@@ -20,16 +20,12 @@ export const navbarConfig = {
       href: '/#about',
     },
     {
-      label: 'Work',
-      href: '/work-experience',
-    },
-    // {
-    //   label: 'Blogs',
-    //   href: '/blog',
-    // },
-    {
       label: 'Projects',
-      href: '/projects',
+      href: '/#projects',
+    },
+    {
+      label: 'Experience',
+      href: '/#experience',
     },
   ] as NavItem[],
 };

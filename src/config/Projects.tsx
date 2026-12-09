@@ -53,6 +53,10 @@ export const projects: Project[] = [
     details: true,
     projectDetailsPageSlug: '/projects/zyvan',
     isWorking: false,
+    category: 'Webhook Infrastructure',
+    year: '2026',
+    challenge:
+      'Durable ingestion, backoff retries, DLQ recovery & replay across Receive -> Persist -> Queue -> Deliver.',
   },
   {
     title: 'Dermo',
@@ -80,6 +84,10 @@ export const projects: Project[] = [
     details: true,
     projectDetailsPageSlug: '/projects/dermo',
     isWorking: false,
+    category: 'AI Systems',
+    year: '2026',
+    challenge:
+      'Clinic-verified RAG retrieval, stateful lead qualification, appointment booking & human handoff.',
   },
 
   // ─── LIVE PROJECTS ───────────────────────────────────────────────────
@@ -107,6 +115,10 @@ export const projects: Project[] = [
     details: true,
     projectDetailsPageSlug: '/projects/sendry',
     isWorking: true,
+    category: 'API Observability',
+    year: '2025',
+    challenge:
+      'Async SDK buffering via RabbitMQ with MongoDB raw logs & PostgreSQL pre-aggregated analytics.',
   },
   // 2. InterviewMate — AI interview simulator
   {
@@ -134,6 +146,10 @@ export const projects: Project[] = [
     details: true,
     projectDetailsPageSlug: '/projects/interviewmate',
     isWorking: true,
+    category: 'Voice AI Platform',
+    year: '2025',
+    challenge:
+      'Low-latency live voice streaming separated from deterministic async Gemini scoring pipelines.',
   },
 ];
 // that means this in development phase..
