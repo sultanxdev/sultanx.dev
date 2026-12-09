@@ -8,15 +8,18 @@ import { StackedProjectCard } from './StackedProjectCard';
 
 interface StackedProjectShowcaseProps {
   projects: Project[];
+  subHeading?: string;
+  heading?: string;
 }
 
 /**
- * Scroll-driven sticky stacked project showcase for desktop & tablet,
- * gracefully degrading to a clean vertical card list on mobile and under
- * prefers-reduced-motion without hijacking browser scrolling.
+ * Scroll-driven sticky stacked project showcase for desktop & mobile,
+ * gracefully degrading under prefers-reduced-motion without hijacking scrolling.
  */
 export function StackedProjectShowcase({
   projects,
+  subHeading = 'Featured',
+  heading = 'Projects',
 }: StackedProjectShowcaseProps) {
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
@@ -156,7 +159,7 @@ export function StackedProjectShowcase({
   return (
     <div>
       <div className="mb-6 flex items-end justify-between gap-4">
-        <SectionHeading subHeading="Featured" heading="Projects" />
+        <SectionHeading subHeading={subHeading} heading={heading} />
 
         <div
           aria-label="Featured project index"
