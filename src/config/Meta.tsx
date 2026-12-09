@@ -9,12 +9,20 @@ export interface PageMeta {
   twitterCard?: 'summary' | 'summary_large_image';
 }
 
+const rawSiteUrl = (process.env.NEXT_PUBLIC_URL || '').trim().replace(/\/$/, '');
+const resolvedSiteUrl =
+  !rawSiteUrl ||
+  (process.env.NODE_ENV === 'production' &&
+    /localhost|127\.0\.0\.1/i.test(rawSiteUrl))
+    ? 'https://sultanx.dev'
+    : rawSiteUrl;
+
 // Base site configuration
 export const siteConfig = {
   name: heroConfig.name,
   title: `${heroConfig.name} | Full Stack & AI Engineer`,
   description: `${heroConfig.name} (Shaikh Sultan / @sultanxdev) is Co-Founder at Parsona and a Full-Stack & AI Engineer specializing in TypeScript, React, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and AI agent systems.`,
-  url: (process.env.NEXT_PUBLIC_URL || 'https://sultanx.dev').replace(/\/$/, ''),
+  url: resolvedSiteUrl,
   ogImage: '/meta/twitter-card.png',
   author: {
     name: about.name,
