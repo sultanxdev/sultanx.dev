@@ -32,11 +32,69 @@ export const aboutSkills = [
 ];
 
 export const about = {
+  eyebrow: 'About Me',
+  heading: 'Behind the code.',
   name: 'Sultan Alam',
-  role: 'Co-Founder & Full-Stack Engineer',
-  status: 'Building Parsona',
+  role: 'Full-Stack & AI Engineer',
+  company: 'Co-Founder, Parsona',
+  location: 'India · Remote-friendly',
+  parsona: {
+    label: 'Currently building · Parsona',
+    role: 'Co-Founder & Full-Stack Engineer',
+    description:
+      'An AI layer for customer conversations and business workflows.',
+    logo: '/company/parsona.png',
+    websiteLabel: 'parsona.live',
+    websiteHref: 'https://parsona.live',
+  },
   websiteLabel: 'parsona.live',
   websiteHref: 'https://parsona.live',
   description:
-    "I'm a Full-Stack & AI Engineer focused on taking 0→1 products from architecture to production. Currently co-building Parsona that unifies multi-channel customer conversations, shared context, and AI workflows with reliable backend systems and clean UI.",
+    'I build software end to end—from backend architecture and AI integrations to polished product interfaces. I care about systems that stay useful, understandable, and reliable in real-world use.',
+  philosophy: {
+    eyebrow: 'My Engineering Principles',
+    heading: 'How I Approach Engineering',
+    description:
+      'The principles behind the way I design, build, and ship software.',
+  },
+  principles: [
+    {
+      number: '01',
+      title: 'Own the full stack',
+      description:
+        'Connect data, APIs, and interfaces into one coherent product.',
+    },
+    {
+      number: '02',
+      title: 'Design for failure',
+      description:
+        'Plan for retries, edge cases, idempotency, and observable behavior.',
+    },
+    {
+      number: '03',
+      title: 'Ship with intent',
+      description:
+        'Choose maintainable solutions over unnecessary complexity.',
+    },
+    {
+      number: '04',
+      title: 'Understand first',
+      description:
+        'Clarify user needs, constraints, and success criteria.',
+    },
+    {
+      number: '05',
+      title: 'Build for change',
+      description: 'Keep boundaries clear and code easy to revisit.',
+    },
+    {
+      number: '06',
+      title: 'Validate & iterate',
+      description: 'Test behavior, learn from feedback, and improve.',
+    },
+  ],
+  buildingLoop: {
+    label: 'My Building Loop',
+    steps: ['Understand', 'Design', 'Build', 'Validate', 'Iterate'],
+  },
 };

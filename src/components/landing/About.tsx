@@ -1,6 +1,11 @@
-import { about, aboutSkills } from '@/config/About';
-import { socialLinks } from '@/config/Hero';
+'use client';
+
+import { about } from '@/config/About';
+import { heroConfig, socialLinks } from '@/config/Hero';
+import { ArrowUpRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'next-view-transitions';
+import Image from 'next/image';
 import React from 'react';
 
 import Container from '../common/Container';
@@ -9,110 +14,201 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import AsciiPortrait from './AsciiPortrait';
 
 export default function About() {
+  const prefersReducedMotion = useReducedMotion();
+
+  const revealTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const };
+
   return (
-    <Container id="about" className="mt-6 scroll-mt-24 sm:mt-20">
-      <SectionHeading subHeading="About" heading="Me" />
-      {/* About me */}
-      <div className="mt-5 grid grid-cols-1 gap-y-3.5 md:mt-8 md:flex md:flex-row md:items-stretch md:gap-6">
-        {/* Left column on md+: Animated Canvas2D ASCII Portrait + Quick Links */}
-        <div className="contents md:flex md:w-60 md:shrink-0 md:flex-col md:gap-2.5">
+    <Container id="about" className="mt-10 scroll-mt-24 sm:mt-14">
+      <SectionHeading subHeading={about.eyebrow} heading={about.heading} />
+
+      {/* Main Two-Column Identity & Introduction */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={revealTransition}
+        className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[210px_minmax(0,1fr)] md:items-start md:gap-9"
+      >
+        {/* Left Column — Personal Identity */}
+        <div className="flex flex-col gap-2.5">
           <AsciiPortrait
-            src="/assets/logo.png"
+            src={heroConfig.avatar}
             alt={about.name}
-            sizes="(max-width: 767px) 100vw, 240px"
-            className="col-start-1 row-start-1 h-auto w-full rounded-xl border-[1.5px] md:h-60 md:w-60 md:rounded-md md:border-2"
+            sizes="(max-width: 767px) 100vw, 210px"
+            className="border-border aspect-[16/10] w-full rounded-xl border md:aspect-square md:h-[210px] md:w-[210px] dark:border-white/12"
           />
-          <div className="col-start-1 row-start-5 flex w-full items-center justify-between gap-2 rounded-lg border border-black/10 bg-black/[0.02] px-2.5 py-1.5 md:rounded-md md:px-2 md:py-1.5 dark:border-white/10 dark:bg-white/[0.03]">
-            <div className="flex items-center gap-1">
-              {socialLinks.map((link) => (
-                <Tooltip key={link.name}>
+
+          <div
+            aria-label="Social links"
+            className="border-border flex w-full items-center justify-around gap-1 rounded-lg border bg-zinc-50 px-2.5 py-1.5 md:justify-between dark:border-white/[0.08] dark:bg-[#111113]"
+          >
+            {socialLinks.map((link) => {
+              const isMail = link.href.startsWith('mailto:');
+              return (
+                <Tooltip key={link.name} delayDuration={0}>
                   <TooltipTrigger asChild>
                     <Link
                       href={link.href}
-                      target={
-                        link.href.startsWith('mailto:') ? undefined : '_blank'
-                      }
+                      target={isMail ? undefined : '_blank'}
+                      rel={isMail ? undefined : 'noopener noreferrer'}
                       aria-label={link.name}
-                      className="text-secondary hover:text-foreground inline-flex size-6 items-center justify-center rounded transition-colors hover:bg-black/5 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-50"
+                      className="text-muted-foreground hover:text-foreground inline-flex size-8 items-center justify-center rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/[0.06]"
                     >
                       <span className="size-3.5">{link.icon}</span>
                     </Link>
                   </TooltipTrigger>
-                  <TooltipContent>{link.name}</TooltipContent>
+                  <TooltipContent side="bottom">{link.name}</TooltipContent>
                 </Tooltip>
-              ))}
-            </div>
-            <Link
-              href={about.websiteHref}
-              target="_blank"
-              className="border-border bg-background text-foreground md:text-secondary rounded-md border px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors hover:border-violet-500/45 hover:text-violet-600 md:rounded md:border-0 md:bg-transparent md:px-1.5 md:py-0.5 md:hover:bg-black/5 dark:text-zinc-200 dark:hover:bg-[#1f1f26] dark:hover:text-violet-400 dark:md:text-zinc-400 dark:md:hover:bg-white/10"
-            >
-              {about.websiteLabel} ↗
-            </Link>
+              );
+            })}
           </div>
+
+          <p className="text-muted-foreground text-center font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase">
+            {about.location}
+          </p>
         </div>
 
-        {/* Right column on md+: Bio & Core Stack */}
-        <div className="contents md:flex md:min-w-0 md:flex-1 md:flex-col md:justify-between md:gap-4">
-          <div className="contents md:block">
-            <div className="col-start-1 row-start-2 min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h3 className="text-xl font-bold tracking-tight md:text-2xl">
-                  {about.name}
-                </h3>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-green-500/25 bg-green-500/10 px-2 py-0.5 text-xs font-semibold text-green-700 dark:text-green-400">
-                  <span className="size-1.5 animate-pulse rounded-full bg-green-500" />
-                  {about.status}
-                </span>
-              </div>
-              <p className="text-foreground/80 mt-1 flex flex-wrap items-baseline gap-x-1.5 text-sm font-semibold md:mt-0.5">
-                <span>{about.role} at</span>
-                <Link
-                  href={about.websiteHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="about-company-link"
-                >
-                  <span>Parsona</span>
-                  <span className="about-company-arrow" aria-hidden="true">
-                    &#8599;
-                  </span>
-                </Link>
+        {/* Right Column — Introduction & Parsona */}
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="space-y-2.5">
+            <div>
+              <h3 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+                {about.name}
+              </h3>
+              <p className="text-muted-foreground mt-0.5 text-sm font-medium">
+                {about.role} &middot; {about.company}
               </p>
             </div>
 
-            <p className="text-secondary col-start-1 row-start-3 text-[0.93rem] leading-[1.6] md:mt-3 md:text-[0.95rem] md:leading-relaxed">
-              {about.description.split('co-building').map((part, i, arr) => (
-                <React.Fragment key={i}>
-                  {part}
-                  {i < arr.length - 1 && (
-                    <span className="whitespace-nowrap">co-building</span>
-                  )}
-                </React.Fragment>
-              ))}
+            <p className="text-muted-foreground max-w-[60ch] text-[0.94rem] leading-relaxed">
+              {about.description}
             </p>
           </div>
 
-          <div className="col-start-1 row-start-4 min-w-0">
-            <p className="text-secondary text-xs font-bold tracking-wider uppercase">
-              Core Stack
-            </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {aboutSkills.map((skill) => (
-                <div
-                  key={skill.name}
-                  className={`skill-inner-shadow ${
-                    skill.name === 'Prisma' ? 'hidden md:inline-flex' : 'inline-flex'
-                  } items-center gap-1.5 rounded-md border border-black/10 bg-black/[0.02] px-2.5 py-1 text-xs font-semibold text-neutral-800 transition-transform duration-150 hover:-translate-y-0.5 dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200`}
-                >
-                  <span className="size-3.5 shrink-0">{skill.icon}</span>
-                  <span>{skill.name}</span>
-                </div>
-              ))}
+          {/* Currently Building — Parsona */}
+          <div className="border-border flex flex-col justify-between gap-4 rounded-xl border bg-zinc-50 p-4 sm:flex-row sm:items-center dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex min-w-0 items-start gap-3.5">
+              <div className="border-border relative mt-0.5 size-10 shrink-0 overflow-hidden rounded-lg border bg-white p-1.5 dark:border-white/10 dark:bg-[#18181b]">
+                <Image
+                  src={about.parsona.logo}
+                  alt="Parsona logo"
+                  width={40}
+                  height={40}
+                  className="size-full object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-emerald-500"
+                  />
+                  {about.parsona.label}
+                </span>
+                <p className="text-foreground mt-1 text-xs font-semibold">
+                  {about.parsona.role}
+                </p>
+                <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
+                  {about.parsona.description}
+                </p>
+              </div>
             </div>
+
+            <a
+              href={about.parsona.websiteHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border-border text-foreground hover:bg-accent inline-flex w-full shrink-0 items-center justify-center gap-1 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors sm:w-fit dark:border-white/12"
+            >
+              <span>{about.parsona.websiteLabel}</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
-      </div>
+      </motion.div>
+
+      {/* Engineering Philosophy — Full-Width Prominent Section */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={revealTransition}
+        className="border-border mt-10 rounded-2xl border bg-zinc-50 p-5 sm:mt-12 sm:p-7 dark:border-white/[0.08] dark:bg-[#111113]"
+      >
+        <div className="max-w-2xl">
+          <p className="text-muted-foreground font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
+            {about.philosophy.eyebrow}
+          </p>
+          <h3 className="text-foreground mt-1.5 text-xl font-bold tracking-tight uppercase sm:text-2xl">
+            {about.philosophy.heading}
+          </h3>
+          <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+            {about.philosophy.description}
+          </p>
+        </div>
+
+        {/* Six Principles: 3x2 Desktop, 2-col Tablet, 1-col Mobile */}
+        <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {about.principles.map((item, idx) => (
+            <motion.article
+              key={item.number}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : {
+                      duration: 0.35,
+                      delay: idx * 0.05,
+                      ease: [0.22, 1, 0.36, 1] as const,
+                    }
+              }
+              className="border-border bg-background/80 flex h-full flex-col rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/35 motion-reduce:hover:translate-y-0 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
+            >
+              <span className="font-mono text-sm font-bold tracking-wider text-emerald-600 tabular-nums dark:text-emerald-400">
+                {item.number}
+              </span>
+              <h4 className="text-foreground mt-2 text-xs font-bold tracking-[0.06em] uppercase sm:text-[13px]">
+                {item.title}
+              </h4>
+              <p className="text-foreground/75 mt-1.5 text-xs leading-relaxed dark:text-zinc-300/85">
+                {item.description}
+              </p>
+            </motion.article>
+          ))}
+        </div>
+
+        {/* My Building Loop */}
+        <div className="border-border/80 mt-6 border-t pt-5 dark:border-white/[0.08]">
+          <p className="text-muted-foreground font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase">
+            {about.buildingLoop.label}
+          </p>
+          <div
+            aria-label="My building loop"
+            className="mt-2.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase sm:gap-2"
+          >
+            {about.buildingLoop.steps.map((step, idx) => (
+              <React.Fragment key={step}>
+                {idx > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="text-emerald-600/80 dark:text-emerald-400/80"
+                  >
+                    &rarr;
+                  </span>
+                )}
+                <span className="border-border/80 bg-background/70 text-foreground/90 rounded-md border px-2 py-0.5 dark:border-white/[0.08] dark:bg-[#0b0b0d]">
+                  {step}
+                </span>
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+      </motion.div>
     </Container>
   );
 }

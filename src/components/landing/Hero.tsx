@@ -15,15 +15,15 @@ export default function Hero() {
   return (
     <Container className="pt-1 sm:pt-4">
       <div className="pb-2 sm:pb-4">
-        <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3.5 text-left sm:flex sm:flex-row sm:items-start sm:gap-8">
+        <div className="grid grid-cols-[116px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3.5 text-left sm:flex sm:flex-row sm:items-start sm:gap-8">
           {/* Left track on sm+ (Portrait + Actions); CSS contents on mobile for custom grid flow */}
           <div className="contents sm:flex sm:w-[196px] sm:shrink-0 sm:flex-col sm:gap-2">
             <AsciiPortrait
               src={avatar}
               alt={name}
               priority
-              sizes="(max-width: 639px) 88px, 196px"
-              className="col-start-1 row-start-2 size-[88px] rounded-[14px] border-[1.5px] border-black/15 shadow-md sm:size-[196px] dark:border-white/15"
+              sizes="(max-width: 639px) 116px, 196px"
+              className="col-start-1 row-start-2 size-[116px] rounded-[14px] border-[1.5px] border-black/15 shadow-md sm:size-[196px] dark:border-white/15"
             />
 
             <div className="col-span-2 row-start-4 flex w-full flex-col items-stretch gap-2">
