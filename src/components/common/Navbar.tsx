@@ -6,6 +6,7 @@ import { Link } from 'next-view-transitions';
 import { usePathname } from 'next/navigation';
 import React, { useState } from 'react';
 
+import SectionDivider from './SectionDivider';
 import { ThemeToggleButton } from './ThemeSwitch';
 
 export default function Navbar() {
@@ -20,7 +21,7 @@ export default function Navbar() {
 
   return (
     <header className="bg-background/25 supports-[backdrop-filter]:bg-background/15 sticky top-0 z-50 w-full backdrop-blur-md">
-      <div className="container mx-auto max-w-3xl px-4">
+      <div className="container mx-auto max-w-3xl px-4 sm:border-x sm:border-black/[0.07] sm:dark:border-white/[0.08]">
         <nav
           aria-label="Primary navigation"
           className="flex h-14 items-center justify-between gap-4"
@@ -72,7 +73,11 @@ export default function Navbar() {
             <ThemeToggleButton variant="circle" start="top-right" blur />
           </div>
         </nav>
+      </div>
 
+      <SectionDivider className="my-0" />
+
+      <div className="container mx-auto max-w-3xl px-4">
         {/* Mobile dropdown menu */}
         {isOpen && (
           <div className="pb-3 md:hidden">
