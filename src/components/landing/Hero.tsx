@@ -14,7 +14,7 @@ export default function Hero() {
 
   return (
     <Container className="pt-1 sm:pt-4">
-      <div className="border-border/60 border-b pb-5 sm:pb-11">
+      <div className="pb-2 sm:pb-4">
         <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3.5 text-left sm:flex sm:flex-row sm:items-start sm:gap-8">
           {/* Left track on sm+ (Portrait + Actions); CSS contents on mobile for custom grid flow */}
           <div className="contents sm:flex sm:w-[196px] sm:shrink-0 sm:flex-col sm:gap-2">

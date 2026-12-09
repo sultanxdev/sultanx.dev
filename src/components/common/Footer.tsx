@@ -2,23 +2,31 @@
 
 import { footerConfig } from '@/config/Footer';
 import { heroConfig } from '@/config/Hero';
-import { Mail } from 'lucide-react';
+import { Mail, Send } from 'lucide-react';
 import { Link } from 'next-view-transitions';
 import Image from 'next/image';
 import React from 'react';
 
+import GithubIcon from '../svgs/Github';
+import LinkedInIcon from '../svgs/LinkedIn';
 import Container from './Container';
 import SectionDivider from './SectionDivider';
+
+const connectIcons: Record<string, React.ReactNode> = {
+  GitHub: <GithubIcon />,
+  LinkedIn: <LinkedInIcon />,
+  Email: <Mail className="size-3.5" />,
+};
 
 const footerColumns = (
   <>
     <div>
       <h3 className="mb-3.5 text-[10px] font-semibold tracking-[0.18em] text-white/55 uppercase">
-        Menu
+        Explore
       </h3>
       <nav
         className="flex flex-col gap-2.5 text-xs font-medium"
-        aria-label="Footer menu"
+        aria-label="Footer explore links"
       >
         <Link
           href="/#top"
@@ -27,16 +35,16 @@ const footerColumns = (
           Home
         </Link>
         <Link
-          href="/#experience"
-          className="text-white/80 transition-colors hover:text-white"
-        >
-          Experience
-        </Link>
-        <Link
           href="/#projects"
           className="text-white/80 transition-colors hover:text-white"
         >
           Projects
+        </Link>
+        <Link
+          href="/#experience"
+          className="text-white/80 transition-colors hover:text-white"
+        >
+          Experience
         </Link>
         <Link
           href="/#skills"
@@ -49,11 +57,11 @@ const footerColumns = (
 
     <div>
       <h3 className="mb-3.5 text-[10px] font-semibold tracking-[0.18em] text-white/55 uppercase">
-        Navigation
+        Connect
       </h3>
       <nav
         className="flex flex-col gap-2.5 text-xs font-medium"
-        aria-label="Footer navigation"
+        aria-label="Footer connect links"
       >
         {footerConfig.links.map((link) => (
           <a
@@ -63,57 +71,22 @@ const footerColumns = (
             rel={
               link.href.startsWith('mailto') ? undefined : 'noopener noreferrer'
             }
-            className="text-white/80 transition-colors hover:text-white"
+            className="inline-flex items-center gap-2 text-white/80 transition-colors hover:text-white"
           >
-            {link.label}
+            <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-white/75 [&>svg]:size-full">
+              {connectIcons[link.label] ?? null}
+            </span>
+            <span>{link.label}</span>
           </a>
         ))}
         <Link
           href="/contact"
-          className="text-white/80 transition-colors hover:text-white"
+          className="inline-flex items-center gap-2 text-white/80 transition-colors hover:text-white"
         >
-          Contact
-        </Link>
-        <Link
-          href="/#about"
-          className="text-white/80 transition-colors hover:text-white"
-        >
-          About
-        </Link>
-      </nav>
-    </div>
-
-    <div>
-      <h3 className="mb-3.5 text-[10px] font-semibold tracking-[0.18em] text-white/55 uppercase">
-        More
-      </h3>
-      <nav
-        className="flex flex-col gap-2.5 text-xs font-medium"
-        aria-label="More footer links"
-      >
-        <Link
-          href="/blog"
-          className="text-white/80 transition-colors hover:text-white"
-        >
-          Blog
-        </Link>
-        <Link
-          href="/work-experience"
-          className="text-white/80 transition-colors hover:text-white"
-        >
-          Work experience
-        </Link>
-        <Link
-          href="/journey"
-          className="text-white/80 transition-colors hover:text-white"
-        >
-          Journey
-        </Link>
-        <Link
-          href="/setup"
-          className="text-white/80 transition-colors hover:text-white"
-        >
-          Setup
+          <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-white/75">
+            <Send className="size-3.5" />
+          </span>
+          <span>Contact</span>
         </Link>
       </nav>
     </div>
@@ -132,8 +105,8 @@ export default function Footer() {
       {/* Mobile Footer: Clean info block followed by scenic backwaters artwork */}
       <div className="sm:hidden">
         <Container className="pt-10 pb-2">
-          <div className="grid grid-cols-3 gap-x-4 gap-y-8">
-            <div className="col-span-3">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8">
+            <div className="col-span-2">
               <div className="mb-4 flex items-center gap-2.5 text-sm font-bold">
                 <Image
                   src={heroConfig.avatar}
@@ -142,17 +115,19 @@ export default function Footer() {
                   height={32}
                   className="size-8 rounded-md border border-white/15 object-cover"
                 />
-                {heroConfig.name}
+                <span>
+                  {heroConfig.name}
+                  <span className="text-emerald-500">.</span>
+                </span>
               </div>
               <p className="max-w-[17rem] text-xs leading-5 text-white/75">
-                Full-stack and AI engineer building scalable web applications
-                and reliable AI-powered products.
+                Full-stack &amp; AI engineer. Building scalable web products.
               </p>
               <Link
                 href="/resume"
-                className="mt-5 inline-flex items-center gap-2 rounded-md border border-white/20 bg-white px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
+                className="mt-5 inline-flex items-center gap-2 rounded-md border border-white/20 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
               >
-                View resume <span aria-hidden="true">&#8599;</span>
+                View Resume <span aria-hidden="true">&#8599;</span>
               </Link>
             </div>
 
@@ -183,7 +158,7 @@ export default function Footer() {
       {/* Desktop Footer: Minimal dark footer + subtle watermark */}
       <div className="hidden sm:block">
         <Container className="border-x border-white/[0.08] pt-14 pb-0">
-          <div className="grid grid-cols-[1.35fr_1fr_1fr_1fr] gap-x-8 gap-y-8 pb-10">
+          <div className="grid grid-cols-[1.6fr_1fr_1fr] gap-x-8 gap-y-8 pb-10">
             <div className="col-span-1">
               <div className="mb-4 flex items-center gap-2.5 text-sm font-bold">
                 <Image
@@ -193,25 +168,19 @@ export default function Footer() {
                   height={32}
                   className="size-8 rounded-md border border-white/15 object-cover"
                 />
-                {heroConfig.name}
+                <span>
+                  {heroConfig.name}
+                  <span className="text-emerald-500">.</span>
+                </span>
               </div>
-              <p className="text-xs leading-5 text-white/65">
+              <p className="max-w-[16rem] text-xs leading-5 text-white/65">
                 Full-stack &amp; AI engineer. Building scalable web products.
               </p>
-              <div className="mt-4 flex flex-col gap-2 text-xs text-white/65">
-                <a
-                  href="mailto:sultanalamdev@gmail.com"
-                  className="inline-flex items-center gap-2 transition-colors hover:text-white"
-                >
-                  <Mail className="size-3.5 shrink-0 text-white/50" />
-                  <span>sultanalamdev@gmail.com</span>
-                </a>
-              </div>
               <Link
                 href="/resume"
-                className="mt-5 inline-flex items-center gap-2 rounded-md border border-white/15 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
+                className="mt-5 inline-flex items-center gap-2 rounded-md border border-white/15 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
               >
-                View resume <span aria-hidden="true">&#8599;</span>
+                View Resume <span aria-hidden="true">&#8599;</span>
               </Link>
             </div>
 

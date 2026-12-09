@@ -17,6 +17,28 @@ export interface GitHubCommitSummary {
   url: string;
 }
 
+export interface GitHubTopLanguage {
+  name: string;
+  percentage: number;
+}
+
+export interface GitHubActivityResponse {
+  username: string;
+  year: number;
+  publicRepos: number | null;
+  pullRequests: number | null;
+  topLanguage: GitHubTopLanguage | null;
+  lastYearContributions: GitHubContributionItem[];
+  thisYearContributions: GitHubContributionItem[];
+  recentCommits: GitHubCommitSummary[];
+  topRepositories: GitHubRepoSummary[];
+}
+
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const activityCache = new Map<
+  string,
+  { data: GitHubActivityResponse; expiresAt: number }
+>();
 export interface GitHubRepoSummary {
   name: string;
   fullName: string;
@@ -104,9 +126,19 @@ export async function GET(request: NextRequest) {
   const username = rawUser.replace(/[^a-zA-Z0-9-]/g, '') || 'sultanxdev';
   const currentYear = new Date().getUTCFullYear();
   const ghHeaders = getGithubHeaders();
+  const now = Date.now();
+  const cached = activityCache.get(username);
+
+  if (cached && now < cached.expiresAt) {
+    return NextResponse.json(cached.data, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+      },
+    });
+  }
 
   try {
-    const [lastYearRes, thisYearRes, userRes, reposRes, eventsRes] =
+    const [lastYearRes, thisYearRes, userRes, reposRes, prsRes, eventsRes] =
       await Promise.allSettled([
         fetch(
           `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
@@ -118,15 +150,19 @@ export async function GET(request: NextRequest) {
         ),
         fetch(`https://api.github.com/users/${username}`, {
           headers: ghHeaders,
-          next: { revalidate: 1800 },
+          next: { revalidate: 600 },
         }),
         fetch(
-          `https://api.github.com/users/${username}/repos?sort=pushed&per_page=30&type=owner`,
-          { headers: ghHeaders, next: { revalidate: 1800 } },
+          `https://api.github.com/users/${username}/repos?sort=pushed&per_page=100&type=owner`,
+          { headers: ghHeaders, next: { revalidate: 600 } },
+        ),
+        fetch(
+          `https://api.github.com/search/issues?q=author:${username}+type:pr&per_page=1`,
+          { headers: ghHeaders, next: { revalidate: 600 } },
         ),
         fetch(
           `https://api.github.com/users/${username}/events/public?per_page=30`,
-          { headers: ghHeaders, next: { revalidate: 60 } },
+          { headers: ghHeaders, next: { revalidate: 300 } },
         ),
       ]);
 
@@ -161,6 +197,85 @@ export async function GET(request: NextRequest) {
     // Fallback public repo count if user endpoint failed or rate-limited
     if (publicRepos === null && ownRepos.length > 0) {
       publicRepos = ownRepos.length;
+    }
+
+    let pullRequests: number | null = null;
+    if (prsRes.status === 'fulfilled' && prsRes.value.ok) {
+      const prData = await prsRes.value.json();
+      if (typeof prData?.total_count === 'number') {
+        pullRequests = prData.total_count;
+      }
+    }
+
+    let topLanguage: GitHubTopLanguage | null = null;
+    if (ownRepos.length > 0) {
+      const langCounts = new Map<string, number>();
+      let totalWithLang = 0;
+      for (const repo of ownRepos) {
+        if (!repo.language) continue;
+        langCounts.set(repo.language, (langCounts.get(repo.language) || 0) + 1);
+        totalWithLang += 1;
+      }
+      if (totalWithLang > 0) {
+        let bestLang = '';
+        let bestCount = 0;
+        for (const [lang, count] of langCounts.entries()) {
+          if (count > bestCount) {
+            bestLang = lang;
+            bestCount = count;
+          }
+        }
+        if (bestLang) {
+          topLanguage = {
+            name: bestLang,
+            percentage: Math.round((bestCount / totalWithLang) * 1000) / 10,
+          };
+        }
+      }
+    }
+
+    // Zero-rate-limit fallback from public GitHub repositories page when REST repos API is rate-limited
+    if (!topLanguage) {
+      try {
+        const reposHtmlRes = await fetch(
+          `https://github.com/${username}?tab=repositories`,
+          {
+            headers: { 'User-Agent': 'sultanx-dev-portfolio' },
+            next: { revalidate: 600 },
+          },
+        );
+        if (reposHtmlRes.ok) {
+          const html = await reposHtmlRes.text();
+          const langRegex = /itemprop="programmingLanguage">([^<]+)</g;
+          const langCounts = new Map<string, number>();
+          let totalWithLang = 0;
+          let m: RegExpExecArray | null;
+          while ((m = langRegex.exec(html)) !== null) {
+            const lang = m[1].trim();
+            if (!lang) continue;
+            langCounts.set(lang, (langCounts.get(lang) || 0) + 1);
+            totalWithLang += 1;
+          }
+          if (totalWithLang > 0) {
+            let bestLang = '';
+            let bestCount = 0;
+            for (const [lang, count] of langCounts.entries()) {
+              if (count > bestCount) {
+                bestLang = lang;
+                bestCount = count;
+              }
+            }
+            if (bestLang) {
+              topLanguage = {
+                name: bestLang,
+                percentage: Math.round((bestCount / totalWithLang) * 1000) / 10,
+              };
+            }
+          }
+        }
+      } catch {
+        // Ignore HTML fallback errors
+      }
     }
 
     // Top 4 relevant active public repositories ranked by meaningful activity & stars
@@ -237,12 +352,12 @@ export async function GET(request: NextRequest) {
 
     // Hydrate from recent repo commit endpoints if PushEvents yielded fewer than 3 real commits
     if (commitsMap.size < 3 && ownRepos.length > 0) {
-      const recentRepos = ownRepos.slice(0, 6);
+      const recentRepos = ownRepos.slice(0, 2);
       const repoCommitsSettled = await Promise.allSettled(
         recentRepos.map(async (repo) => {
           const res = await fetch(
             `https://api.github.com/repos/${repo.full_name}/commits?per_page=5`,
-            { headers: ghHeaders, next: { revalidate: 60 } },
+            { headers: ghHeaders, next: { revalidate: 300 } },
           );
           if (!res.ok) return { repo, list: [] as UpstreamRepoCommit[] };
           const list = (await res.json()) as UpstreamRepoCommit[];
@@ -289,26 +404,95 @@ export async function GET(request: NextRequest) {
         });
     }
 
+    // Zero-rate-limit Atom feed fallback if REST API was rate-limited
+    if (commitsMap.size === 0) {
+      try {
+        const atomRes = await fetch(`https://github.com/${username}.atom`, {
+          headers: { 'User-Agent': 'sultanx-dev-portfolio' },
+          next: { revalidate: 300 },
+        });
+        if (atomRes.ok) {
+          const xml = await atomRes.text();
+          const entryRegex = /<entry>([\s\S]*?)<\/entry>/g;
+          let match: RegExpExecArray | null;
+          while ((match = entryRegex.exec(xml)) !== null && commitsMap.size < 3) {
+            const block = match[1];
+            if (!block.includes('PushEvent') && !block.includes('pushed to')) {
+              continue;
+            }
+            const publishedMatch = block.match(/<published>(.*?)<\/published>/);
+            const titleMatch = block.match(/<title[^>]*>([\s\S]*?)<\/title>/);
+            const linkMatch = block.match(/href="(https:\/\/github\.com\/[^"]+)"/);
+            const commitShaMatch = block.match(/\/commit\/([0-9a-f]{7,40})/);
+            const msgMatch = block.match(/<blockquote>([\s\S]*?)<\/blockquote>/);
+
+            const titleText = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+            const branchMatch = titleText.match(/pushed to\s+(\S+)\s+at\s+(\S+)/);
+            const branch = branchMatch ? branchMatch[1] : 'main';
+            const fullName = branchMatch ? branchMatch[2] : `${username}/${username}`;
+            const shortRepo = fullName.includes('/') ? fullName.split('/')[1] : fullName;
+            const sha = commitShaMatch ? commitShaMatch[1] : `${Date.now()}-${commitsMap.size}`;
+            const rawMsg = msgMatch
+              ? msgMatch[1].replace(/<[^>]+>/g, '').trim()
+              : titleText || 'Pushed commits';
+            const firstLine = rawMsg.split('\n')[0].trim();
+            if (/^Merge (branch|pull request)\b/i.test(firstLine)) continue;
+
+            commitsMap.set(sha, {
+              repo: shortRepo,
+              fullName,
+              message: firstLine,
+              branch,
+              sha,
+              shortSha: sha.slice(0, 7),
+              date: publishedMatch ? publishedMatch[1] : new Date().toISOString(),
+              url: linkMatch ? linkMatch[1] : `https://github.com/${fullName}`,
+            });
+          }
+        }
+      } catch {
+        // Ignore Atom fallback errors
+      }
+    }
+
     const recentCommits = Array.from(commitsMap.values())
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .slice(0, 3);
 
-    return NextResponse.json(
-      {
-        username,
-        year: currentYear,
-        publicRepos,
-        lastYearContributions,
-        thisYearContributions,
-        recentCommits,
-        topRepositories,
+    const payload: GitHubActivityResponse = {
+      username,
+      year: currentYear,
+      publicRepos: publicRepos ?? cached?.data.publicRepos ?? null,
+      pullRequests: pullRequests ?? cached?.data.pullRequests ?? null,
+      topLanguage: topLanguage ?? cached?.data.topLanguage ?? null,
+      lastYearContributions:
+        lastYearContributions.length > 0
+          ? lastYearContributions
+          : cached?.data.lastYearContributions ?? [],
+      thisYearContributions:
+        thisYearContributions.length > 0
+          ? thisYearContributions
+          : cached?.data.thisYearContributions ?? [],
+      recentCommits:
+        recentCommits.length > 0
+          ? recentCommits
+          : cached?.data.recentCommits ?? [],
+      topRepositories:
+        topRepositories.length > 0
+          ? topRepositories
+          : cached?.data.topRepositories ?? [],
+    };
+
+    activityCache.set(username, {
+      data: payload,
+      expiresAt: Date.now() + (payload.topLanguage ? CACHE_TTL_MS : 30_000),
+    });
+
+    return NextResponse.json(payload, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
       },
-      {
-        headers: {
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
-        },
-      },
-    );
+    });
   } catch (error) {
     console.error('Failed to fetch GitHub activity:', error);
     return NextResponse.json(

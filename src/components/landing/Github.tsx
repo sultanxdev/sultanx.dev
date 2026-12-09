@@ -3,15 +3,17 @@
 import type {
   GitHubCommitSummary,
   GitHubContributionItem,
+  GitHubTopLanguage,
 } from '@/app/api/github-activity/route';
 import { githubConfig } from '@/config/Github';
 import {
   ArrowUpRight,
+  Code2,
   Flame,
   GitBranch,
   GitCommitHorizontal,
+  GitPullRequest,
   Terminal,
-  Trophy,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -25,6 +27,8 @@ interface GitHubActivityPayload {
   username: string;
   year: number;
   publicRepos: number | null;
+  pullRequests: number | null;
+  topLanguage: GitHubTopLanguage | null;
   lastYearContributions: GitHubContributionItem[];
   thisYearContributions: GitHubContributionItem[];
   recentCommits: GitHubCommitSummary[];
@@ -256,15 +260,12 @@ export default function Github() {
 
   useEffect(() => {
     let active = true;
-    async function load(initial = false) {
+    async function load() {
       try {
-        if (initial) {
-          setIsLoading(true);
-          setHasError(false);
-        }
+        setIsLoading(true);
+        setHasError(false);
         const res = await fetch(
           `/api/github-activity?username=${githubConfig.username}`,
-          { cache: 'no-store' },
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as GitHubActivityPayload;
@@ -274,21 +275,17 @@ export default function Github() {
         }
       } catch (err) {
         console.error('Failed to fetch GitHub activity:', err);
-        if (active && initial) setHasError(true);
+        if (active) setHasError(true);
       } finally {
-        if (active && initial) setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     }
-    load(true);
-    const refreshTimer = setInterval(() => {
-      load(false);
-    }, 60_000);
+    load();
     const clockTimer = setInterval(() => {
       setNowMs(Date.now());
     }, 30_000);
     return () => {
       active = false;
-      clearInterval(refreshTimer);
       clearInterval(clockTimer);
     };
   }, []);
@@ -371,49 +368,86 @@ export default function Github() {
           </a>
         </div>
 
-        {/* 2. Three Compact Summary Cards: Contributions, Current Streak, Max Streak */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+        {/* 2. Four Compact Summary Cards */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="border-border flex items-center gap-3 rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
               <Terminal className="size-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-foreground text-lg leading-tight font-bold tabular-nums">
+              <p className="text-foreground text-base leading-tight font-bold tabular-nums">
                 {isLoading
                   ? '—'
                   : totalContributions > 0
                     ? totalContributions.toLocaleString()
                     : '—'}
               </p>
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
+                Contributions
+              </p>
+              <p className="text-muted-foreground/70 text-[10px] leading-tight">
                 {period === 'last12'
-                  ? 'Contributions (12 mo)'
-                  : `Contributions (${activity?.year ?? new Date().getFullYear()})`}
+                  ? '(12 mo)'
+                  : `(${activity?.year ?? new Date().getFullYear()})`}
               </p>
             </div>
           </div>
 
-          <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+          <div className="border-border flex items-center gap-3 rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
               <Flame className="size-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-foreground text-lg leading-tight font-bold tabular-nums">
+              <p className="text-foreground text-base leading-tight font-bold tabular-nums">
                 {isLoading ? '—' : `${currentStreak} days`}
               </p>
-              <p className="text-muted-foreground text-xs">Current streak</p>
+              <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
+                Current streak
+              </p>
+              <p className="text-muted-foreground/70 text-[10px] leading-tight tabular-nums">
+                {isLoading ? '—' : `Best: ${maxStreak}d`}
+              </p>
             </div>
           </div>
 
-          <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-              <Trophy className="size-4" />
+          <div className="border-border flex items-center gap-3 rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+              <GitPullRequest className="size-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-foreground text-lg leading-tight font-bold tabular-nums">
-                {isLoading ? '—' : `${maxStreak} days`}
+              <p className="text-foreground text-base leading-tight font-bold tabular-nums">
+                {isLoading
+                  ? '—'
+                  : activity?.pullRequests !== null &&
+                      activity?.pullRequests !== undefined
+                    ? activity.pullRequests.toLocaleString()
+                    : '—'}
               </p>
-              <p className="text-muted-foreground text-xs">Max streak</p>
+              <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
+                Pull requests
+              </p>
+              <p className="text-muted-foreground/70 text-[10px] leading-tight">
+                Public PRs
+              </p>
+            </div>
+          </div>
+
+          <div className="border-border flex items-center gap-3 rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+              <Code2 className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-foreground truncate text-base leading-tight font-bold">
+                {isLoading ? '—' : (activity?.topLanguage?.name ?? '—')}
+              </p>
+              <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
+                Top language
+              </p>
+              <p className="text-muted-foreground/70 text-[10px] leading-tight tabular-nums">
+                {isLoading || !activity?.topLanguage
+                  ? '—'
+                  : `${activity.topLanguage.percentage}%`}
+              </p>
             </div>
           </div>
         </div>
@@ -551,14 +585,22 @@ export default function Github() {
                     <p className="text-foreground group-hover:text-emerald-400 truncate text-xs font-medium transition-colors">
                       {commit.message}
                     </p>
-                    <div className="text-muted-foreground mt-0.5 flex items-center gap-1.5 font-mono text-[11px]">
-                      <span className="sm:hidden">{commit.repo} &middot;</span>
-                      <span className="inline-flex items-center gap-1 text-emerald-500">
+                    <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px]">
+                      <span className="max-w-[115px] truncate sm:hidden">
+                        {commit.repo}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="sm:hidden"
+                      >
+                        &middot;
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-emerald-500">
                         <GitBranch className="size-3" />
                         {commit.branch}
                       </span>
                       <span aria-hidden="true">&middot;</span>
-                      <span>{commit.shortSha}</span>
+                      <span className="shrink-0">{commit.shortSha}</span>
                     </div>
                   </div>
 
