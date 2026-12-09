@@ -3,7 +3,6 @@
 import type {
   GitHubCommitSummary,
   GitHubContributionItem,
-  GitHubRepoSummary,
 } from '@/app/api/github-activity/route';
 import { githubConfig } from '@/config/Github';
 import {
@@ -11,7 +10,6 @@ import {
   Box,
   GitBranch,
   GitCommitHorizontal,
-  Star,
   Terminal,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
@@ -29,7 +27,6 @@ interface GitHubActivityPayload {
   lastYearContributions: GitHubContributionItem[];
   thisYearContributions: GitHubContributionItem[];
   recentCommits: GitHubCommitSummary[];
-  topRepositories: GitHubRepoSummary[];
 }
 
 const HEATMAP_DARK = [
@@ -48,10 +45,10 @@ const HEATMAP_LIGHT = [
   '#216e39',
 ];
 
-function formatRelativeDate(isoDate: string): string {
+function formatRelativeDate(isoDate: string, nowMs: number): string {
   const ts = new Date(isoDate).getTime();
   if (Number.isNaN(ts)) return '';
-  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  const diffSec = Math.max(0, Math.floor((nowMs - ts) / 1000));
   if (diffSec < 60) return 'just now';
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m ago`;
@@ -63,6 +60,19 @@ function formatRelativeDate(isoDate: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+function formatCommitTimestamp(isoDate: string, nowMs: number): string {
+  const dateObj = new Date(isoDate);
+  if (Number.isNaN(dateObj.getTime())) return '';
+  const relative = formatRelativeDate(isoDate, nowMs);
+  const exactTime = dateObj.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return `${relative} · ${exactTime}`;
 }
 
 function ContributionHeatmap({
@@ -239,31 +249,46 @@ export default function Github() {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [period, setPeriod] = useState<PeriodRange>('last12');
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== 'light';
 
   useEffect(() => {
     let active = true;
-    async function load() {
+    async function load(initial = false) {
       try {
-        setIsLoading(true);
-        setHasError(false);
+        if (initial) {
+          setIsLoading(true);
+          setHasError(false);
+        }
         const res = await fetch(
           `/api/github-activity?username=${githubConfig.username}`,
+          { cache: 'no-store' },
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as GitHubActivityPayload;
-        if (active) setActivity(data);
+        if (active) {
+          setActivity(data);
+          setNowMs(Date.now());
+        }
       } catch (err) {
         console.error('Failed to fetch GitHub activity:', err);
-        if (active) setHasError(true);
+        if (active && initial) setHasError(true);
       } finally {
-        if (active) setIsLoading(false);
+        if (active && initial) setIsLoading(false);
       }
     }
-    load();
+    load(true);
+    const refreshTimer = setInterval(() => {
+      load(false);
+    }, 60_000);
+    const clockTimer = setInterval(() => {
+      setNowMs(Date.now());
+    }, 30_000);
     return () => {
       active = false;
+      clearInterval(refreshTimer);
+      clearInterval(clockTimer);
     };
   }, []);
 
@@ -284,8 +309,7 @@ export default function Github() {
     return Math.ceil(activeContributions.length / 7);
   }, [activeContributions.length]);
 
-  const recentCommits = activity?.recentCommits ?? [];
-  const topRepos = activity?.topRepositories ?? [];
+  const recentCommits = (activity?.recentCommits ?? []).slice(0, 3);
   const palette = isDark ? HEATMAP_DARK : HEATMAP_LIGHT;
 
   return (
@@ -457,132 +481,79 @@ export default function Github() {
           </div>
         </div>
 
-        {/* 4. Bottom 65% / 35% Layout: Recent Public Commits + Top Repositories */}
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
-          {/* Left 65%: Recent Public Commits */}
-          <div className="border-border flex flex-col rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="mb-3 flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-foreground text-sm font-semibold">
-                  Recent Public Commits
-                </h3>
-                <p className="text-muted-foreground text-xs">
-                  Latest public development activity
-                </p>
-              </div>
-              <a
-                href={`https://github.com/${githubConfig.username}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground hover:text-emerald-400 inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors"
-              >
-                <span>View all commits</span>
-                <ArrowUpRight className="size-3.5" />
-              </a>
-            </div>
-
-            {isLoading ? (
-              <div className="flex flex-1 items-center justify-center py-8">
-                <div className="border-primary size-5 animate-spin rounded-full border-2 border-t-transparent" />
-              </div>
-            ) : recentCommits.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-xs">
-                No recent public commits returned by GitHub API right now.
-              </p>
-            ) : (
-              <div className="divide-border/70 divide-y dark:divide-white/[0.06]">
-                {recentCommits.map((commit) => (
-                  <a
-                    key={commit.sha}
-                    href={commit.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-3 py-2.5 first:pt-1 last:pb-0"
-                  >
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-                      <GitCommitHorizontal className="size-3.5" />
-                    </span>
-
-                    <span className="text-foreground/90 hidden w-24 shrink-0 truncate font-mono text-xs font-medium sm:inline-block">
-                      {commit.repo}
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="text-foreground group-hover:text-emerald-400 truncate text-xs font-medium transition-colors">
-                        {commit.message}
-                      </p>
-                      <div className="text-muted-foreground mt-0.5 flex items-center gap-1.5 font-mono text-[11px]">
-                        <span className="sm:hidden">{commit.repo} &middot;</span>
-                        <span className="inline-flex items-center gap-1 text-emerald-500">
-                          <GitBranch className="size-3" />
-                          {commit.branch}
-                        </span>
-                        <span aria-hidden="true">&middot;</span>
-                        <span>{commit.shortSha}</span>
-                      </div>
-                    </div>
-
-                    <span className="text-muted-foreground shrink-0 text-[11px] tabular-nums">
-                      {formatRelativeDate(commit.date)}
-                    </span>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Right 35%: Top Repositories */}
-          <div className="border-border flex flex-col rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="mb-3">
+        {/* 4. Recent Public Commits (Full Width) */}
+        <div className="border-border flex flex-col rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <div>
               <h3 className="text-foreground text-sm font-semibold">
-                Top Repositories
+                Recent Public Commits
               </h3>
               <p className="text-muted-foreground text-xs">
-                Most active public repositories
+                Latest public development activity
               </p>
             </div>
-
-            {isLoading ? (
-              <div className="flex flex-1 items-center justify-center py-8">
-                <div className="border-primary size-5 animate-spin rounded-full border-2 border-t-transparent" />
-              </div>
-            ) : topRepos.length === 0 ? (
-              <p className="text-muted-foreground py-6 text-xs">
-                Public repositories unavailable right now.
-              </p>
-            ) : (
-              <div className="divide-border/70 divide-y dark:divide-white/[0.06]">
-                {topRepos.map((repo) => (
-                  <a
-                    key={repo.fullName}
-                    href={repo.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-start justify-between gap-2.5 py-2.5 first:pt-1 last:pb-0"
-                  >
-                    <div className="flex min-w-0 items-start gap-2.5">
-                      <span className="text-muted-foreground mt-0.5 size-4 shrink-0">
-                        <GithubIcon />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-foreground group-hover:text-emerald-400 truncate text-xs font-semibold transition-colors">
-                          {repo.name}
-                        </p>
-                        <p className="text-muted-foreground mt-0.5 line-clamp-1 text-[11px]">
-                          {repo.description || 'Public repository'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 pt-0.5 text-[11px] font-medium tabular-nums">
-                      <Star className="size-3 fill-current" />
-                      {repo.stars}
-                    </span>
-                  </a>
-                ))}
-              </div>
-            )}
+            <a
+              href={`https://github.com/${githubConfig.username}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground hover:text-emerald-400 inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors"
+            >
+              <span>View all commits</span>
+              <ArrowUpRight className="size-3.5" />
+            </a>
           </div>
+
+          {isLoading ? (
+            <div className="flex flex-1 items-center justify-center py-8">
+              <div className="border-primary size-5 animate-spin rounded-full border-2 border-t-transparent" />
+            </div>
+          ) : recentCommits.length === 0 ? (
+            <p className="text-muted-foreground py-6 text-xs">
+              No recent public commits returned by GitHub API right now.
+            </p>
+          ) : (
+            <div className="divide-border/70 divide-y dark:divide-white/[0.06]">
+              {recentCommits.map((commit) => (
+                <a
+                  key={commit.sha}
+                  href={commit.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3 py-2.5 first:pt-1 last:pb-0"
+                >
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
+                    <GitCommitHorizontal className="size-3.5" />
+                  </span>
+
+                  <span className="text-foreground/90 hidden w-36 shrink-0 truncate font-mono text-xs font-medium sm:inline-block">
+                    {commit.repo}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-foreground group-hover:text-emerald-400 truncate text-xs font-medium transition-colors">
+                      {commit.message}
+                    </p>
+                    <div className="text-muted-foreground mt-0.5 flex items-center gap-1.5 font-mono text-[11px]">
+                      <span className="sm:hidden">{commit.repo} &middot;</span>
+                      <span className="inline-flex items-center gap-1 text-emerald-500">
+                        <GitBranch className="size-3" />
+                        {commit.branch}
+                      </span>
+                      <span aria-hidden="true">&middot;</span>
+                      <span>{commit.shortSha}</span>
+                    </div>
+                  </div>
+
+                  <span
+                    title={new Date(commit.date).toLocaleString()}
+                    className="text-muted-foreground shrink-0 text-[11px] tabular-nums"
+                  >
+                    {formatCommitTimestamp(commit.date, nowMs)}
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </Container>

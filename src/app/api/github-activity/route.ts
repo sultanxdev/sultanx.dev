@@ -126,7 +126,7 @@ export async function GET(request: NextRequest) {
         ),
         fetch(
           `https://api.github.com/users/${username}/events/public?per_page=30`,
-          { headers: ghHeaders, next: { revalidate: 900 } },
+          { headers: ghHeaders, next: { revalidate: 60 } },
         ),
       ]);
 
@@ -217,6 +217,7 @@ export async function GET(request: NextRequest) {
             const c = payloadCommits[i];
             if (!c?.sha || commitsMap.has(c.sha)) continue;
             const firstLine = (c.message || 'Commit').split('\n')[0].trim();
+            if (/^Merge (branch|pull request)\b/i.test(firstLine)) continue;
             commitsMap.set(c.sha, {
               repo: shortRepo,
               fullName,
@@ -227,21 +228,21 @@ export async function GET(request: NextRequest) {
               date: ev.created_at,
               url: `https://github.com/${fullName}/commit/${c.sha}`,
             });
-            if (commitsMap.size >= 5) break;
+            if (commitsMap.size >= 3) break;
           }
-          if (commitsMap.size >= 5) break;
+          if (commitsMap.size >= 3) break;
         }
       }
     }
 
-    // Hydrate from recent repo commit endpoints if PushEvents yielded fewer than 5 real commits
-    if (commitsMap.size < 5 && ownRepos.length > 0) {
+    // Hydrate from recent repo commit endpoints if PushEvents yielded fewer than 3 real commits
+    if (commitsMap.size < 3 && ownRepos.length > 0) {
       const recentRepos = ownRepos.slice(0, 6);
       const repoCommitsSettled = await Promise.allSettled(
         recentRepos.map(async (repo) => {
           const res = await fetch(
-            `https://api.github.com/repos/${repo.full_name}/commits?per_page=3`,
-            { headers: ghHeaders, next: { revalidate: 1800 } },
+            `https://api.github.com/repos/${repo.full_name}/commits?per_page=5`,
+            { headers: ghHeaders, next: { revalidate: 60 } },
           );
           if (!res.ok) return { repo, list: [] as UpstreamRepoCommit[] };
           const list = (await res.json()) as UpstreamRepoCommit[];
@@ -263,6 +264,7 @@ export async function GET(request: NextRequest) {
           const firstLine = (c.commit?.message || 'Commit')
             .split('\n')[0]
             .trim();
+          if (/^Merge (branch|pull request)\b/i.test(firstLine)) continue;
           candidates.push({
             repo: repo.name,
             fullName: repo.full_name,
@@ -281,7 +283,7 @@ export async function GET(request: NextRequest) {
           (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
         )
         .forEach((c) => {
-          if (commitsMap.size < 5 && !commitsMap.has(c.sha)) {
+          if (commitsMap.size < 3 && !commitsMap.has(c.sha)) {
             commitsMap.set(c.sha, c);
           }
         });
@@ -289,7 +291,7 @@ export async function GET(request: NextRequest) {
 
     const recentCommits = Array.from(commitsMap.values())
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      .slice(0, 5);
+      .slice(0, 3);
 
     return NextResponse.json(
       {
@@ -303,7 +305,7 @@ export async function GET(request: NextRequest) {
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600',
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
         },
       },
     );

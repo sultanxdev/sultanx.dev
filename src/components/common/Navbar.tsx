@@ -25,8 +25,8 @@ export default function Navbar() {
           aria-label="Primary navigation"
           className="flex h-14 items-center justify-between gap-4"
         >
-          {/* Left spacer on md+ to keep desktop nav centered; hamburger on mobile */}
-          <div className="flex items-center md:w-9">
+          <div className="flex items-center gap-6">
+            {/* Mobile Hamburger */}
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
@@ -44,31 +44,31 @@ export default function Navbar() {
                 className={`bg-foreground block h-0.5 w-5 transition-all duration-300 ${isOpen ? '-translate-y-2 -rotate-45' : ''}`}
               />
             </button>
-          </div>
 
-          {/* Centered Desktop nav links */}
-          <div className="hidden items-center justify-center gap-6 md:flex">
-            {navbarConfig.navItems.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={cn(
-                    'text-sm font-medium transition-colors duration-150',
-                    active
-                      ? 'text-foreground'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+            {/* Desktop nav links */}
+            <div className="hidden items-center gap-6 md:flex">
+              {navbarConfig.navItems.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={cn(
+                      'text-sm font-medium transition-colors duration-150',
+                      active
+                        ? 'text-foreground'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
           {/* Right side: Theme toggle */}
-          <div className="flex items-center md:w-9 md:justify-end">
+          <div className="flex items-center">
             <ThemeToggleButton variant="circle" start="top-right" blur />
           </div>
         </nav>
