@@ -1,3 +1,4 @@
+import SectionDivider from '@/components/common/SectionDivider';
 import About from '@/components/landing/About';
 //import Blog from '@/components/landing/Blog';
 import CTA from '@/components/landing/CTA';
@@ -10,14 +11,20 @@ import React from 'react';
 
 export default function page() {
   return (
-    <main className="min-h-screen py-16">
+    <main className="min-h-screen overflow-x-clip py-12 sm:py-16">
       <Hero />
+      <SectionDivider />
       <Experience />
+      <SectionDivider />
       <Work />
+      <SectionDivider />
       <Skills />
+      <SectionDivider />
       <Github />
+      <SectionDivider />
       {/* <Blog /> */}
       <About />
+      <SectionDivider />
       <CTA />
     </main>
   );

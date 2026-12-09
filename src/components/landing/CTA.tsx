@@ -58,106 +58,99 @@ export default function CTA({
 
   return (
     <>
-      <Container className="mt-20">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 sm:p-12">
-          {/* Subtle gradient background */}
+      <Container className="mt-10 sm:mt-14">
+        <div className="border-border relative overflow-hidden rounded-2xl border bg-zinc-50 p-6 sm:p-10 dark:border-white/[0.08] dark:bg-[#111113]">
+          {/* Subtle corner radial accent */}
           <div
-            className="pointer-events-none absolute inset-0 opacity-20 dark:opacity-10"
-            style={{
-              background:
-                'radial-gradient(ellipse at 30% 50%, var(--primary) 0%, transparent 60%)',
-            }}
+            className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-emerald-500/10 blur-3xl"
             aria-hidden="true"
           />
 
-          <div className="relative flex flex-col items-center gap-8 sm:flex-row">
-            <div className="flex-1 text-center sm:text-left">
-              <p className="text-foreground mb-2 text-lg font-semibold text-balance sm:text-xl">
-                {preText}
-              </p>
-              <p className="text-muted-foreground mb-6 max-w-md text-sm">
-                I&apos;m always open to discussing new projects, ideas, or
-                opportunities to be part of your vision.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-                {/* Book a Free Call */}
-                <button
-                  onClick={handleButtonClick}
-                  className="group inline-flex cursor-pointer items-center gap-2 rounded-lg bg-foreground px-6 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
-                >
-                  {linkText}
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    className="transition-transform duration-200 group-hover:translate-x-0.5"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </button>
-
-                {/* X (Twitter) */}
-                <a
-                  href="https://x.com/sultanxdev"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5 fill-current"
+          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-lg">
+              <div className="mb-3 flex flex-wrap items-center gap-2.5">
+                <span className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
+                  <span
                     aria-hidden="true"
-                  >
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  >
-                    <path d="M7 17L17 7M17 7H7M17 7V17" />
-                  </svg>
-                </a>
-
-                {/* Email */}
-                <a
-                  href="mailto:sultanalamdev@gmail.com"
-                  className="group inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                  Email
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  >
-                    <path d="M7 17L17 7M17 7H7M17 7V17" />
-                  </svg>
-                </a>
+                    className="bg-muted-foreground/50 inline-block h-px w-3"
+                  />
+                  Get in touch
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <span
+                    className="size-1.5 animate-pulse rounded-full bg-emerald-500"
+                    aria-hidden="true"
+                  />
+                  Available for opportunities
+                </span>
               </div>
+
+              <h2 className="text-foreground mb-2 text-xl font-bold tracking-tight text-balance sm:text-2xl">
+                {preText}
+              </h2>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Open to full-stack &amp; AI engineering roles, product
+                architecture, and high-impact freelance builds.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+              {/* Book a Free Call */}
+              <button
+                onClick={handleButtonClick}
+                className="group bg-foreground text-background inline-flex cursor-pointer items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
+              >
+                {linkText}
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              {/* Email */}
+              <a
+                href="mailto:sultanalamdev@gmail.com"
+                className="border-border text-foreground hover:bg-accent inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors dark:border-white/12"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                Email
+              </a>
+
+              {/* X (Twitter) */}
+              <a
+                href="https://x.com/sultanxdev"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X (Twitter)"
+                className="border-border text-foreground hover:bg-accent inline-flex size-10 items-center justify-center rounded-lg border transition-colors dark:border-white/12"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-3.5 w-3.5 fill-current"
+                  aria-hidden="true"
+                >
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
             </div>
           </div>
         </div>

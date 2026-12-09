@@ -30,6 +30,10 @@ export default function RootLayout({
           >
             <PersonJsonLd />
             <ReactLenis root>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-y-0 left-1/2 z-20 hidden w-full max-w-3xl -translate-x-1/2 border-x border-black/[0.07] sm:block dark:border-white/[0.08]"
+              />
               <Navbar />
               {children}
               <OnekoCat />

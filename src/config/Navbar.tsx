@@ -27,5 +27,9 @@ export const navbarConfig = {
       label: 'Experience',
       href: '/#experience',
     },
+    {
+      label: 'Resume',
+      href: '/resume',
+    },
   ] as NavItem[],
 };

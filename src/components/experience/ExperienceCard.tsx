@@ -16,7 +16,10 @@ interface ExperienceCardProps {
 }
 
 const parseDescription = (text: string): string => {
-  return text.replace(/\*(.*?)\*/g, '<b>$1</b>');
+  return text.replace(
+    /\*(.*?)\*/g,
+    '<strong class="font-semibold text-foreground">$1</strong>',
+  );
 };
 
 export function ExperienceCard({ experience }: ExperienceCardProps) {
@@ -119,9 +122,15 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
         </div>
       </div>
 
-      {/* Technologies */}
-      <div>
-        <h4 className="text-md mt-4 mb-2 font-semibold">Technologies</h4>
+      {/* Technology Stack */}
+      <div className="pt-2">
+        <h4 className="text-muted-foreground mb-3 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
+          <span
+            aria-hidden="true"
+            className="bg-muted-foreground/50 inline-block h-px w-3"
+          />
+          Technology Stack
+        </h4>
         <div className="flex flex-wrap gap-2">
           {experience.technologies.map((technology, techIndex: number) => (
             <Skill
@@ -135,18 +144,39 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
         </div>
       </div>
 
-      {/* Description */}
-      <div className="text-secondary flex flex-col">
-        {experience.description.map(
-          (description: string, descIndex: number) => (
-            <p
-              key={descIndex}
-              dangerouslySetInnerHTML={{
-                __html: `• ${parseDescription(description)}`,
-              }}
-            />
-          ),
-        )}
+      <div className="border-border/70 border-t dark:border-white/[0.08]" />
+
+      {/* Engineering Contributions */}
+      <div>
+        <h4 className="text-muted-foreground mb-3.5 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
+          <span
+            aria-hidden="true"
+            className="bg-muted-foreground/50 inline-block h-px w-3"
+          />
+          Engineering Contributions
+        </h4>
+        <ul className="space-y-3">
+          {experience.description.map(
+            (description: string, descIndex: number) => (
+              <li key={descIndex} className="relative pl-5">
+                <span
+                  aria-hidden="true"
+                  className="bg-foreground/80 absolute top-2 left-0 size-1.5 rounded-full"
+                />
+                <span
+                  aria-hidden="true"
+                  className="bg-border/80 absolute top-4 bottom-0 left-[2.5px] w-px dark:bg-white/10"
+                />
+                <p
+                  className="text-muted-foreground text-[13.5px] leading-relaxed"
+                  dangerouslySetInnerHTML={{
+                    __html: parseDescription(description),
+                  }}
+                />
+              </li>
+            ),
+          )}
+        </ul>
       </div>
     </div>
   );

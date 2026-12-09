@@ -54,7 +54,7 @@ export const skillComponents = {
 export const heroConfig = {
   // Personal Information
   name: 'Sultan Alam',
-  heading: "Hi I'm Shaikh Sultan",
+  heading: "Hi I'm Sultan Alam",
   title: 'Full-Stack & AI Engineer',
   availability: 'Available for opportunities',
   status: 'Building Parsona',

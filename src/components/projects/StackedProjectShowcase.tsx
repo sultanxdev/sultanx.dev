@@ -27,11 +27,9 @@ export function StackedProjectShowcase({
     const cards = cardRefs.current.slice(0, projects.length);
     if (slots.length === 0) return;
 
-    const desktopMq = window.matchMedia('(min-width: 768px)');
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let scrollRaf: number | null = null;
     let scrollBound = false;
-    let mobileObserver: IntersectionObserver | null = null;
 
     const resetCardStyles = () => {
       cards.forEach((card) => {
@@ -44,12 +42,15 @@ export function StackedProjectShowcase({
 
     const updateStackScrub = () => {
       scrollRaf = null;
-      if (!desktopMq.matches || motionMq.matches) return;
+      if (motionMq.matches) return;
 
       const vh = window.innerHeight || 800;
-      const travelSpan = Math.max(240, vh * 0.56);
+      const isMobile = window.innerWidth < 768;
+      const travelSpan = isMobile
+        ? Math.max(180, vh * 0.42)
+        : Math.max(240, vh * 0.56);
       const stickyTops = slots.map((slot) =>
-        slot ? parseFloat(getComputedStyle(slot).top) || 80 : 80,
+        slot ? parseFloat(getComputedStyle(slot).top) || 72 : 72,
       );
       const rects = slots.map((slot) =>
         slot ? slot.getBoundingClientRect() : null,
@@ -94,11 +95,7 @@ export function StackedProjectShowcase({
       }
     };
 
-    const bindDesktop = () => {
-      if (mobileObserver) {
-        mobileObserver.disconnect();
-        mobileObserver = null;
-      }
+    const bindStackScrub = () => {
       if (!scrollBound) {
         window.addEventListener('scroll', scheduleScrub, { passive: true });
         window.addEventListener('resize', scheduleScrub, { passive: true });
@@ -108,7 +105,7 @@ export function StackedProjectShowcase({
       updateStackScrub();
     };
 
-    const bindMobileOrReduced = () => {
+    const bindReduced = () => {
       if (scrollBound) {
         window.removeEventListener('scroll', scheduleScrub);
         window.removeEventListener('resize', scheduleScrub);
@@ -119,48 +116,16 @@ export function StackedProjectShowcase({
         scrollRaf = null;
       }
       resetCardStyles();
-
-      if (
-        !motionMq.matches &&
-        !desktopMq.matches &&
-        'IntersectionObserver' in window
-      ) {
-        cards.forEach((card) => {
-          if (!card) return;
-          card.style.opacity = '0';
-          card.style.transform = 'translate3d(0, 18px, 0)';
-        });
-
-        mobileObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              const target = entry.target as HTMLElement;
-              target.style.transition =
-                'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease';
-              target.style.opacity = '1';
-              target.style.transform = 'translate3d(0, 0, 0)';
-              mobileObserver?.unobserve(target);
-            });
-          },
-          { threshold: 0.12 },
-        );
-
-        cards.forEach((card) => {
-          if (card) mobileObserver?.observe(card);
-        });
-      }
     };
 
     const evaluateMode = () => {
-      if (desktopMq.matches && !motionMq.matches) {
-        bindDesktop();
+      if (!motionMq.matches) {
+        bindStackScrub();
       } else {
-        bindMobileOrReduced();
+        bindReduced();
       }
     };
 
-    desktopMq.addEventListener('change', evaluateMode);
     motionMq.addEventListener('change', evaluateMode);
     evaluateMode();
 
@@ -169,13 +134,9 @@ export function StackedProjectShowcase({
         window.removeEventListener('scroll', scheduleScrub);
         window.removeEventListener('resize', scheduleScrub);
       }
-      if (mobileObserver) {
-        mobileObserver.disconnect();
-      }
       if (scrollRaf !== null) {
         cancelAnimationFrame(scrollRaf);
       }
-      desktopMq.removeEventListener('change', evaluateMode);
       motionMq.removeEventListener('change', evaluateMode);
     };
   }, [projects.length]);
@@ -185,7 +146,7 @@ export function StackedProjectShowcase({
     if (!slot) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rectTop = window.scrollY + slot.getBoundingClientRect().top;
-    const stickyOffset = 80 + idx * 14;
+    const stickyOffset = 72 + idx * 10;
     window.scrollTo({
       top: Math.max(0, rectTop - stickyOffset),
       behavior: reduced ? 'auto' : 'smooth',
@@ -199,7 +160,7 @@ export function StackedProjectShowcase({
 
         <div
           aria-label="Featured project index"
-          className="hidden items-center gap-1.5 md:inline-flex"
+          className="inline-flex items-center gap-1.5"
         >
           {projects.map((project, idx) => {
             const num = String(idx + 1).padStart(2, '0');
@@ -223,7 +184,7 @@ export function StackedProjectShowcase({
         </div>
       </div>
 
-      <div className="relative flex flex-col gap-8 md:gap-[clamp(240px,34vh,360px)]">
+      <div className="relative flex flex-col gap-[120px] sm:gap-[180px] md:gap-[clamp(240px,34vh,360px)]">
         {projects.map((project, idx) => (
           <div
             key={project.title}
@@ -233,11 +194,11 @@ export function StackedProjectShowcase({
             data-stack-index={idx}
             style={
               {
-                '--stack-top': `${80 + idx * 14}px`,
+                '--stack-top': `${72 + idx * 10}px`,
                 zIndex: idx + 1,
               } as React.CSSProperties
             }
-            className="relative w-full md:sticky md:top-[var(--stack-top)] motion-reduce:static!"
+            className="sticky top-[var(--stack-top)] w-full motion-reduce:static!"
           >
             <StackedProjectCard
               project={project}

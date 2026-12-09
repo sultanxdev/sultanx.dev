@@ -7,10 +7,11 @@ import type {
 import { githubConfig } from '@/config/Github';
 import {
   ArrowUpRight,
-  Box,
+  Flame,
   GitBranch,
   GitCommitHorizontal,
   Terminal,
+  Trophy,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -127,14 +128,14 @@ function ContributionHeatmap({
       });
 
       const blockSize = 10;
-      const gap = 3;
+      const gap = 2.5;
       const cellStep = blockSize + gap;
-      const padLeft = 28;
+      const padLeft = 22;
       const padTop = 18;
       return {
         weeks: weekCols,
         monthLabels: months,
-        svgWidth: padLeft + weekCols.length * cellStep,
+        svgWidth: padLeft + weekCols.length * cellStep + 12,
         svgHeight: padTop + 7 * cellStep + 2,
         step: cellStep,
         block: blockSize,
@@ -155,10 +156,10 @@ function ContributionHeatmap({
 
   return (
     <div className="relative">
-      <div className="w-full overflow-x-auto pb-1">
+      <div className="w-full pb-1">
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="block h-auto min-w-[640px] w-full select-none"
+          className="block h-auto w-full min-w-0 select-none"
           role="img"
           aria-label="GitHub contribution heatmap"
         >
@@ -304,6 +305,35 @@ export default function Github() {
     [activeContributions],
   );
 
+  const { currentStreak, maxStreak } = useMemo(() => {
+    if (activeContributions.length === 0) {
+      return { currentStreak: 0, maxStreak: 0 };
+    }
+    let maxRun = 0;
+    let run = 0;
+    for (const day of activeContributions) {
+      if (day.count > 0) {
+        run += 1;
+        if (run > maxRun) maxRun = run;
+      } else {
+        run = 0;
+      }
+    }
+
+    // Current streak: consecutive active days up to today (allow today=0 if yesterday was active)
+    let cur = 0;
+    let i = activeContributions.length - 1;
+    if (i >= 0 && activeContributions[i].count === 0) {
+      i -= 1;
+    }
+    while (i >= 0 && activeContributions[i].count > 0) {
+      cur += 1;
+      i -= 1;
+    }
+
+    return { currentStreak: cur, maxStreak: maxRun };
+  }, [activeContributions]);
+
   const weekCount = useMemo(() => {
     if (activeContributions.length === 0) return 0;
     return Math.ceil(activeContributions.length / 7);
@@ -325,9 +355,6 @@ export default function Github() {
               GitHub Activity
               <span className="text-emerald-500">.</span>
             </h2>
-            <p className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
-              @{githubConfig.username} &middot; Building consistently, in public.
-            </p>
           </div>
 
           <a
@@ -344,7 +371,7 @@ export default function Github() {
           </a>
         </div>
 
-        {/* 2. Three Compact Summary Cards */}
+        {/* 2. Three Compact Summary Cards: Contributions, Current Streak, Max Streak */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
@@ -358,9 +385,9 @@ export default function Github() {
                     ? totalContributions.toLocaleString()
                     : '—'}
               </p>
-              <p className="text-muted-foreground truncate text-xs">
+              <p className="text-muted-foreground text-xs">
                 {period === 'last12'
-                  ? 'Contributions (last 12 months)'
+                  ? 'Contributions (12 mo)'
                   : `Contributions (${activity?.year ?? new Date().getFullYear()})`}
               </p>
             </div>
@@ -368,40 +395,31 @@ export default function Github() {
 
           <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-              <Box className="size-4" />
+              <Flame className="size-4" />
             </div>
             <div className="min-w-0">
               <p className="text-foreground text-lg leading-tight font-bold tabular-nums">
-                {isLoading
-                  ? '—'
-                  : activity?.publicRepos !== null &&
-                      activity?.publicRepos !== undefined
-                    ? activity.publicRepos
-                    : '—'}
+                {isLoading ? '—' : `${currentStreak} days`}
               </p>
-              <p className="text-muted-foreground truncate text-xs">
-                Public repositories
-              </p>
+              <p className="text-muted-foreground text-xs">Current streak</p>
             </div>
           </div>
 
           <div className="border-border flex items-center gap-3.5 rounded-xl border bg-zinc-50 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-              <GitCommitHorizontal className="size-4" />
+              <Trophy className="size-4" />
             </div>
             <div className="min-w-0">
               <p className="text-foreground text-lg leading-tight font-bold tabular-nums">
-                {isLoading ? '—' : recentCommits.length}
+                {isLoading ? '—' : `${maxStreak} days`}
               </p>
-              <p className="text-muted-foreground truncate text-xs">
-                Recent commits
-              </p>
+              <p className="text-muted-foreground text-xs">Max streak</p>
             </div>
           </div>
         </div>
 
         {/* 3. Large Contribution Heatmap Card */}
-        <div className="border-border rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
+        <div className="border-border rounded-xl border bg-zinc-50 px-3 py-4 sm:px-4 sm:py-5 dark:border-white/[0.08] dark:bg-[#111113]">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-foreground text-sm font-semibold">
               Contribution activity

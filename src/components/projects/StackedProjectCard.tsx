@@ -53,7 +53,7 @@ export function StackedProjectCard({
 
       {/* B. Bottom Information Area (75% Left Info / 25% Right Actions) */}
       <div className="border-border grid shrink-0 grid-cols-1 border-t sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
-        {/* Left column (~75%) — Title + Status + Description + Architecture + Tech Stack */}
+        {/* Left column (~75%) — Title + Status + Description + Technology Stack */}
         <div className="sm:border-border flex min-w-0 flex-col gap-2 px-4 py-3.5 sm:border-r sm:px-5 sm:py-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs font-bold tracking-wider">
@@ -77,45 +77,45 @@ export function StackedProjectCard({
             {project.description}
           </p>
 
-          {project.challenge && (
-            <p className="text-secondary text-[0.76rem] leading-snug sm:line-clamp-2">
-              <span className="text-muted-foreground font-semibold">
-                Architecture:
-              </span>{' '}
-              {project.challenge}
-            </p>
-          )}
-
-          <div
-            aria-label="Technology stack"
-            className="mt-1 flex flex-wrap gap-1.5"
-          >
-            {project.technologies.map((tech) => (
+          <div className="mt-1 flex flex-col gap-1.5">
+            <span className="text-muted-foreground flex items-center gap-1.5 font-mono text-[10.5px] font-semibold tracking-[0.12em] uppercase">
               <span
-                key={tech.name}
-                className="border-border text-muted-foreground inline-flex items-center gap-1 rounded-[5px] border bg-black/[0.025] px-1.5 py-0.5 text-[10.5px] font-medium whitespace-nowrap dark:bg-white/[0.04] dark:text-zinc-300"
-              >
-                <span className="inline-flex size-3 shrink-0 items-center justify-center [&>svg]:size-full">
-                  {tech.icon}
+                aria-hidden="true"
+                className="bg-muted-foreground/50 inline-block h-px w-2.5"
+              />
+              Technology
+            </span>
+            <div
+              aria-label="Technology stack"
+              className="flex flex-wrap gap-1.5"
+            >
+              {project.technologies.map((tech) => (
+                <span
+                  key={tech.name}
+                  className="border-border text-muted-foreground inline-flex items-center gap-1 rounded-[5px] border bg-black/[0.025] px-1.5 py-0.5 text-[10.5px] font-medium whitespace-nowrap dark:bg-white/[0.04] dark:text-zinc-300"
+                >
+                  <span className="inline-flex size-3 shrink-0 items-center justify-center [&>svg]:size-full">
+                    {tech.icon}
+                  </span>
+                  <span>{tech.name}</span>
                 </span>
-                <span>{tech.name}</span>
-              </span>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Right column (~25%) — View Details at top */}
-        <div className="border-border flex flex-wrap items-center gap-2 border-t px-4 py-3.5 sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-center sm:gap-1.5 sm:border-t-0 sm:px-4 sm:py-3.5">
+        <div className="border-border grid grid-cols-3 gap-1.5 border-t px-3 py-3 sm:flex sm:flex-col sm:items-stretch sm:justify-center sm:gap-1.5 sm:border-t-0 sm:px-4 sm:py-3.5">
           {project.details && (
             <Link
               href={project.projectDetailsPageSlug}
-              className="bg-foreground text-background border-foreground inline-flex min-h-11 items-center justify-between gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-90 sm:min-h-8 sm:px-2.5 sm:py-1"
+              className="bg-foreground text-background border-foreground inline-flex min-h-9 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-opacity hover:opacity-90 sm:min-h-8 sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
             >
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <span className="inline-flex size-3.5 shrink-0 [&>svg]:size-full">
+              <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
+                <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
                   <ArrowRight />
                 </span>
-                <span>View Details</span>
+                <span className="truncate">View Details</span>
               </span>
             </Link>
           )}
@@ -124,13 +124,13 @@ export function StackedProjectCard({
             href={liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-border text-foreground hover:bg-accent inline-flex min-h-11 items-center justify-between gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-8 sm:px-2.5 sm:py-1"
+            className="border-border text-foreground hover:bg-accent inline-flex min-h-9 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:min-h-8 sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
           >
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <span className="inline-flex size-3.5 shrink-0 [&>svg]:size-full">
+            <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
+              <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
                 <Website />
               </span>
-              <span>Live Demo</span>
+              <span className="truncate">Live Demo</span>
             </span>
             <svg
               width="12"
@@ -142,6 +142,7 @@ export function StackedProjectCard({
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
+              className="hidden shrink-0 sm:inline-block"
             >
               <path d="M7 17L17 7M17 7H7M17 7V17" />
             </svg>
@@ -152,13 +153,13 @@ export function StackedProjectCard({
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-border text-foreground hover:bg-accent inline-flex min-h-11 items-center justify-between gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-8 sm:px-2.5 sm:py-1"
+              className="border-border text-foreground hover:bg-accent inline-flex min-h-9 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:min-h-8 sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
             >
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <span className="inline-flex size-3.5 shrink-0 [&>svg]:size-full">
+              <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
+                <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
                   <Github />
                 </span>
-                <span>GitHub Repo</span>
+                <span className="truncate">GitHub</span>
               </span>
               <svg
                 width="12"
@@ -170,6 +171,7 @@ export function StackedProjectCard({
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
+                className="hidden shrink-0 sm:inline-block"
               >
                 <path d="M7 17L17 7M17 7H7M17 7V17" />
               </svg>

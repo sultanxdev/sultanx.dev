@@ -57,11 +57,11 @@ export function VisitorCounter() {
         fetchViews();
     }, []);
 
-    if (!loaded || views === 0) return null;
+    if (!loaded) return null;
 
     return (
         <div className="flex items-center justify-center">
-            <div className="border-border/50 bg-muted/50 inline-flex items-center gap-2.5 rounded-full border px-4 py-2 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-white/80 backdrop-blur-sm">
                 {/* Eye icon */}
                 <svg
                     width="16"
@@ -77,16 +77,20 @@ export function VisitorCounter() {
                     <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
                     <circle cx="12" cy="12" r="3" />
                 </svg>
-                <span className="text-muted-foreground text-sm">
-                    You are the{' '}
-                    <strong className="text-foreground font-bold tabular-nums">
-                        <AnimatedNumber value={views} />
-                    </strong>
-                    <sup className="text-muted-foreground text-[10px]">
-                        {getOrdinalSuffix(views)}
-                    </sup>{' '}
-                    visitor
-                </span>
+                {views > 0 ? (
+                    <span className="text-xs">
+                        You are the{' '}
+                        <strong className="font-bold tabular-nums text-white">
+                            <AnimatedNumber value={views} />
+                        </strong>
+                        <sup className="text-[9px] text-white/70">
+                            {getOrdinalSuffix(views)}
+                        </sup>{' '}
+                        visitor
+                    </span>
+                ) : (
+                    <span className="text-xs">Visitor count unavailable</span>
+                )}
             </div>
         </div>
     );
