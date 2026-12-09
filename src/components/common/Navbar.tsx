@@ -25,8 +25,29 @@ export default function Navbar() {
           aria-label="Primary navigation"
           className="flex h-14 items-center justify-between gap-4"
         >
-          {/* Desktop nav links */}
-          <div className="hidden items-center gap-6 md:flex">
+          {/* Left spacer on md+ to keep desktop nav centered; hamburger on mobile */}
+          <div className="flex items-center md:w-9">
+            <button
+              type="button"
+              onClick={() => setIsOpen(!isOpen)}
+              className="flex h-8 w-8 flex-col items-center justify-center gap-1.5 rounded-md focus:outline-none md:hidden"
+              aria-label="Toggle menu"
+              aria-expanded={isOpen}
+            >
+              <span
+                className={`bg-foreground block h-0.5 w-5 transition-all duration-300 ${isOpen ? 'translate-y-2 rotate-45' : ''}`}
+              />
+              <span
+                className={`bg-foreground block h-0.5 w-5 transition-all duration-300 ${isOpen ? 'opacity-0' : ''}`}
+              />
+              <span
+                className={`bg-foreground block h-0.5 w-5 transition-all duration-300 ${isOpen ? '-translate-y-2 -rotate-45' : ''}`}
+              />
+            </button>
+          </div>
+
+          {/* Centered Desktop nav links */}
+          <div className="hidden items-center justify-center gap-6 md:flex">
             {navbarConfig.navItems.map((item) => {
               const active = isActive(item.href);
               return (
@@ -46,27 +67,8 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Mobile hamburger button */}
-          <button
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            className="flex h-8 w-8 flex-col items-center justify-center gap-1.5 rounded-md focus:outline-none md:hidden"
-            aria-label="Toggle menu"
-            aria-expanded={isOpen}
-          >
-            <span
-              className={`bg-foreground block h-0.5 w-5 transition-all duration-300 ${isOpen ? 'translate-y-2 rotate-45' : ''}`}
-            />
-            <span
-              className={`bg-foreground block h-0.5 w-5 transition-all duration-300 ${isOpen ? 'opacity-0' : ''}`}
-            />
-            <span
-              className={`bg-foreground block h-0.5 w-5 transition-all duration-300 ${isOpen ? '-translate-y-2 -rotate-45' : ''}`}
-            />
-          </button>
-
           {/* Right side: Theme toggle */}
-          <div className="flex items-center">
+          <div className="flex items-center md:w-9 md:justify-end">
             <ThemeToggleButton variant="circle" start="top-right" blur />
           </div>
         </nav>
