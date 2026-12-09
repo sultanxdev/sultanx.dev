@@ -15,7 +15,7 @@ export const siteConfig = {
   title: `${heroConfig.name} | Full Stack & AI Engineer`,
   description: `${heroConfig.name} (Shaikh Sultan / @sultanxdev) is Co-Founder at Parsona and a Full-Stack & AI Engineer specializing in TypeScript, React, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and AI agent systems.`,
   url: (process.env.NEXT_PUBLIC_URL || 'https://sultanx.dev').replace(/\/$/, ''),
-  ogImage: '/meta/opengraph-image.png',
+  ogImage: '/meta/twitter-card.png',
   author: {
     name: about.name,
     twitter: '@sultanxdev',
@@ -59,7 +59,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'software engineer',
       'web developer India',
     ],
-    ogImage: '/meta/opengraph-image.png',
+    ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',
   },
 
@@ -77,7 +77,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'collaboration',
       'web development services',
     ],
-    ogImage: '/meta/opengraph-image.png',
+    ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary',
   },
 
@@ -94,7 +94,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'web developer internship India',
       'Devplex AI',
     ],
-    ogImage: '/meta/opengraph-image.png',
+    ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',
   },
 
@@ -115,7 +115,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'web app projects India',
       'software engineer portfolio',
     ],
-    ogImage: '/meta/opengraph-image.png',
+    ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',
   },
 
@@ -134,7 +134,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'system design',
       'web development articles',
     ],
-    ogImage: '/meta/opengraph-image.png',
+    ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',
   },
 
@@ -150,7 +150,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'Next.js developer CV',
       'software engineer resume India',
     ],
-    ogImage: '/meta/opengraph-image.png',
+    ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary',
   },
 
@@ -167,7 +167,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'coding setup',
       'software developer tools',
     ],
-    ogImage: '/meta/opengraph-image.png',
+    ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',
   },
 
@@ -201,7 +201,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'tech milestones',
       'certifications',
     ],
-    ogImage: '/meta/opengraph-image.png',
+    ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',
   },
 };
