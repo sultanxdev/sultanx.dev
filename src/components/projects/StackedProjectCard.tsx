@@ -16,10 +16,9 @@ interface StackedProjectCardProps {
 }
 
 /**
- * Reusable project showcase card structured with:
- * A) Minimal numbered header,
- * B) Flush full-bleed preview stage (~60% height),
- * C) 75%/25% bottom info + action links split (View Details first).
+ * Reusable project showcase card with:
+ * A) Flush full-bleed preview stage at the top,
+ * B) 75%/25% bottom info (numbered title + status + description + stack) and action links.
  */
 export function StackedProjectCard({
   project,
@@ -33,44 +32,15 @@ export function StackedProjectCard({
     <article
       ref={cardRef}
       data-project-card={index}
-      className="flex w-full origin-top flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 text-foreground shadow-[0_12px_32px_-16px_rgba(0,0,0,0.14)] will-change-[transform,opacity] md:h-[min(550px,calc(100vh-8rem))] md:min-h-[440px] lg:h-[min(570px,calc(100vh-7.75rem))] lg:min-h-[460px] dark:border-white/12 dark:bg-[#111113] dark:shadow-[0_20px_48px_-18px_rgba(0,0,0,0.85)]"
+      className="flex w-full origin-top flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 text-foreground shadow-[0_12px_32px_-16px_rgba(0,0,0,0.14)] will-change-[transform,opacity] md:h-[min(540px,calc(100vh-8rem))] md:min-h-[430px] lg:h-[min(560px,calc(100vh-7.75rem))] lg:min-h-[450px] dark:border-white/12 dark:bg-[#111113] dark:shadow-[0_20px_48px_-18px_rgba(0,0,0,0.85)]"
     >
-      {/* A. Project Header */}
-      <header className="border-border flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-3.5 md:px-5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="text-muted-foreground font-mono text-xs font-bold tracking-wider">
-            {numberLabel}
-          </span>
-          <h3 className="text-foreground truncate text-[1.05rem] leading-tight font-bold tracking-tight md:text-[1.15rem]">
-            {project.title}
-          </h3>
-          <span className="border-border text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium">
-            <span
-              className={`size-1.5 rounded-full ${
-                project.isWorking ? 'bg-green-500' : 'bg-amber-500'
-              }`}
-              aria-hidden="true"
-            />
-            {project.isWorking ? 'Live' : 'In Progress'}
-          </span>
-        </div>
-
-        {(project.category || project.year) && (
-          <div className="text-muted-foreground flex items-center gap-1.5 font-mono text-[11.5px]">
-            {project.category && <span>{project.category}</span>}
-            {project.category && project.year && <span aria-hidden="true">/</span>}
-            {project.year && <span>{project.year}</span>}
-          </div>
-        )}
-      </header>
-
-      {/* B. Project Thumbnail / Preview (Flush full-width like original card, ~60% height on md+) */}
+      {/* A. Project Thumbnail / Preview (Flush full-width at top) */}
       <a
         href={liveUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Open ${project.title} live preview`}
-        className="group/thumb relative block aspect-video w-full flex-none overflow-hidden bg-zinc-100 md:aspect-auto md:min-h-0 md:flex-[1_1_60%] dark:bg-[#0b0b0d]"
+        className="group/thumb relative block aspect-video w-full flex-none overflow-hidden bg-zinc-100 md:aspect-auto md:min-h-0 md:flex-[1_1_62%] dark:bg-[#0b0b0d]"
       >
         <Image
           src={project.image}
@@ -81,10 +51,28 @@ export function StackedProjectCard({
         />
       </a>
 
-      {/* C. Bottom Information Area (75% Left Info / 25% Right Actions) */}
+      {/* B. Bottom Information Area (75% Left Info / 25% Right Actions) */}
       <div className="border-border grid shrink-0 grid-cols-1 border-t sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
-        {/* Left column (~75%) */}
+        {/* Left column (~75%) — Title + Status + Description + Architecture + Tech Stack */}
         <div className="sm:border-border flex min-w-0 flex-col gap-2 px-4 py-3.5 sm:border-r sm:px-5 sm:py-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground font-mono text-xs font-bold tracking-wider">
+              {numberLabel}
+            </span>
+            <h3 className="text-foreground truncate text-base leading-tight font-bold tracking-tight md:text-lg">
+              {project.title}
+            </h3>
+            <span className="border-border text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium">
+              <span
+                className={`size-1.5 rounded-full ${
+                  project.isWorking ? 'bg-green-500' : 'bg-amber-500'
+                }`}
+                aria-hidden="true"
+              />
+              {project.isWorking ? 'Live' : 'In Progress'}
+            </span>
+          </div>
+
           <p className="text-foreground text-[0.84rem] leading-relaxed sm:line-clamp-3">
             {project.description}
           </p>
