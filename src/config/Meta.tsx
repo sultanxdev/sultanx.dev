@@ -17,6 +17,97 @@ const resolvedSiteUrl =
     ? 'https://sultanx.dev'
     : rawSiteUrl;
 
+export const seoKeywords = [
+  // Personal Branding
+  'Sultan Alam',
+  'Shaikh Sultan',
+  'Sultan Alam Developer',
+  'Sultan Alam Engineer',
+  'Sultan Alam Portfolio',
+  'Sultan Alam Software Engineer',
+  'sultanxdev',
+  'sultanx.dev',
+
+  // Professional Identity
+  'Full Stack Engineer',
+  'Full Stack Developer',
+  'Software Engineer',
+  'AI Engineer',
+  'AI Software Engineer',
+  'Backend Engineer',
+  'Frontend Engineer',
+  'Full Stack Developer India',
+  'Software Engineer India',
+  'AI Engineer India',
+  'Backend Developer India',
+  'Freelance Full Stack Developer India',
+
+  // AI Engineering
+  'AI Agent Developer',
+  'AI Automation Developer',
+  'AI Application Developer',
+  'Custom AI Solutions Developer',
+  'AI Integration Engineer',
+  'RAG Application Developer',
+  'Retrieval Augmented Generation',
+  'LLM Application Developer',
+  'LLM Engineer',
+  'Voice AI Developer',
+  'AI Voice Agent Development',
+  'Conversational AI Developer',
+  'Multi Agent Systems',
+  'AI Workflow Automation',
+  'Business Process Automation',
+
+  // Frontend Development
+  'React Developer',
+  'Next.js Developer',
+  'TypeScript Developer',
+  'JavaScript Developer',
+  'Frontend Developer India',
+  'React.js Engineer',
+  'Next.js Engineer',
+  'Modern Web Application Development',
+
+  // Backend Engineering
+  'Node.js Developer',
+  'Backend Development',
+  'API Development',
+  'REST API Developer',
+  'PostgreSQL Developer',
+  'Redis Developer',
+  'Microservices Architecture',
+  'Event Driven Architecture',
+  'Distributed Systems Engineer',
+  'System Design',
+  'Scalable Backend Systems',
+  'Webhook Infrastructure',
+  'Real Time Systems',
+
+  // Cloud & Infrastructure
+  'Docker Developer',
+  'AWS Developer',
+  'Cloud Native Development',
+  'Self Hosted AI Infrastructure',
+  'CI CD Automation',
+  'Software Infrastructure Engineer',
+
+  // Products & Projects
+  'Parsona',
+  'Parsona AI',
+  'Duriomind',
+  'AI Communication Platform',
+  'Business Automation Platform',
+  'Webhook Reliability Platform',
+
+  // Location-Based
+  'Full Stack Developer Bhopal',
+  'Software Engineer Bhopal',
+  'AI Developer Madhya Pradesh',
+  'Full Stack Developer Madhya Pradesh',
+  'Software Developer India',
+];
+
 // Base site configuration
 export const siteConfig = {
   name: heroConfig.name,
@@ -31,22 +122,7 @@ export const siteConfig = {
     linkedin: 'sultanalam436',
     email: 'sultanalamdev@gmail.com',
   },
-  keywords: [
-    'Sultan Alam',
-    'Shaikh Sultan',
-    'sultanxdev',
-    'Parsona',
-    'Full Stack Engineer',
-    'AI Engineer',
-    'Full Stack Developer India',
-    'React developer',
-    'Next.js developer',
-    'TypeScript developer',
-    'Node.js developer',
-    'Webhook Infrastructure',
-    'Distributed Systems',
-    'AI Agents & RAG',
-  ],
+  keywords: seoKeywords,
 };
 
 export const pageMetadata: Record<string, PageMeta> = {
@@ -54,19 +130,7 @@ export const pageMetadata: Record<string, PageMeta> = {
   '/': {
     title: `${heroConfig.name} — Full Stack Engineer | React, Next.js, Node.js`,
     description: `${about.description} Building fast, scalable web apps with TypeScript, React, Next.js, Node.js & PostgreSQL. Explore my projects and experience.`,
-    keywords: [
-      'Sultan Alam',
-      'sultanxdev',
-      'Full Stack Engineer',
-      'Full Stack Developer India',
-      'React developer',
-      'Next.js developer',
-      'TypeScript',
-      'Node.js',
-      'portfolio',
-      'software engineer',
-      'web developer India',
-    ],
+    keywords: seoKeywords,
     ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',
   },
