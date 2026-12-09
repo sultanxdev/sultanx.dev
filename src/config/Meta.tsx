@@ -111,7 +111,7 @@ export const seoKeywords = [
 // Base site configuration
 export const siteConfig = {
   name: heroConfig.name,
-  title: `${heroConfig.name} | Full Stack & AI Engineer`,
+  title:  "Full Stack & AI Engineer",
   description: `${heroConfig.name} (Shaikh Sultan / @sultanxdev) is Co-Founder at Parsona and a Full-Stack & AI Engineer specializing in TypeScript, React, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and AI agent systems.`,
   url: resolvedSiteUrl,
   ogImage: '/meta/twitter-card.png',
@@ -190,26 +190,6 @@ export const pageMetadata: Record<string, PageMeta> = {
     ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',
   },
-
-  // Blog page
-  '/blog': {
-    title: `Sultan Alam — Blog | Engineering & Web Development Tutorials`,
-    description:
-      'Technical blog by Sultan Alam covering full-stack engineering, JavaScript, TypeScript, React, Next.js, Node.js, system design, and backend architecture.',
-    keywords: [
-      'Sultan Alam blog',
-      'full stack engineering blog',
-      'JavaScript tutorials',
-      'TypeScript tutorials',
-      'Next.js tutorials',
-      'Node.js tutorials',
-      'system design',
-      'web development articles',
-    ],
-    ogImage: '/meta/twitter-card.png',
-    twitterCard: 'summary_large_image',
-  },
-
   // Resume page
   '/resume': {
     title: `Sultan Alam — Resume & CV | Full Stack Engineer`,
@@ -224,57 +204,6 @@ export const pageMetadata: Record<string, PageMeta> = {
     ],
     ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary',
-  },
-
-  // Gears page
-  '/gears': {
-    title: `Sultan Alam — Gear & Developer Setup`,
-    description:
-      'The tools, devices, peripherals, and software Sultan Alam uses daily for full-stack development. My complete developer workspace and gear setup.',
-    keywords: [
-      'Sultan Alam setup',
-      'developer gear',
-      'programming tools',
-      'developer workspace',
-      'coding setup',
-      'software developer tools',
-    ],
-    ogImage: '/meta/twitter-card.png',
-    twitterCard: 'summary_large_image',
-  },
-
-  // Setup page
-  '/setup': {
-    title: `Sultan Alam — VS Code Setup & Development Environment`,
-    description:
-      'My complete VS Code configuration, extensions, fonts, and development environment setup for full-stack TypeScript and React development.',
-    keywords: [
-      'VS Code setup',
-      'developer environment',
-      'VS Code extensions',
-      'coding fonts',
-      'TypeScript development setup',
-      'React developer config',
-    ],
-    ogImage: '/meta/setup.png',
-    twitterCard: 'summary_large_image',
-  },
-
-  // Journey page
-  '/journey': {
-    title: `Sultan Alam — My Journey in Tech`,
-    description:
-      'A chronological timeline of Sultan Alam\'s path in software engineering — learning milestones, projects shipped, certifications earned, and career growth.',
-    keywords: [
-      'Sultan Alam journey',
-      'software engineer learning path',
-      'developer career timeline',
-      'full stack developer growth',
-      'tech milestones',
-      'certifications',
-    ],
-    ogImage: '/meta/twitter-card.png',
-    twitterCard: 'summary_large_image',
   },
 };
 
