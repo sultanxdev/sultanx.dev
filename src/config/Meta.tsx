@@ -256,6 +256,8 @@ export function generateMetadata(pathname: string) {
       images: [
         {
           url: ogImageUrl,
+          secureUrl: ogImageUrl,
+          type: 'image/png',
           width: 1200,
           height: 630,
           alt: pageMeta.title,
