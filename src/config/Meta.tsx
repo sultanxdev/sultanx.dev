@@ -14,7 +14,7 @@ const resolvedSiteUrl =
   !rawSiteUrl ||
   (process.env.NODE_ENV === 'production' &&
     /localhost|127\.0\.0\.1/i.test(rawSiteUrl))
-    ? 'https://sultanx.dev'
+    ? 'https://www.sultanx.dev'
     : rawSiteUrl;
 
 export const seoKeywords = [

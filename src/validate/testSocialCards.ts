@@ -3,10 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { generateMetadata, pageMetadata } from '../config/Meta';
 
-const SITE_URL = (process.env.TEST_SITE_URL || 'https://sultanx.dev').replace(
-  /\/$/,
-  ''
-);
+const SITE_URL = (
+  process.env.TEST_SITE_URL || 'https://www.sultanx.dev'
+).replace(/\/$/, '');
 const MAX_WHATSAPP_BYTES = 300 * 1024; // 300 KB safe limit for WhatsApp previews
 
 const BOTS = [
@@ -133,12 +132,12 @@ async function testLiveSite() {
 
     const imgRes = await fetch(imgUrl, {
       headers: { 'User-Agent': bot.ua },
-      redirect: 'follow',
+      redirect: 'manual',
     });
     assert.equal(
       imgRes.status,
       200,
-      `${bot.name}: image ${imgUrl} returned ${imgRes.status}`
+      `${bot.name}: image ${imgUrl} returned ${imgRes.status} (must be direct 200 without redirect)`
     );
     const contentType = imgRes.headers.get('content-type') || '';
     assert.match(
