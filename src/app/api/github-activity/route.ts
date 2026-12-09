@@ -34,7 +34,7 @@ export interface GitHubActivityResponse {
   topRepositories: GitHubRepoSummary[];
 }
 
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 2 * 60 * 1000;
 const activityCache = new Map<
   string,
   { data: GitHubActivityResponse; expiresAt: number }
@@ -132,7 +132,7 @@ export async function GET(request: NextRequest) {
   if (cached && now < cached.expiresAt) {
     return NextResponse.json(cached.data, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
       },
     });
   }
@@ -142,27 +142,27 @@ export async function GET(request: NextRequest) {
       await Promise.allSettled([
         fetch(
           `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
-          { headers: { Accept: 'application/json' }, next: { revalidate: 1800 } },
+          { headers: { Accept: 'application/json' }, next: { revalidate: 120 } },
         ),
         fetch(
           `https://github-contributions-api.jogruber.de/v4/${username}?y=${currentYear}`,
-          { headers: { Accept: 'application/json' }, next: { revalidate: 1800 } },
+          { headers: { Accept: 'application/json' }, next: { revalidate: 120 } },
         ),
         fetch(`https://api.github.com/users/${username}`, {
           headers: ghHeaders,
-          next: { revalidate: 600 },
+          next: { revalidate: 300 },
         }),
         fetch(
           `https://api.github.com/users/${username}/repos?sort=pushed&per_page=100&type=owner`,
-          { headers: ghHeaders, next: { revalidate: 600 } },
+          { headers: ghHeaders, next: { revalidate: 300 } },
         ),
         fetch(
           `https://api.github.com/search/issues?q=author:${username}+type:pr&per_page=1`,
-          { headers: ghHeaders, next: { revalidate: 600 } },
+          { headers: ghHeaders, next: { revalidate: 300 } },
         ),
         fetch(
           `https://api.github.com/users/${username}/events/public?per_page=30`,
-          { headers: ghHeaders, next: { revalidate: 300 } },
+          { headers: ghHeaders, next: { revalidate: 120 } },
         ),
       ]);
 
@@ -490,7 +490,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(payload, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
       },
     });
   } catch (error) {
