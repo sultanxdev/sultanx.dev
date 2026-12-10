@@ -84,9 +84,6 @@ const BENTO_SPAN_BY_LABEL: Record<string, string> = {
     "AI & Integrations": "md:col-span-12",
 };
 
-/* Flatten all skills for the marquee strip */
-const allSkills = skillGroups.flatMap((g) => g.skills);
-
 export default function Skills() {
     return (
         <Container className="mt-20">
@@ -133,25 +130,6 @@ export default function Skills() {
                     </Reveal>
                 ))}
             </div>
-
-            {/* Marquee strip */}
-            <Reveal delay={0.4}>
-                <div className="relative mt-6 overflow-hidden rounded-lg border border-dashed border-black/10 bg-black/[0.02] py-3 dark:border-white/10 dark:bg-white/[0.02]">
-                    <div className="flex animate-marquee gap-6 whitespace-nowrap">
-                        {[...allSkills, ...allSkills].map((s, i) => (
-                            <span
-                                key={`${s.name}-${i}`}
-                                className="text-muted-foreground/80 inline-flex select-none items-center gap-2 font-mono text-xs"
-                            >
-                                <span className="size-3.5 shrink-0 opacity-85">
-                                    <SkillIcon name={s.name} color={s.color} />
-                                </span>
-                                {s.name}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-            </Reveal>
         </Container>
     );
 }

@@ -14,7 +14,7 @@ const resolvedSiteUrl =
   !rawSiteUrl ||
   (process.env.NODE_ENV === 'production' &&
     /localhost|127\.0\.0\.1/i.test(rawSiteUrl))
-    ? 'https://www.sultanx.dev'
+    ? 'https://sultanx.dev'
     : rawSiteUrl;
 
 export const seoKeywords = [
@@ -111,8 +111,9 @@ export const seoKeywords = [
 // Base site configuration
 export const siteConfig = {
   name: heroConfig.name,
-  title:  "Full Stack & AI Engineer",
-  description: `${heroConfig.name} (Shaikh Sultan / @sultanxdev) is Co-Founder at Parsona and a Full-Stack & AI Engineer specializing in TypeScript, React, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and AI agent systems.`,
+  title: 'Sultan Alam — Full-Stack Engineer | AI & Backend Systems',
+  description:
+    'I build reliable software products, AI-powered workflows, and scalable backend systems. Explore my work across distributed systems, AI agents, and modern web applications.',
   url: resolvedSiteUrl,
   ogImage: '/meta/twitter-card.png',
   author: {
@@ -126,10 +127,11 @@ export const siteConfig = {
 };
 
 export const pageMetadata: Record<string, PageMeta> = {
-  // Home page
+  // Home page (controls WhatsApp, X/Twitter, and LinkedIn preview title, description, and image)
   '/': {
-    title: `${heroConfig.name} — Full Stack Engineer | React, Next.js, Node.js`,
-    description: `${about.description} Building fast, scalable web apps with TypeScript, React, Next.js, Node.js & PostgreSQL. Explore my projects and experience.`,
+    title: 'Sultan Alam — Full-Stack Engineer | AI & Backend Systems',
+    description:
+      'I build reliable software products, AI-powered workflows, and scalable backend systems. Explore my work across distributed systems, AI agents, and modern web applications.',
     keywords: seoKeywords,
     ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary_large_image',

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { generateMetadata, pageMetadata } from '../config/Meta';
 
 const SITE_URL = (
-  process.env.TEST_SITE_URL || 'https://www.sultanx.dev'
+  process.env.TEST_SITE_URL || 'https://sultanx.dev'
 ).replace(/\/$/, '');
 const MAX_WHATSAPP_BYTES = 300 * 1024; // 300 KB safe limit for WhatsApp previews
 

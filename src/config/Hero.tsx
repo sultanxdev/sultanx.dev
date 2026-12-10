@@ -34,7 +34,9 @@ import NextJs from '@/components/technologies/NextJs';
 import NodeJs from '@/components/technologies/NodeJs';
 import PostgreSQL from '@/components/technologies/PostgreSQL';
 import Prisma from '@/components/technologies/Prisma';
+import RabbitMQ from '@/components/technologies/RabbitMQ';
 import ReactIcon from '@/components/technologies/ReactIcon';
+import Redis from '@/components/technologies/Redis';
 // Technology Components
 import TypeScript from '@/components/technologies/TypeScript';
 
@@ -48,6 +50,8 @@ export const skillComponents = {
   MongoDB: MongoDB,
   Prisma: Prisma,
   AWS: AWS,
+  Redis: Redis,
+  RabbitMQ: RabbitMQ,
   JavaScript: JavaScript,
 };
 
@@ -82,6 +86,16 @@ export const heroConfig = {
       name: 'PostgreSQL',
       href: 'https://www.postgresql.org/',
       component: 'PostgreSQL',
+    },
+    {
+      name: 'Redis',
+      href: 'https://redis.io/',
+      component: 'Redis',
+    },
+    {
+      name: 'RabbitMQ',
+      href: 'https://www.rabbitmq.com/',
+      component: 'RabbitMQ',
     },
     {
       name: 'AWS',

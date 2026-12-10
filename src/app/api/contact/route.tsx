@@ -12,7 +12,7 @@ const RATE_LIMIT_MAX_REQUESTS = 5;
 const contactSchema = z.object({
   name: z.string().min(2).max(100),
   email: z.string().email(),
-  phone: z.string().min(10).max(20),
+  phone: z.string().trim().max(20).optional().default(''),
   message: z.string().min(10).max(1000),
 });
 
@@ -84,12 +84,13 @@ async function sendToTelegram(data: {
     return false;
   }
 
+  const phoneLabel = data.phone.trim() || 'Not provided';
   const message = `
 🔔 *New Contact Form Submission*
 
 👤 *Name:* ${data.name.trim()}
 📧 *Email:* ${data.email.trim()}
-📱 *Phone:* ${data.phone.trim()}
+📱 *Phone:* ${phoneLabel}
 
 💬 *Message:*
 ${data.message.trim()}
@@ -157,7 +158,7 @@ async function sendEmails(data: {
         <AdminNotificationEmail
           name={data.name}
           email={data.email}
-          phone={data.phone}
+          phone={data.phone.trim() || 'Not provided'}
           message={data.message}
           submittedAt={submittedAt}
         />
