@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import dns from 'node:dns';
 import fs from 'node:fs';
 import path from 'node:path';
 import { generateMetadata, pageMetadata } from '../config/Meta';
+
+dns.setDefaultResultOrder('ipv4first');
 
 const SITE_URL = (
   process.env.TEST_SITE_URL || 'https://sultanx.dev'
