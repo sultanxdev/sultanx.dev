@@ -139,9 +139,9 @@ export const pageMetadata: Record<string, PageMeta> = {
 
   // Contact page
   '/contact': {
-    title: `Contact Sultan Alam — Hire a Full Stack Engineer`,
+    title: `Contact Sultan Alam — Full-Stack Engineer | AI & Backend Systems`,
     description:
-      "Get in touch with Sultan Alam for freelance projects, collaborations, or full-time opportunities. Full Stack Engineer specializing in React, Next.js & Node.js.",
+      'Get in touch with Sultan Alam for full-time engineering roles, freelance software builds, AI workflows, and scalable backend systems.',
     keywords: [
       'Sultan Alam contact',
       'hire full stack developer',
@@ -152,14 +152,14 @@ export const pageMetadata: Record<string, PageMeta> = {
       'web development services',
     ],
     ogImage: '/meta/twitter-card.png',
-    twitterCard: 'summary',
+    twitterCard: 'summary_large_image',
   },
 
   // Work Experience page
   '/work-experience': {
-    title: `Sultan Alam — Work Experience & Professional Journey`,
+    title: `Sultan Alam — Work Experience | AI & Backend Systems`,
     description:
-      'Explore Sultan Alam\'s professional work experience as a Full Stack Engineer. Internships, roles, and contributions across React, Node.js, and cloud platforms.',
+      'Explore Sultan Alam\'s work experience across AI-powered workflows, distributed backend systems, and modern full-stack web applications.',
     keywords: [
       'Sultan Alam work experience',
       'Full Stack Engineer experience',
@@ -174,9 +174,9 @@ export const pageMetadata: Record<string, PageMeta> = {
 
   // Projects page
   '/projects': {
-    title: `Sultan Alam — Projects Portfolio | Full Stack & AI Systems`,
+    title: `Sultan Alam — Projects | AI & Backend Systems`,
     description:
-      'Browse Sultan Alam\'s portfolio of full-stack & AI engineering projects — including Zyvan (webhook infrastructure), Dermo (clinic AI employee), Sendry (API observability), and InterviewMate (voice AI).',
+      'Explore Sultan Alam\'s projects across distributed systems, AI agents, and modern web applications — including Zyvan, Dermo, Sendry, and InterviewMate.',
     keywords: [
       'Sultan Alam projects',
       'full stack projects portfolio',
@@ -194,8 +194,9 @@ export const pageMetadata: Record<string, PageMeta> = {
   },
   // Resume page
   '/resume': {
-    title: `Sultan Alam — Resume & CV | Full Stack Engineer`,
-    description: `View and download Sultan Alam's professional resume. Full Stack Engineer with expertise in TypeScript, React, Next.js, Node.js, PostgreSQL, and cloud deployment.`,
+    title: `Sultan Alam — Resume & CV | AI & Backend Systems`,
+    description:
+      'View and download Sultan Alam\'s resume. Full-Stack Engineer specializing in reliable software products, AI-powered workflows, and scalable backend systems.',
     keywords: [
       'Sultan Alam resume',
       'Sultan Alam CV',
@@ -205,7 +206,7 @@ export const pageMetadata: Record<string, PageMeta> = {
       'software engineer resume India',
     ],
     ogImage: '/meta/twitter-card.png',
-    twitterCard: 'summary',
+    twitterCard: 'summary_large_image',
   },
 
   // Blog index page

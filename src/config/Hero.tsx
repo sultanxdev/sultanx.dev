@@ -59,11 +59,11 @@ export const heroConfig = {
   // Personal Information
   name: 'Sultan Alam',
   heading: "Hi I'm Sultan Alam",
-  title: 'Full-Stack & AI Engineer',
+  title: 'Full-Stack Engineer | AI & Backend Systems',
   availability: 'Available for opportunities',
   status: 'Building Parsona',
   avatar: '/assets/logo.png',
-  bio: 'I build full-stack web applications and AI-powered products, working across frontend & backend engineering and cloud infrastructure. I focus on building scalable, reliable systems and transforming product ideas into maintainable software.',
+  bio: 'I build reliable software products, AI-powered workflows, and scalable backend systems. Explore my work across distributed systems, AI agents, and modern web applications.',
 
   // Core Technologies Configuration
   skills: [

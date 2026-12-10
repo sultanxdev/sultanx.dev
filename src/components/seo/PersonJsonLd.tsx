@@ -14,7 +14,7 @@ export default function PersonJsonLd() {
         '@type': 'WebSite',
         '@id': `${baseUrl}/#website`,
         url: baseUrl,
-        name: `${siteConfig.name} — Full-Stack & AI Engineer`,
+        name: siteConfig.title,
         description: siteConfig.description,
         inLanguage: 'en-US',
         publisher: { '@id': `${baseUrl}/#person` },
@@ -42,7 +42,7 @@ export default function PersonJsonLd() {
         alternateName: ['Shaikh Sultan', 'sultanxdev'],
         url: baseUrl,
         image: `${baseUrl}/assets/logo.png`,
-        jobTitle: 'Co-Founder & Full-Stack AI Engineer',
+        jobTitle: 'Co-Founder & Full-Stack Engineer | AI & Backend Systems',
         worksFor: {
           '@type': 'Organization',
           name: 'Parsona',
@@ -83,7 +83,7 @@ export default function PersonJsonLd() {
         },
         hasOccupation: {
           '@type': 'Occupation',
-          name: 'Full-Stack & AI Software Engineer',
+          name: 'Full-Stack Engineer | AI & Backend Systems',
           occupationLocation: {
             '@type': 'Country',
             name: 'India',

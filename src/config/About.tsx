@@ -35,7 +35,7 @@ export const about = {
   eyebrow: 'About Me',
   heading: 'Behind the code.',
   name: 'Sultan Alam',
-  role: 'Full-Stack & AI Engineer',
+  role: 'Full-Stack Engineer | AI & Backend Systems',
   company: 'Co-Founder, Parsona',
   location: 'India · Remote-friendly',
   parsona: {
@@ -50,7 +50,7 @@ export const about = {
   websiteLabel: 'parsona.live',
   websiteHref: 'https://parsona.live',
   description:
-    'I build software end to end—from backend architecture and AI integrations to polished product interfaces. I care about systems that stay useful, understandable, and reliable in real-world use.',
+    'I build reliable software products, AI-powered workflows, and scalable backend systems. Explore my work across distributed systems, AI agents, and modern web applications.',
   philosophy: {
     eyebrow: 'My Engineering Principles',
     heading: 'How I Approach Engineering',

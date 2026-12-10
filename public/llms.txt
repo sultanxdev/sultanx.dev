@@ -1,6 +1,6 @@
 # Sultan Alam (Shaikh Sultan / @sultanxdev)
 
-> Co-Founder & Full-Stack AI Engineer at Parsona (India, Remote). Specializing in distributed backend systems, TypeScript, Next.js, Node.js, PostgreSQL, Redis, RabbitMQ, AWS, and production AI agent workflows.
+> Co-Founder & Full-Stack Engineer | AI & Backend Systems at Parsona (India, Remote). I build reliable software products, AI-powered workflows, and scalable backend systems across distributed systems, AI agents, and modern web applications.
 
 ## Primary Links & Pages
 - Portfolio: https://sultanx.dev
