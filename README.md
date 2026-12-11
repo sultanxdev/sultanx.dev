@@ -2,7 +2,7 @@
 
 A modern, responsive portfolio website built with Next.js 15, TypeScript, Tailwind CSS, and Shadcn UI. Features a blog system, project showcase, work experience timeline, and contact form.
 
-![Sultan Alam — Portfolio Preview](./public/meta/preview.jpg)
+![Sultan Alam — Portfolio Preview](./public/meta/preview.png)
 
 ## Deploy
 
@@ -88,8 +88,8 @@ NEXT_PUBLIC_UMAMI_ID="your-umami-website-id"
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/ramxcodes/sleek-portfolio.git
-   cd sleek-portfolio
+   git clone https://github.com/sultanxdev/sultanx.dev.git
+   cd sultanx.dev
    ```
 
 2. Install dependencies:
