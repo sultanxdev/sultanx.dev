@@ -184,7 +184,7 @@ function flattenWeeks(weeks: GraphQLWeek[]): ContributionDay[] {
 }
 
 function computeTopLanguage(
-  repos: Array<{ primaryLanguage: { name: string } | null }>
+  repos: Array<{ primaryLanguage: { name: string } | null }>,
 ): { name: string; percentage: number } | null {
   const counts = new Map<string, number>();
   let total = 0;
@@ -223,7 +223,7 @@ function isMergeCommit(message: string): boolean {
  * Private repository commits are strictly redacted server-side before returning.
  */
 function extractRecentCommitsFromGraphQL(
-  repos: GraphQLRecentRepo[]
+  repos: GraphQLRecentRepo[],
 ): RecentCommit[] {
   const commits: RecentCommit[] = [];
 
@@ -268,7 +268,7 @@ function extractRecentCommitsFromGraphQL(
 
 async function fetchPushEventCommits(
   username: string,
-  token?: string
+  token?: string,
 ): Promise<RecentCommit[]> {
   try {
     const headers: Record<string, string> = {
@@ -280,7 +280,7 @@ async function fetchPushEventCommits(
     }
     const res = await fetch(
       `https://api.github.com/users/${username}/events/public?per_page=30`,
-      { headers, next: { revalidate: 3600 } }
+      { headers, next: { revalidate: 3600 } },
     );
     if (!res.ok) return [];
     const events = (await res.json()) as UpstreamPushEvent[];
@@ -296,7 +296,7 @@ async function fetchPushEventCommits(
 
       const branch = (ev.payload?.ref || 'refs/heads/main').replace(
         'refs/heads/',
-        ''
+        '',
       );
       const commits = ev.payload?.commits || [];
       for (let i = commits.length - 1; i >= 0; i--) {
@@ -385,7 +385,9 @@ async function fetchAtomCommits(username: string): Promise<RecentCommit[]> {
   }
 }
 
-function selectTopThreeLatestCommits(candidates: RecentCommit[]): RecentCommit[] {
+function selectTopThreeLatestCommits(
+  candidates: RecentCommit[],
+): RecentCommit[] {
   const bySha = new Map<string, RecentCommit>();
 
   for (const c of candidates) {
@@ -408,7 +410,7 @@ function normalizePublicDays(items: unknown): ContributionDay[] {
         item !== null &&
         'date' in item &&
         'count' in item &&
-        'level' in item
+        'level' in item,
     )
     .map((item) => {
       const level = Math.min(4, Math.max(0, Number(item.level || 0))) as
@@ -429,7 +431,7 @@ function normalizePublicDays(items: unknown): ContributionDay[] {
 async function fetchViaGraphQL(
   username: string,
   token: string,
-  currentYear: number
+  currentYear: number,
 ): Promise<GitHubActivityData | null> {
   const yearStart = `${currentYear}-01-01T00:00:00Z`;
   const now = new Date().toISOString();
@@ -458,14 +460,14 @@ async function fetchViaGraphQL(
   if (!user) return null;
 
   const lastYearDays = flattenWeeks(
-    user.lastYear?.contributionCalendar?.weeks ?? []
+    user.lastYear?.contributionCalendar?.weeks ?? [],
   );
   const thisYearDays = flattenWeeks(
-    user.thisYear?.contributionCalendar?.weeks ?? []
+    user.thisYear?.contributionCalendar?.weeks ?? [],
   );
 
   const graphqlCommits = extractRecentCommitsFromGraphQL(
-    user.recentRepos?.nodes ?? []
+    user.recentRepos?.nodes ?? [],
   );
   const recentCommits = selectTopThreeLatestCommits([
     ...graphqlCommits,
@@ -494,19 +496,22 @@ async function fetchViaGraphQL(
 
 async function fetchPublicFallback(
   username: string,
-  currentYear: number
+  currentYear: number,
 ): Promise<GitHubActivityData | null> {
   const [lastRes, thisRes, eventCommits, atomCommits] = await Promise.all([
-    fetch(`https://github-contributions-api.jogruber.de/v4/${username}?y=last`, {
-      headers: { Accept: 'application/json' },
-      next: { revalidate: 21600 },
-    }).catch(() => null),
+    fetch(
+      `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
+      {
+        headers: { Accept: 'application/json' },
+        next: { revalidate: 21600 },
+      },
+    ).catch(() => null),
     fetch(
       `https://github-contributions-api.jogruber.de/v4/${username}?y=${currentYear}`,
       {
         headers: { Accept: 'application/json' },
         next: { revalidate: 21600 },
-      }
+      },
     ).catch(() => null),
     fetchPushEventCommits(username),
     fetchAtomCommits(username),
@@ -525,7 +530,7 @@ async function fetchPublicFallback(
   }
 
   const recentCommits = selectTopThreeLatestCommits(
-    eventCommits.length > 0 ? eventCommits : atomCommits
+    eventCommits.length > 0 ? eventCommits : atomCommits,
   );
 
   if (
@@ -542,11 +547,11 @@ async function fetchPublicFallback(
     fetchedAt: Date.now(),
     totalContributions: lastYearDays.reduce(
       (sum, d) => sum + d.contributionCount,
-      0
+      0,
     ),
     thisYearTotalContributions: thisYearDays.reduce(
       (sum, d) => sum + d.contributionCount,
-      0
+      0,
     ),
     lastYearDays,
     thisYearDays,
@@ -557,6 +562,83 @@ async function fetchPublicFallback(
   };
 }
 
+export interface CompactGitHubActivityData
+  extends Omit<GitHubActivityData, 'lastYearDays' | 'thisYearDays'> {
+  lastYearPacked: string;
+  thisYearPacked: string;
+}
+
+const MS_PER_DAY = 86_400_000;
+
+function formatUtcDate(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+/** Packs contiguous daily contributions into a compact string for smaller RSC payloads. */
+export function packContributionDays(days: ContributionDay[]): string {
+  if (days.length === 0) return '';
+  const startDate = days[0].date;
+  const baseMs = Date.parse(`${startDate}T00:00:00Z`);
+  const tokens = days.map((day, idx) => {
+    const expectedDate = formatUtcDate(baseMs + idx * MS_PER_DAY);
+    if (day.date === expectedDate) {
+      return day.contributionCount === 0 && day.level === 0
+        ? '0'
+        : `${day.contributionCount}:${day.level}`;
+    }
+    return `${day.date}:${day.contributionCount}:${day.level}`;
+  });
+  return `${startDate}|${tokens.join(',')}`;
+}
+
+/** Restores ContributionDay objects from a packed string produced by packContributionDays. */
+export function unpackContributionDays(packed: string): ContributionDay[] {
+  if (!packed) return [];
+  const sep = packed.indexOf('|');
+  if (sep === -1) return [];
+  const startDate = packed.slice(0, sep);
+  const rest = packed.slice(sep + 1);
+  if (!rest) return [];
+  const baseMs = Date.parse(`${startDate}T00:00:00Z`);
+  return rest.split(',').map((token, idx) => {
+    const parts = token.split(':');
+    if (parts.length === 3) {
+      const count = Number(parts[1]) || 0;
+      const lvl = (Number(parts[2]) || 0) as 0 | 1 | 2 | 3 | 4;
+      return {
+        date: parts[0],
+        contributionCount: count,
+        contributionLevel: NUMERIC_TO_LEVEL[lvl] || 'NONE',
+        level: lvl,
+      };
+    }
+    const count = token === '0' ? 0 : Number(parts[0]) || 0;
+    const lvl = (token === '0' ? 0 : Number(parts[1]) || 0) as
+      | 0
+      | 1
+      | 2
+      | 3
+      | 4;
+    return {
+      date: formatUtcDate(baseMs + idx * MS_PER_DAY),
+      contributionCount: count,
+      contributionLevel: NUMERIC_TO_LEVEL[lvl] || 'NONE',
+      level: lvl,
+    };
+  });
+}
+
+export function toCompactGitHubActivity(
+  data: GitHubActivityData,
+): CompactGitHubActivityData {
+  const { lastYearDays, thisYearDays, ...rest } = data;
+  return {
+    ...rest,
+    lastYearPacked: packContributionDays(lastYearDays),
+    thisYearPacked: packContributionDays(thisYearDays),
+  };
+}
+
 /**
  * Fetches cached GitHub contribution heatmap, summary metrics, and latest commit
  * from up to 3 distinct repositories (public & redacted private) on the server.
@@ -564,7 +646,9 @@ async function fetchPublicFallback(
 export async function getGitHubActivity(): Promise<GitHubActivityData | null> {
   const token = process.env.GITHUB_TOKEN?.trim();
   const username =
-    process.env.GITHUB_USERNAME?.trim() || githubConfig.username || 'sultanxdev';
+    process.env.GITHUB_USERNAME?.trim() ||
+    githubConfig.username ||
+    'sultanxdev';
   const currentYear = new Date().getUTCFullYear();
 
   try {

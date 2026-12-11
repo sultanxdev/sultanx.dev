@@ -1,7 +1,11 @@
 'use client';
 
 import { githubConfig } from '@/config/Github';
-import type { ContributionDay, GitHubActivityData } from '@/lib/github';
+import {
+  type CompactGitHubActivityData,
+  type ContributionDay,
+  unpackContributionDays,
+} from '@/lib/github';
 import {
   ArrowUpRight,
   Code2,
@@ -155,7 +159,7 @@ function ContributionHeatmap({
       <div className="w-full pb-1">
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="block h-auto w-full min-w-0 select-none"
+          className="block h-auto w-full min-w-0 select-none [&_rect]:cursor-pointer [&_rect]:transition-opacity [&_rect]:duration-150 [&_rect:hover]:opacity-80"
           role="img"
           aria-label="GitHub contribution heatmap"
         >
@@ -198,9 +202,7 @@ function ContributionHeatmap({
                   width={block}
                   height={block}
                   rx={2}
-                  ry={2}
                   fill={palette[item.level]}
-                  className="cursor-pointer transition-opacity duration-150 hover:opacity-80"
                   onMouseEnter={(e) =>
                     setHovered({ item, x: e.clientX, y: e.clientY })
                   }
@@ -234,11 +236,24 @@ function ContributionHeatmap({
   );
 }
 
-export default function GithubClient({ data }: { data: GitHubActivityData }) {
+export default function GithubClient({
+  data,
+}: {
+  data: CompactGitHubActivityData;
+}) {
   const [period, setPeriod] = useState<PeriodRange>('last12');
   const [nowMs, setNowMs] = useState<number>(data.fetchedAt);
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== 'light';
+
+  const lastYearDays = useMemo(
+    () => unpackContributionDays(data.lastYearPacked),
+    [data.lastYearPacked],
+  );
+  const thisYearDays = useMemo(
+    () => unpackContributionDays(data.thisYearPacked),
+    [data.thisYearPacked],
+  );
 
   useEffect(() => {
     setNowMs(Date.now());
@@ -249,11 +264,11 @@ export default function GithubClient({ data }: { data: GitHubActivityData }) {
   }, []);
 
   const activeContributions = useMemo(() => {
-    if (period === 'thisYear' && data.thisYearDays.length > 0) {
-      return data.thisYearDays;
+    if (period === 'thisYear' && thisYearDays.length > 0) {
+      return thisYearDays;
     }
-    return data.lastYearDays;
-  }, [data, period]);
+    return lastYearDays;
+  }, [lastYearDays, thisYearDays, period]);
 
   const totalContributions = useMemo(() => {
     if (period === 'thisYear' && data.thisYearTotalContributions > 0) {
@@ -415,7 +430,7 @@ export default function GithubClient({ data }: { data: GitHubActivityData }) {
                 Contribution activity
               </h3>
 
-              {data.thisYearDays.length > 0 && (
+              {thisYearDays.length > 0 && (
                 <div
                   role="group"
                   aria-label="Contribution range"

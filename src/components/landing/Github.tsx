@@ -1,5 +1,5 @@
 import { githubConfig } from '@/config/Github';
-import { getGitHubActivity } from '@/lib/github';
+import { getGitHubActivity, toCompactGitHubActivity } from '@/lib/github';
 import { ArrowUpRight } from 'lucide-react';
 import React from 'react';
 
@@ -39,5 +39,5 @@ export default async function Github() {
     );
   }
 
-  return <GithubClient data={data} />;
+  return <GithubClient data={toCompactGitHubActivity(data)} />;
 }
