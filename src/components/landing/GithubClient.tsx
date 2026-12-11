@@ -37,7 +37,7 @@ function formatRelativeDate(isoDate: string, nowMs: number): string {
   return new Date(isoDate).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    timeZone: 'UTC',
+    timeZone: 'Asia/Kolkata',
   });
 }
 
@@ -50,9 +50,22 @@ function formatCommitTimestamp(isoDate: string, nowMs: number): string {
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-    timeZone: 'UTC',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
   });
-  return `${relative} · ${exactTime} UTC`;
+  return `${relative} · ${exactTime} IST`;
+}
+
+function formatCommitTooltip(isoDate: string): string {
+  const dateObj = new Date(isoDate);
+  if (Number.isNaN(dateObj.getTime())) return '';
+  const ist = dateObj.toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  });
+  return `${ist} IST`;
 }
 
 function ContributionHeatmap({
@@ -68,60 +81,68 @@ function ContributionHeatmap({
     y: number;
   } | null>(null);
 
-  const { weeks, monthLabels, svgWidth, svgHeight, step, block, leftPad, topPad } =
-    useMemo(() => {
-      if (contributions.length === 0) {
-        return {
-          weeks: [] as Array<Array<ContributionDay | null>>,
-          monthLabels: [] as Array<{ label: string; weekIdx: number }>,
-          svgWidth: 720,
-          svgHeight: 112,
-          step: 13,
-          block: 10,
-          leftPad: 28,
-          topPad: 18,
-        };
-      }
-
-      const firstDay = new Date(`${contributions[0].date}T00:00:00Z`).getUTCDay();
-      const padded: Array<ContributionDay | null> = [
-        ...new Array<null>(firstDay).fill(null),
-        ...contributions,
-      ];
-
-      const weekCols: Array<Array<ContributionDay | null>> = [];
-      for (let i = 0; i < padded.length; i += 7) {
-        weekCols.push(padded.slice(i, i + 7));
-      }
-
-      const months: Array<{ label: string; weekIdx: number }> = [];
-      let lastMonth = -1;
-      weekCols.forEach((col, weekIdx) => {
-        const firstReal = col.find((c) => c !== null);
-        if (!firstReal) return;
-        const m = new Date(`${firstReal.date}T00:00:00Z`).getUTCMonth();
-        if (m !== lastMonth) {
-          lastMonth = m;
-          months.push({ label: githubConfig.months[m], weekIdx });
-        }
-      });
-
-      const blockSize = 10;
-      const gap = 2.5;
-      const cellStep = blockSize + gap;
-      const padLeft = 22;
-      const padTop = 18;
+  const {
+    weeks,
+    monthLabels,
+    svgWidth,
+    svgHeight,
+    step,
+    block,
+    leftPad,
+    topPad,
+  } = useMemo(() => {
+    if (contributions.length === 0) {
       return {
-        weeks: weekCols,
-        monthLabels: months,
-        svgWidth: padLeft + weekCols.length * cellStep + 12,
-        svgHeight: padTop + 7 * cellStep + 2,
-        step: cellStep,
-        block: blockSize,
-        leftPad: padLeft,
-        topPad: padTop,
+        weeks: [] as Array<Array<ContributionDay | null>>,
+        monthLabels: [] as Array<{ label: string; weekIdx: number }>,
+        svgWidth: 720,
+        svgHeight: 112,
+        step: 13,
+        block: 10,
+        leftPad: 28,
+        topPad: 18,
       };
-    }, [contributions]);
+    }
+
+    const firstDay = new Date(`${contributions[0].date}T00:00:00Z`).getUTCDay();
+    const padded: Array<ContributionDay | null> = [
+      ...new Array<null>(firstDay).fill(null),
+      ...contributions,
+    ];
+
+    const weekCols: Array<Array<ContributionDay | null>> = [];
+    for (let i = 0; i < padded.length; i += 7) {
+      weekCols.push(padded.slice(i, i + 7));
+    }
+
+    const months: Array<{ label: string; weekIdx: number }> = [];
+    let lastMonth = -1;
+    weekCols.forEach((col, weekIdx) => {
+      const firstReal = col.find((c) => c !== null);
+      if (!firstReal) return;
+      const m = new Date(`${firstReal.date}T00:00:00Z`).getUTCMonth();
+      if (m !== lastMonth) {
+        lastMonth = m;
+        months.push({ label: githubConfig.months[m], weekIdx });
+      }
+    });
+
+    const blockSize = 10;
+    const gap = 2.5;
+    const cellStep = blockSize + gap;
+    const padLeft = 22;
+    const padTop = 18;
+    return {
+      weeks: weekCols,
+      monthLabels: months,
+      svgWidth: padLeft + weekCols.length * cellStep + 12,
+      svgHeight: padTop + 7 * cellStep + 2,
+      step: cellStep,
+      block: blockSize,
+      leftPad: padLeft,
+      topPad: padTop,
+    };
+  }, [contributions]);
 
   const palette = isDark ? HEATMAP_DARK : HEATMAP_LIGHT;
 
@@ -189,7 +210,7 @@ function ContributionHeatmap({
                   onMouseLeave={() => setHovered(null)}
                 />
               );
-            })
+            }),
           )}
         </svg>
       </div>
@@ -200,8 +221,12 @@ function ContributionHeatmap({
           style={{ left: hovered.x + 12, top: hovered.y - 34 }}
           className="pointer-events-none fixed z-50 rounded-md border border-white/10 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-zinc-100 shadow-lg"
         >
-          <span className="font-semibold">{hovered.item.contributionCount}</span>{' '}
-          {hovered.item.contributionCount === 1 ? 'contribution' : 'contributions'}{' '}
+          <span className="font-semibold">
+            {hovered.item.contributionCount}
+          </span>{' '}
+          {hovered.item.contributionCount === 1
+            ? 'contribution'
+            : 'contributions'}{' '}
           on {hovered.item.date}
         </div>
       )}
@@ -313,7 +338,9 @@ export default function GithubClient({ data }: { data: GitHubActivityData }) {
             </div>
             <div className="min-w-0">
               <p className="text-foreground text-base leading-tight font-bold tabular-nums">
-                {totalContributions > 0 ? totalContributions.toLocaleString() : '—'}
+                {totalContributions > 0
+                  ? totalContributions.toLocaleString()
+                  : '—'}
               </p>
               <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
                 Contributions
@@ -347,7 +374,9 @@ export default function GithubClient({ data }: { data: GitHubActivityData }) {
             </div>
             <div className="min-w-0">
               <p className="text-foreground text-base leading-tight font-bold tabular-nums">
-                {data.pullRequests !== null ? data.pullRequests.toLocaleString() : '—'}
+                {data.pullRequests !== null
+                  ? data.pullRequests.toLocaleString()
+                  : '—'}
               </p>
               <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
                 Pull requests
@@ -370,7 +399,9 @@ export default function GithubClient({ data }: { data: GitHubActivityData }) {
                 Top language
               </p>
               <p className="text-muted-foreground/70 text-[10px] leading-tight tabular-nums">
-                {data.topLanguage ? `${data.topLanguage.percentage}%` : 'Primary stack'}
+                {data.topLanguage
+                  ? `${data.topLanguage.percentage}%`
+                  : 'Primary stack'}
               </p>
             </div>
           </div>
@@ -529,7 +560,7 @@ export default function GithubClient({ data }: { data: GitHubActivityData }) {
                     </div>
 
                     <span
-                      title={new Date(commit.date).toUTCString()}
+                      title={formatCommitTooltip(commit.date)}
                       className="text-muted-foreground shrink-0 text-[11px] tabular-nums"
                     >
                       {formatCommitTimestamp(commit.date, nowMs)}

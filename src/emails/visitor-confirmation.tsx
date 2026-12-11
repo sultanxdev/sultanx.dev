@@ -56,7 +56,7 @@ export const VisitorConfirmationEmail: React.FC<
                     <Section style={buttonContainer}>
                         <Button
                             style={button}
-                            href="https://sultanxdev.vercel.app"
+                            href="https://sultanx.dev"
                         >
                             Visit My Portfolio
                         </Button>
