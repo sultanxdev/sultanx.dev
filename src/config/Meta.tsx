@@ -9,7 +9,9 @@ export interface PageMeta {
   twitterCard?: 'summary' | 'summary_large_image';
 }
 
-const rawSiteUrl = (process.env.NEXT_PUBLIC_URL || '').trim().replace(/\/$/, '');
+const rawSiteUrl = (process.env.NEXT_PUBLIC_URL || '')
+  .trim()
+  .replace(/\/$/, '');
 const resolvedSiteUrl =
   !rawSiteUrl ||
   (process.env.NODE_ENV === 'production' &&
@@ -159,7 +161,7 @@ export const pageMetadata: Record<string, PageMeta> = {
   '/work-experience': {
     title: `Sultan Alam — Work Experience | AI & Backend Systems`,
     description:
-      'Explore Sultan Alam\'s work experience across AI-powered workflows, distributed backend systems, and modern full-stack web applications.',
+      "Explore Sultan Alam's work experience across AI-powered workflows, distributed backend systems, and modern full-stack web applications.",
     keywords: [
       'Sultan Alam work experience',
       'Full Stack Engineer experience',
@@ -176,7 +178,7 @@ export const pageMetadata: Record<string, PageMeta> = {
   '/projects': {
     title: `Sultan Alam — Projects | AI & Backend Systems`,
     description:
-      'Explore Sultan Alam\'s projects across distributed systems, AI agents, and modern web applications — including Zyvan, Dermo, Sendry, and InterviewMate.',
+      "Explore Sultan Alam's projects across distributed systems, AI agents, and modern web applications — including Zyvan, Dermo, Sendry, and InterviewMate.",
     keywords: [
       'Sultan Alam projects',
       'full stack projects portfolio',
@@ -196,7 +198,7 @@ export const pageMetadata: Record<string, PageMeta> = {
   '/resume': {
     title: `Sultan Alam — Resume & CV | AI & Backend Systems`,
     description:
-      'View and download Sultan Alam\'s resume. Full-Stack Engineer specializing in reliable software products, AI-powered workflows, and scalable backend systems.',
+      "View and download Sultan Alam's resume. Full-Stack Engineer specializing in reliable software products, AI-powered workflows, and scalable backend systems.",
     keywords: [
       'Sultan Alam resume',
       'Sultan Alam CV',
@@ -230,7 +232,11 @@ export const pageMetadata: Record<string, PageMeta> = {
     title: `Journey — Sultan Alam`,
     description:
       'Timeline of Sultan Alam’s software engineering journey, milestones, open-source builds, and AI systems work.',
-    keywords: ['Sultan Alam journey', 'software engineer timeline', 'sultanxdev'],
+    keywords: [
+      'Sultan Alam journey',
+      'software engineer timeline',
+      'sultanxdev',
+    ],
     ogImage: '/meta/twitter-card.png',
     twitterCard: 'summary',
   },
@@ -276,7 +282,7 @@ export function generateMetadata(pathname: string) {
   const pageMeta = getPageMetadata(pathname);
   const ogImageUrl = new URL(
     pageMeta.ogImage || siteConfig.ogImage,
-    siteConfig.url
+    siteConfig.url,
   ).toString();
   const pageUrl = new URL(pathname, siteConfig.url).toString();
 
@@ -329,7 +335,12 @@ export function generateMetadata(pathname: string) {
       description: pageMeta.description,
       site: siteConfig.author.twitter,
       creator: siteConfig.author.twitter,
-      images: [ogImageUrl],
+      images: [
+        {
+          url: ogImageUrl,
+          alt: pageMeta.title,
+        },
+      ],
     },
     robots: {
       index: true,
