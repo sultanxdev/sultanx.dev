@@ -24,7 +24,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/'],
       },
       {
-        userAgent: ['Googlebot', 'Bingbot'],
+        userAgent: ['Googlebot', 'Bingbot', 'Twitterbot'],
         allow: '/',
         disallow: ['/api/'],
       },
