@@ -18,6 +18,9 @@ jobs:
     name: Build & Deploy (Cloudflare Workers)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment:
+      name: Production
+      url: https://sultanx.dev
 
     steps:
       - name: Checkout repository

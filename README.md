@@ -4,6 +4,18 @@ A modern, responsive portfolio website built with Next.js 15, TypeScript, Tailwi
 
 ![Sultan Alam — Portfolio Preview](./public/meta/preview.jpg)
 
+## Deploy
+
+Deployed on **Cloudflare Workers** via `@opennextjs/cloudflare` and automatically updated on pushes to `main` via GitHub Actions.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sultanxdev/sultanx.dev)
+
+- **Live:** [https://sultanx.dev](https://sultanx.dev)
+- **Manual build & deploy:**
+
+  ```bash
+  bun run deploy:cf
+  ```
 
 ## Features
 
