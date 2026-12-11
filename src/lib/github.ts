@@ -21,7 +21,8 @@ export interface RecentCommit {
   sha: string;
   shortSha: string;
   date: string;
-  url: string;
+  url: string | null;
+  isPrivate: boolean;
 }
 
 export interface GitHubActivityData {
@@ -88,14 +89,14 @@ const GITHUB_GRAPHQL_QUERY = `
         totalCount
       }
       recentRepos: repositories(
-        first: 6
-        ownerAffiliations: OWNER
+        first: 12
+        affiliations: [OWNER, ORGANIZATION_MEMBER, COLLABORATOR]
         isFork: false
-        privacy: PUBLIC
         orderBy: { field: PUSHED_AT, direction: DESC }
       ) {
         nodes {
           name
+          isPrivate
           defaultBranchRef {
             name
             target {
@@ -140,6 +141,7 @@ interface GraphQLWeek {
 
 interface GraphQLRecentRepo {
   name: string;
+  isPrivate: boolean;
   defaultBranchRef: {
     name: string;
     target: {
@@ -216,19 +218,39 @@ function isMergeCommit(message: string): boolean {
   return /^Merge (branch|pull request)\b/i.test(message);
 }
 
+/**
+ * Collects recent non-merge commits across both public and private repositories.
+ * Private repository commits are strictly redacted server-side before returning.
+ */
 function extractRecentCommitsFromGraphQL(
   repos: GraphQLRecentRepo[]
 ): RecentCommit[] {
-  const bySha = new Map<string, RecentCommit>();
+  const commits: RecentCommit[] = [];
 
-  for (const repo of repos) {
+  repos.forEach((repo, repoIdx) => {
     const branch = repo.defaultBranchRef?.name || 'main';
     const nodes = repo.defaultBranchRef?.target?.history?.nodes ?? [];
-    for (const c of nodes) {
-      if (!c?.oid || bySha.has(c.oid)) continue;
+
+    nodes.forEach((c, commitIdx) => {
+      if (!c?.oid) return;
       const headline = (c.messageHeadline || 'Commit').trim();
-      if (isMergeCommit(headline)) continue;
-      bySha.set(c.oid, {
+      if (isMergeCommit(headline)) return;
+
+      if (repo.isPrivate) {
+        commits.push({
+          repo: 'Private Repository',
+          message: 'Pushed update to private repository',
+          branch: 'private',
+          sha: `private-${repoIdx}-${commitIdx}-${c.committedDate}`,
+          shortSha: 'confidential',
+          date: c.committedDate,
+          url: null,
+          isPrivate: true,
+        });
+        return;
+      }
+
+      commits.push({
         repo: repo.name,
         message: headline,
         branch,
@@ -236,13 +258,12 @@ function extractRecentCommitsFromGraphQL(
         shortSha: c.abbreviatedOid || c.oid.slice(0, 7),
         date: c.committedDate,
         url: c.url,
+        isPrivate: false,
       });
-    }
-  }
+    });
+  });
 
-  return Array.from(bySha.values())
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 3);
+  return commits;
 }
 
 async function fetchPushEventCommits(
@@ -258,7 +279,7 @@ async function fetchPushEventCommits(
       headers.Authorization = `Bearer ${token}`;
     }
     const res = await fetch(
-      `https://api.github.com/users/${username}/events/public?per_page=25`,
+      `https://api.github.com/users/${username}/events/public?per_page=30`,
       { headers, next: { revalidate: 3600 } }
     );
     if (!res.ok) return [];
@@ -272,6 +293,7 @@ async function fetchPushEventCommits(
       const shortRepo = fullName.includes('/')
         ? fullName.split('/')[1]
         : fullName;
+
       const branch = (ev.payload?.ref || 'refs/heads/main').replace(
         'refs/heads/',
         ''
@@ -290,13 +312,14 @@ async function fetchPushEventCommits(
           shortSha: c.sha.slice(0, 7),
           date: ev.created_at,
           url: `https://github.com/${fullName}/commit/${c.sha}`,
+          isPrivate: false,
         });
-        if (bySha.size >= 3) break;
+        if (bySha.size >= 10) break;
       }
-      if (bySha.size >= 3) break;
+      if (bySha.size >= 10) break;
     }
 
-    return Array.from(bySha.values()).slice(0, 3);
+    return Array.from(bySha.values());
   } catch {
     return [];
   }
@@ -334,6 +357,7 @@ async function fetchAtomCommits(username: string): Promise<RecentCommit[]> {
       const shortRepo = fullName.includes('/')
         ? fullName.split('/')[1]
         : fullName;
+
       const sha = commitShaMatch
         ? commitShaMatch[1]
         : `${Date.now()}-${commits.length}`;
@@ -351,6 +375,7 @@ async function fetchAtomCommits(username: string): Promise<RecentCommit[]> {
         shortSha: sha.slice(0, 7),
         date: publishedMatch ? publishedMatch[1] : new Date().toISOString(),
         url: linkMatch ? linkMatch[1] : `https://github.com/${fullName}`,
+        isPrivate: false,
       });
     }
 
@@ -358,6 +383,20 @@ async function fetchAtomCommits(username: string): Promise<RecentCommit[]> {
   } catch {
     return [];
   }
+}
+
+function selectTopThreeLatestCommits(candidates: RecentCommit[]): RecentCommit[] {
+  const bySha = new Map<string, RecentCommit>();
+
+  for (const c of candidates) {
+    if (!bySha.has(c.sha)) {
+      bySha.set(c.sha, c);
+    }
+  }
+
+  return Array.from(bySha.values())
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 3);
 }
 
 function normalizePublicDays(items: unknown): ContributionDay[] {
@@ -428,17 +467,10 @@ async function fetchViaGraphQL(
   const graphqlCommits = extractRecentCommitsFromGraphQL(
     user.recentRepos?.nodes ?? []
   );
-
-  // Merge PushEvent commits (captures non-default branches) + GraphQL repo commits
-  const mergedCommits = new Map<string, RecentCommit>();
-  for (const c of [...eventCommits, ...graphqlCommits]) {
-    if (!mergedCommits.has(c.sha)) {
-      mergedCommits.set(c.sha, c);
-    }
-  }
-  const recentCommits = Array.from(mergedCommits.values())
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 3);
+  const recentCommits = selectTopThreeLatestCommits([
+    ...graphqlCommits,
+    ...eventCommits,
+  ]);
 
   return {
     username,
@@ -492,7 +524,9 @@ async function fetchPublicFallback(
     thisYearDays = normalizePublicDays(json?.contributions);
   }
 
-  const recentCommits = eventCommits.length > 0 ? eventCommits : atomCommits;
+  const recentCommits = selectTopThreeLatestCommits(
+    eventCommits.length > 0 ? eventCommits : atomCommits
+  );
 
   if (
     lastYearDays.length === 0 &&
@@ -518,14 +552,14 @@ async function fetchPublicFallback(
     thisYearDays,
     pullRequests: null,
     topLanguage: null,
-    recentCommits: recentCommits.slice(0, 3),
+    recentCommits,
     source: 'public-fallback',
   };
 }
 
 /**
- * Fetches cached GitHub contribution heatmap, summary metrics, and latest 3 commits
- * on the server (ISR cached). Returns null if all upstream sources fail.
+ * Fetches cached GitHub contribution heatmap, summary metrics, and latest commit
+ * from up to 3 distinct repositories (public & redacted private) on the server.
  */
 export async function getGitHubActivity(): Promise<GitHubActivityData | null> {
   const token = process.env.GITHUB_TOKEN?.trim();

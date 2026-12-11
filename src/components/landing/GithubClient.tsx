@@ -9,6 +9,7 @@ import {
   GitBranch,
   GitCommitHorizontal,
   GitPullRequest,
+  Lock,
   Terminal,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
@@ -440,16 +441,16 @@ export default function GithubClient({ data }: { data: GitHubActivityData }) {
           </div>
         )}
 
-        {/* Recent Public Commits (Latest 3) */}
+        {/* Recent Commits (Top 3 Distinct Repos, Public + Redacted Private) */}
         {recentCommits.length > 0 && (
           <div className="border-border flex flex-col rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-foreground text-sm font-semibold">
-                  Recent Public Commits
+                  Recent Commits
                 </h3>
                 <p className="text-muted-foreground text-xs">
-                  Latest public development activity
+                  Latest activity across public &amp; private repositories
                 </p>
               </div>
               <a
@@ -464,50 +465,101 @@ export default function GithubClient({ data }: { data: GitHubActivityData }) {
             </div>
 
             <div className="divide-border/70 divide-y dark:divide-white/[0.06]">
-              {recentCommits.map((commit) => (
-                <a
-                  key={commit.sha}
-                  href={commit.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-3 py-2.5 first:pt-1 last:pb-0"
-                >
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-                    <GitCommitHorizontal className="size-3.5" />
-                  </span>
+              {recentCommits.map((commit) => {
+                const rowContent = (
+                  <>
+                    <span
+                      className={`flex size-6 shrink-0 items-center justify-center rounded border ${
+                        commit.isPrivate
+                          ? 'border-amber-500/25 bg-amber-500/10 text-amber-500'
+                          : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500'
+                      }`}
+                    >
+                      {commit.isPrivate ? (
+                        <Lock className="size-3.5" />
+                      ) : (
+                        <GitCommitHorizontal className="size-3.5" />
+                      )}
+                    </span>
 
-                  <span className="text-foreground/90 hidden w-36 shrink-0 truncate font-mono text-xs font-medium sm:inline-block">
-                    {commit.repo}
-                  </span>
+                    <span
+                      className={`hidden w-36 shrink-0 truncate font-mono text-xs font-medium sm:inline-block ${
+                        commit.isPrivate
+                          ? 'text-muted-foreground italic'
+                          : 'text-foreground/90'
+                      }`}
+                    >
+                      {commit.repo}
+                    </span>
 
-                  <div className="min-w-0 flex-1">
-                    <p className="text-foreground group-hover:text-emerald-400 truncate text-xs font-medium transition-colors">
-                      {commit.message}
-                    </p>
-                    <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px]">
-                      <span className="max-w-[115px] truncate sm:hidden">
-                        {commit.repo}
-                      </span>
-                      <span aria-hidden="true" className="sm:hidden">
-                        &middot;
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-emerald-500">
-                        <GitBranch className="size-3" />
-                        {commit.branch}
-                      </span>
-                      <span aria-hidden="true">&middot;</span>
-                      <span className="shrink-0">{commit.shortSha}</span>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`truncate text-xs font-medium transition-colors ${
+                          commit.isPrivate
+                            ? 'text-muted-foreground'
+                            : 'text-foreground group-hover:text-emerald-400'
+                        }`}
+                      >
+                        {commit.message}
+                      </p>
+                      <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px]">
+                        <span className="max-w-[115px] truncate sm:hidden">
+                          {commit.repo}
+                        </span>
+                        <span aria-hidden="true" className="sm:hidden">
+                          &middot;
+                        </span>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 ${
+                            commit.isPrivate
+                              ? 'text-amber-500/90'
+                              : 'text-emerald-500'
+                          }`}
+                        >
+                          {commit.isPrivate ? (
+                            <Lock className="size-3" />
+                          ) : (
+                            <GitBranch className="size-3" />
+                          )}
+                          {commit.branch}
+                        </span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span className="shrink-0">{commit.shortSha}</span>
+                      </div>
                     </div>
-                  </div>
 
-                  <span
-                    title={new Date(commit.date).toUTCString()}
-                    className="text-muted-foreground shrink-0 text-[11px] tabular-nums"
+                    <span
+                      title={new Date(commit.date).toUTCString()}
+                      className="text-muted-foreground shrink-0 text-[11px] tabular-nums"
+                    >
+                      {formatCommitTimestamp(commit.date, nowMs)}
+                    </span>
+                  </>
+                );
+
+                if (commit.isPrivate || !commit.url) {
+                  return (
+                    <div
+                      key={commit.sha}
+                      className="flex items-center gap-3 py-2.5 first:pt-1 last:pb-0"
+                    >
+                      {rowContent}
+                    </div>
+                  );
+                }
+
+                return (
+                  <a
+                    key={commit.sha}
+                    href={commit.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 py-2.5 first:pt-1 last:pb-0"
                   >
-                    {formatCommitTimestamp(commit.date, nowMs)}
-                  </span>
-                </a>
-              ))}
+                    {rowContent}
+                  </a>
+                );
+              })}
             </div>
           </div>
         )}
