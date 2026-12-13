@@ -145,12 +145,12 @@ export default function PersonJsonLd() {
             position: 2,
             item: {
               '@type': 'SoftwareApplication',
-              name: 'Dermo',
+              name: 'OrbitAI',
               applicationCategory: 'BusinessApplication',
               operatingSystem: 'Web',
-              url: 'https://dermoai.in',
+              url: `${baseUrl}/projects/orbitai`,
               description:
-                'Managed AI employee for clinics handling WhatsApp patient enquiries with RAG, lead qualification, appointments, and human handoff.',
+                'India-first AI voice receptionist for real estate businesses handling inbound enquiries, lead qualification, inventory search, site-visit coordination, and human handoff.',
               author: { '@id': `${baseUrl}/#person` },
             },
           },
@@ -165,20 +165,6 @@ export default function PersonJsonLd() {
               url: 'https://sendry.in',
               description:
                 'Event-driven API observability platform featuring asynchronous RabbitMQ ingestion, dual-database analytics, and dead-letter queues.',
-              author: { '@id': `${baseUrl}/#person` },
-            },
-          },
-          {
-            '@type': 'ListItem',
-            position: 4,
-            item: {
-              '@type': 'SoftwareApplication',
-              name: 'InterviewMate',
-              applicationCategory: 'EducationalApplication',
-              operatingSystem: 'Web',
-              url: 'https://interviewmate-xi.vercel.app/',
-              description:
-                'Voice-first AI mock interview platform delivering real-time conversational interviews and asynchronous Gemini evaluation.',
               author: { '@id': `${baseUrl}/#person` },
             },
           },

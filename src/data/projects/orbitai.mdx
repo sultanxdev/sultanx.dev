@@ -1,0 +1,337 @@
+---
+title: 'OrbitAI — Real Estate Voice AI Agent'
+description: 'An India-first AI voice receptionist for real estate businesses, designed to qualify property enquiries, search inventory, coordinate site visits, and connect callers with human teams through a reliable voice AI architecture.'
+image: '/project/orbitai/demo.png'
+technologies:
+  [
+    'TypeScript',
+    'Node.js',
+    'Express',
+    'LiveKit Agents',
+    'Sarvam AI',
+    'PostgreSQL',
+    'pgvector',
+    'Redis',
+    'BullMQ',
+    'Drizzle ORM',
+    'Docker',
+    'Next.js',
+    'React',
+    'Tailwind CSS',
+    'OpenTelemetry',
+  ]
+timeline: '2026'
+role: 'Product Architecture & Full Stack Engineering'
+status: 'in-progress'
+featured: true
+isPublished: true
+---
+
+> **Active Development** — OrbitAI is being designed as an India-first AI voice receptionist for residential real estate businesses. The system focuses on handling inbound calls, qualifying property enquiries, searching verified inventory, coordinating site visits, and escalating conversations when human assistance is required.
+
+## Overview
+
+OrbitAI is an AI voice receptionist built specifically for residential real estate businesses.
+
+Property enquiries arrive through phone calls throughout the day. Sales teams need to understand what callers are looking for, identify suitable properties, capture their requirements, and coordinate site visits.
+
+Handling these conversations manually creates operational overhead and makes it difficult to respond consistently.
+
+OrbitAI aims to automate this initial interaction through an AI voice agent that can understand property-related enquiries and execute approved business operations.
+
+The core workflow is:
+
+**Inbound Call → Understand Intent → Qualify Lead → Search Inventory → Coordinate Site Visit → Human Handoff**
+
+The goal is not simply to make an AI agent talk. It is to connect real-time voice conversations with reliable business workflows and structured customer data.
+
+## The Problem
+
+A typical real estate enquiry involves more than answering a phone call.
+
+A sales representative needs to understand:
+
+- Whether the caller wants to buy or rent.
+- Preferred city, locality, and property type.
+- Budget and required BHK configuration.
+- Property availability and relevant details.
+- Whether the caller is ready for a site visit.
+- When the sales team should follow up.
+
+When these processes are handled manually, businesses face several operational challenges:
+
+- Missed calls and delayed responses.
+- Repetitive qualification conversations.
+- Inconsistent lead information.
+- Difficulty matching enquiries with available inventory.
+- Manual site-visit coordination.
+- Limited visibility into call outcomes and follow-ups.
+
+A useful voice AI system needs to connect conversation intelligence with actual business operations.
+
+## What I'm Building
+
+OrbitAI sits between inbound telephony, AI speech processing, property data, and the real estate sales workflow.
+
+The intended interaction looks like this:
+
+```text
+Caller
+  |
+  v
+Phone / SIP
+  |
+  v
+LiveKit Voice Runtime
+  |
+  v
+AI Conversation Agent
+  |
+  +---- Understand Enquiry
+  |
+  +---- Qualify Requirements
+  |
+  +---- Search Property Inventory
+  |
+  +---- Check Site Visit Availability
+  |
+  +---- Book Site Visit
+  |
+  +---- Escalate to Human
+  |
+  v
+Call Summary + Lead Record
+  |
+  v
+CRM / Sales Team
+```
+
+The agent will use controlled backend tools to interact with business data. It will not directly modify databases or invent property availability.
+
+## **Core Capabilities**
+
+**1. AI Voice Receptionist**
+
+Handle inbound property enquiries through a real-time voice conversation. The agent is designed to understand the caller's intent, maintain conversation context, and ask relevant follow-up questions.
+
+**2. Lead Qualification**
+
+Collect structured requirements such as buying or renting intent, location, budget, BHK, and property preferences.
+
+**3. Property Inventory Search**
+
+Search structured property inventory using approved backend tools. Property availability and factual details should come from the database, not from generated AI responses.
+
+**4. Site Visit Coordination**
+
+Check available slots and coordinate site visits. Booking operations need server-side validation and duplicate-booking protection.
+
+**5. Human Handoff**
+
+Escalate conversations when the agent cannot resolve an enquiry or when a sales representative needs to take over. A callback workflow is an important fallback when a live transfer is unavailable.
+
+**6. Post-Call Processing**
+
+Generate call summaries, preserve relevant lead information, and synchronize records with external CRM systems through asynchronous background jobs.
+
+## **High-Level Architecture**
+
+The architecture is organized around five major layers:
+
+```text
+             SHARED CONTROL PLANE
+      Tenant Config | Routing | Deployment
+                       |
+          +------------+------------+
+          |                         |
+          v                         v
+   CUSTOMER RUNTIME          CUSTOMER RUNTIME
+      Tenant A                   Tenant B
+          |                         |
+          +------------+------------+
+                       |
+                       v
+              BUSINESS TOOL GATEWAY
+          Inventory | Booking | Handoff
+                       |
+                       v
+               CUSTOMER DATA PLANE
+           PostgreSQL | Redis | pgvector
+                       |
+                       v
+             OBSERVABILITY & OPERATIONS
+          Logs | Metrics | Traces | Alerts
+```
+
+### **1. Shared Control Plane**
+
+Manages tenant configuration, runtime assignments, deployment versions, call routing, and usage information.
+
+The control plane separates customer administration from the execution of individual voice conversations.
+
+### **2. Dedicated Customer Runtime**
+
+Each paying customer is intended to receive an isolated runtime deployment.
+
+This provides a clear boundary for tenant-specific configuration, agent execution, and operational control.
+
+The demo environment can use managed infrastructure while the paid deployment model is designed around dedicated, self-hosted runtimes.
+
+### **3. Business Tool Gateway**
+
+The gateway exposes controlled operations to the AI agent.
+
+Examples include:
+
+- Search available properties.
+- Retrieve property details.
+- Check site-visit availability.
+- Create a site-visit booking.
+- Create or update a lead.
+- Request a human handoff.
+
+Each operation must validate tenant identity, input schema, permissions, and business rules before execution.
+
+### **4. Customer Data Plane**
+
+PostgreSQL is the source of truth for structured business information, including properties, leads, and bookings.
+
+pgvector is intended for semantic retrieval from unstructured content such as property descriptions and business knowledge.
+
+Redis supports caching and runtime coordination, while background processing handles operations that should not block a live conversation.
+
+### **5. Observability & Operations**
+
+The system is designed to make calls, failures, and background workflows traceable through structured logs, metrics, traces, and operational alerts.
+
+## **Call Lifecycle**
+
+The live conversation path needs to remain predictable and responsive.
+
+```text
+Inbound Call
+     |
+     v
+Resolve Tenant
+     |
+     v
+Create Call Session
+     |
+     v
+Initialize Voice Agent
+     |
+     v
+Listen / Understand / Respond
+     |
+     v
+Execute Approved Tool
+     |
+     v
+Validate Business Result
+     |
+     v
+Continue Conversation
+     |
+     v
+End Call
+     |
+     v
+Post-Call Processing
+     |
+     +---- Save Summary
+     |
+     +---- Update Lead
+     |
+     +---- Sync CRM
+     |
+     +---- Record Usage
+```
+
+Post-call processing is kept separate from the latency-sensitive conversation path. CRM synchronization, reporting, and other background work should not unnecessarily delay the caller.
+
+## **Key Engineering Decisions**
+
+**1. Structured data is the source of truth.**
+
+Property availability, budget, booking status, and other factual business information must come from structured database queries. Vector search is reserved for unstructured descriptions, brochures, and knowledge-base content.
+
+**2. The AI agent does not own business logic.**
+
+The model interprets conversations and chooses from approved tools. The backend validates and executes business operations. This keeps critical actions outside unrestricted model-generated code.
+
+**3. Site-visit booking must be transactional.**
+
+Availability needs to be checked again during booking. Idempotency and conflict handling are necessary to prevent duplicate or conflicting bookings, including when requests time out and are retried.
+
+**4. CRM synchronization is asynchronous.**
+
+CRM outages should not break the live call. The planned approach uses an outbox pattern and background workers with retry handling to synchronize records reliably.
+
+**5. Tenant isolation is an architectural concern.**
+
+Tenant identity must be resolved using trusted deployment and telephony configuration, not inferred from caller-provided information. Data access and tool execution must enforce tenant boundaries.
+
+**6. Human fallback is part of the workflow.**
+
+An agent should not pretend it has completed an operation when a tool fails. Failed transfers should have an explicit callback or escalation path.
+
+**7. Real-time execution and background work are separated.**
+
+The voice runtime handles the conversation. Reporting, CRM synchronization, and other non-real-time tasks run asynchronously. This avoids making the live call dependent on unrelated external systems.
+
+## **Reliability and Security Considerations**
+
+The architecture is being designed around several operational constraints:
+
+- Tenant-aware authentication and authorization.
+- Validated tool inputs and controlled backend operations.
+- Protection against duplicate booking requests.
+- Retry policies for background jobs.
+- Explicit handling of telephony and AI provider failures.
+- Secure storage of credentials and provider configuration.
+- Call recording consent and retention policies.
+- Traceability across call sessions and backend operations.
+
+These are design requirements, not claims that every control is already implemented or independently audited.
+
+## **Technology Stack**
+
+The selected architecture is centered around TypeScript and Node.js.
+
+**Backend:** TypeScript, Node.js, Express, Drizzle ORM.
+
+**Voice infrastructure:** LiveKit Agents and SIP integration.
+
+**AI services:** Sarvam AI integration for speech and language processing, subject to end-to-end compatibility testing.
+
+**Data and background processing:** PostgreSQL, pgvector, Redis, and BullMQ.
+
+**Frontend:** Next.js, React, and Tailwind CSS.
+
+**Infrastructure and observability:** Docker, OpenTelemetry, and Cloudflare services where appropriate.
+
+## **Current Development Focus**
+
+The current stage focuses on validating the core voice workflow before expanding the platform.
+
+The immediate engineering priorities are:
+
+1. Validate LiveKit Agents with the Node.js runtime and the selected Sarvam AI integrations.
+2. Build an end-to-end inbound call proof of concept.
+3. Implement structured lead qualification and property search.
+4. Validate site-visit availability and transactional booking.
+5. Implement tenant-aware tool execution and human fallback.
+6. Add post-call processing, CRM synchronization, and observability.
+7. Benchmark real call latency, concurrency, and operational cost before making production capacity commitments.
+
+## **What This Project Demonstrates**
+
+OrbitAI explores the engineering challenges behind connecting real-time AI systems with business-critical operations.
+
+It involves more than integrating a speech-to-text or text-to-speech API. The architecture needs to coordinate telephony, real-time conversation state, AI inference, structured database queries, transactional operations, asynchronous workflows, tenant isolation, and failure recovery.
+
+The central engineering challenge is making an AI voice agent useful without allowing unpredictable model behavior to compromise business data or operational correctness.
+
+The project demonstrates system architecture, backend engineering, AI integration, distributed workflow design, and the practical considerations of building a multi-tenant voice AI product.
+
+**OrbitAI — From answering calls to handling real estate enquiries.**

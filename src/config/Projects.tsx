@@ -1,3 +1,4 @@
+import BullMQ from '@/components/technologies/BullMQ';
 import ExpressJs from '@/components/technologies/ExpressJs';
 import MongoDB from '@/components/technologies/MongoDB';
 import NextJs from '@/components/technologies/NextJs';
@@ -5,16 +6,11 @@ import NodeJs from '@/components/technologies/NodeJs';
 import PostgreSQL from '@/components/technologies/PostgreSQL';
 import ReactIcon from '@/components/technologies/ReactIcon';
 import Shadcn from '@/components/technologies/Shadcn';
-import SocketIo from '@/components/technologies/SocketIo';
 import TailwindCss from '@/components/technologies/TailwindCss';
 import TypeScript from '@/components/technologies/TypeScript';
 import Docker from '@/components/technologies/Docker';
 import { Project } from '@/types/project';
-import Mongoose from '@/components/technologies/Mongoose';
 import Prisma from '@/components/technologies/Prisma';
-import JavaScript from '@/components/technologies/JavaScript';
-import Vercel from '@/components/technologies/Vercel';
-import Render from '@/components/technologies/Render';
 import AWS from '@/components/technologies/AWS';
 import Redis from '@/components/technologies/Redis';
 import JWT from '@/components/technologies/JWT';
@@ -59,35 +55,34 @@ export const projects: Project[] = [
       'Durable ingestion, backoff retries, DLQ recovery & replay across Receive -> Persist -> Queue -> Deliver.',
   },
   {
-    title: 'Dermo',
+    title: 'OrbitAI',
     description:
-      'AI employee for clinics that handles WhatsApp conversations, answers clinic-approved questions, captures and qualifies leads, manages appointments, and hands complex conversations to staff.',
-    image: '/project/dermo/hero.png',
-    link: 'https://github.com/sultanxdev/dermo',
+      'An India-first AI voice receptionist for real estate businesses, designed to handle inbound property enquiries, qualify buyers and renters, search property inventory, coordinate site visits, and hand off conversations to human teams through a reliable, multi-tenant voice AI architecture.',
+    image: '/project/orbitai/demo.png',
+    link: '/projects/orbitai',
     technologies: [
-      { name: 'TypeScript', icon: <TypeScript key="dermo-typescript" /> },
-      { name: 'Next.js', icon: <NextJs key="dermo-nextjs" /> },
-      { name: 'React', icon: <ReactIcon key="dermo-react" /> },
-      { name: 'Node.js', icon: <NodeJs key="dermo-nodejs" /> },
-      { name: 'Express.js', icon: <ExpressJs key="dermo-express" /> },
-      { name: 'PostgreSQL', icon: <PostgreSQL key="dermo-postgresql" /> },
-      { name: 'Prisma', icon: <Prisma key="dermo-prisma" /> },
-      { name: 'Redis', icon: <Redis key="dermo-redis" /> },
-      { name: 'RabbitMQ', icon: <RabbitMQ key="rabbitmq" /> },
-      { name: 'Docker', icon: <Docker key="dermo-docker" /> },
-      { name: 'AWS', icon: <AWS key="dermo-aws" /> },
-      { name: 'Tailwind CSS', icon: <TailwindCss key="dermo-tailwind" /> },
-      { name: 'Shadcn UI', icon: <Shadcn key="dermo-shadcn" /> },
+      { name: 'TypeScript', icon: <TypeScript key="typescript" /> },
+      { name: 'Node.js', icon: <NodeJs key="nodejs" /> },
+      { name: 'Express', icon: <ExpressJs key="express" /> },
+      { name: 'LiveKit' },
+      { name: 'PostgreSQL', icon: <PostgreSQL key="postgresql" /> },
+      { name: 'pgvector' },
+      { name: 'Redis', icon: <Redis key="redis" /> },
+      { name: 'BullMQ', icon: <BullMQ key="bullmq" /> },
+      { name: 'Docker', icon: <Docker key="docker" /> },
+      { name: 'Next.js', icon: <NextJs key="nextjs" /> },
+      { name: 'React', icon: <ReactIcon key="react" /> },
+      { name: 'Tailwind CSS', icon: <TailwindCss key="tailwindcss" /> },
+      { name: 'Sarvam AI' },
+      { name: 'OpenTelemetry' },
     ],
-    github: 'https://github.com/sultanxdev/dermo',
-    live: 'https://dermoai.in',
     details: true,
-    projectDetailsPageSlug: '/projects/dermo',
+    projectDetailsPageSlug: '/projects/orbitai',
     isWorking: false,
-    category: 'AI Systems',
+    category: 'AI Voice Agents',
     year: '2026',
     challenge:
-      'Clinic-verified RAG retrieval, stateful lead qualification, appointment booking & human handoff.',
+      'Designing a reliable real-time voice workflow across telephony, speech AI, property search, lead qualification, transactional site-visit booking, human handoff, and tenant-isolated infrastructure.',
   },
 
   // ─── LIVE PROJECTS ───────────────────────────────────────────────────
@@ -119,37 +114,6 @@ export const projects: Project[] = [
     year: '2025',
     challenge:
       'Async SDK buffering via RabbitMQ with MongoDB raw logs & PostgreSQL pre-aggregated analytics.',
-  },
-  // 2. InterviewMate — AI interview simulator
-  {
-    title: 'Interviewmate',
-    description:
-      'InterviewMate is an AI-powered mock interview platform that lets users practice realistic interviews through live voice conversations...',
-    image: '/project/interviewmate-hero.png',
-    link: 'https://interviewmate-xi.vercel.app/',
-    technologies: [
-      { name: 'React', icon: <ReactIcon key="react" /> },
-      { name: 'Node.js', icon: <NodeJs key="nodejs" /> },
-      { name: 'MongoDB', icon: <MongoDB key="mongodb" /> },
-      { name: 'Mongoose', icon: <Mongoose key="mongoose" /> },
-      { name: 'Socket.IO', icon: <SocketIo key="socketio" /> },
-      { name: 'Express.js', icon: <ExpressJs key="express" /> },
-      { name: 'JavaScript', icon: <JavaScript key="javascript" /> },
-      { name: 'Tailwind CSS', icon: <TailwindCss key="tailwindcss" /> },
-      { name: 'Shadcn UI', icon: <Shadcn key="shadcn" /> },
-      { name: 'Docker', icon: <Docker key="docker" /> },
-      { name: 'Vercel', icon: <Vercel key="vercel" /> },
-      { name: 'Render', icon: <Render key="render" /> },
-    ],
-    github: 'https://github.com/sultanxdev/interviewmate',
-    live: 'https://interviewmate-xi.vercel.app/',
-    details: true,
-    projectDetailsPageSlug: '/projects/interviewmate',
-    isWorking: true,
-    category: 'Voice AI Platform',
-    year: '2025',
-    challenge:
-      'Low-latency live voice streaming separated from deterministic async Gemini scoring pipelines.',
   },
 ];
 // that means this in development phase..

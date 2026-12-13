@@ -26,7 +26,16 @@ export function StackedProjectCard({
   cardRef,
 }: StackedProjectCardProps) {
   const numberLabel = String(index + 1).padStart(2, '0');
-  const liveUrl = project.live || project.link;
+  const liveUrl = project.live;
+  const thumbnailContent = (
+    <Image
+      src={project.image}
+      alt={`${project.title} preview`}
+      fill
+      sizes="(max-width: 767px) 100vw, 768px"
+      className="object-cover object-top transition-transform duration-500 ease-out group-hover/thumb:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover/thumb:transform-none"
+    />
+  );
 
   return (
     <article
@@ -35,21 +44,25 @@ export function StackedProjectCard({
       className="flex w-full origin-top flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 text-foreground shadow-[0_12px_32px_-16px_rgba(0,0,0,0.14)] will-change-[transform,opacity] md:h-[min(540px,calc(100vh-8rem))] md:min-h-[430px] lg:h-[min(560px,calc(100vh-7.75rem))] lg:min-h-[450px] dark:border-white/12 dark:bg-[#111113] dark:shadow-[0_20px_48px_-18px_rgba(0,0,0,0.85)]"
     >
       {/* A. Project Thumbnail / Preview (Flush full-width at top) */}
-      <a
-        href={liveUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open ${project.title} live preview`}
-        className="group/thumb relative block aspect-video w-full flex-none overflow-hidden bg-zinc-100 md:aspect-auto md:min-h-0 md:flex-[1_1_62%] dark:bg-[#0b0b0d]"
-      >
-        <Image
-          src={project.image}
-          alt={`${project.title} preview`}
-          fill
-          sizes="(max-width: 767px) 100vw, 768px"
-          className="object-cover object-top transition-transform duration-500 ease-out group-hover/thumb:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover/thumb:transform-none"
-        />
-      </a>
+      {liveUrl ? (
+        <a
+          href={liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${project.title} live preview`}
+          className="group/thumb relative block aspect-video w-full flex-none overflow-hidden bg-zinc-100 md:aspect-auto md:min-h-0 md:flex-[1_1_62%] dark:bg-[#0b0b0d]"
+        >
+          {thumbnailContent}
+        </a>
+      ) : (
+        <Link
+          href={project.projectDetailsPageSlug}
+          aria-label={`View ${project.title} details`}
+          className="group/thumb relative block aspect-video w-full flex-none overflow-hidden bg-zinc-100 md:aspect-auto md:min-h-0 md:flex-[1_1_62%] dark:bg-[#0b0b0d]"
+        >
+          {thumbnailContent}
+        </Link>
+      )}
 
       {/* B. Bottom Information Area (75% Left Info / 25% Right Actions) */}
       <div className="border-border grid shrink-0 grid-cols-1 border-t sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
@@ -94,9 +107,11 @@ export function StackedProjectCard({
                   key={tech.name}
                   className="border-border text-muted-foreground inline-flex items-center gap-1 rounded-[5px] border bg-black/[0.025] px-1.5 py-0.5 text-[10.5px] font-medium whitespace-nowrap dark:bg-white/[0.04] dark:text-zinc-300"
                 >
-                  <span className="inline-flex size-3 shrink-0 items-center justify-center [&>svg]:size-full">
-                    {tech.icon}
-                  </span>
+                  {tech.icon && (
+                    <span className="inline-flex size-3 shrink-0 items-center justify-center [&>svg]:size-full">
+                      {tech.icon}
+                    </span>
+                  )}
                   <span>{tech.name}</span>
                 </span>
               ))}
@@ -105,11 +120,11 @@ export function StackedProjectCard({
         </div>
 
         {/* Right column (~25%) — View Details at top */}
-        <div className="border-border grid grid-cols-3 gap-1.5 border-t px-3 py-3 sm:flex sm:flex-col sm:items-stretch sm:justify-center sm:gap-1.5 sm:border-t-0 sm:px-4 sm:py-3.5">
+        <div className="border-border flex flex-wrap gap-1.5 border-t px-3 py-3 sm:flex-col sm:items-stretch sm:justify-center sm:border-t-0 sm:px-4 sm:py-3.5">
           {project.details && (
             <Link
               href={project.projectDetailsPageSlug}
-              className="bg-foreground text-background border-foreground inline-flex min-h-9 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-opacity hover:opacity-90 sm:min-h-8 sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
+              className="bg-foreground text-background border-foreground inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-opacity hover:opacity-90 sm:min-h-8 sm:flex-none sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
             >
               <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
                 <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
@@ -120,40 +135,42 @@ export function StackedProjectCard({
             </Link>
           )}
 
-          <a
-            href={liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="border-border text-foreground hover:bg-accent inline-flex min-h-9 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:min-h-8 sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
-          >
-            <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
-              <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
-                <Website />
-              </span>
-              <span className="truncate">Live Demo</span>
-            </span>
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="hidden shrink-0 sm:inline-block"
+          {liveUrl && (
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border-border text-foreground hover:bg-accent inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:min-h-8 sm:flex-none sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
             >
-              <path d="M7 17L17 7M17 7H7M17 7V17" />
-            </svg>
-          </a>
+              <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
+                <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
+                  <Website />
+                </span>
+                <span className="truncate">Live Demo</span>
+              </span>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="hidden shrink-0 sm:inline-block"
+              >
+                <path d="M7 17L17 7M17 7H7M17 7V17" />
+              </svg>
+            </a>
+          )}
 
           {project.github && (
             <a
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-border text-foreground hover:bg-accent inline-flex min-h-9 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:min-h-8 sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
+              className="border-border text-foreground hover:bg-accent inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:min-h-8 sm:flex-none sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
             >
               <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
                 <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">

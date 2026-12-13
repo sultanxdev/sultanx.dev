@@ -178,16 +178,15 @@ export const pageMetadata: Record<string, PageMeta> = {
   '/projects': {
     title: `Sultan Alam — Projects | AI & Backend Systems`,
     description:
-      "Explore Sultan Alam's projects across distributed systems, AI agents, and modern web applications — including Zyvan, Dermo, Sendry, and InterviewMate.",
+      "Explore Sultan Alam's projects across distributed systems, AI agents, and modern web applications — including Zyvan, OrbitAI, and Sendry.",
     keywords: [
       'Sultan Alam projects',
       'full stack projects portfolio',
       'React Next.js projects',
       'Node.js projects',
       'Zyvan',
-      'Dermo',
+      'OrbitAI',
       'Sendry',
-      'InterviewMate',
       'web app projects India',
       'software engineer portfolio',
     ],

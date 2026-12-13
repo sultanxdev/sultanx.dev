@@ -4,9 +4,9 @@ export interface Project {
   image: string;
   video?: string;
   link: string;
-  technologies: { name: string; icon: React.ReactNode }[];
+  technologies: { name: string; icon?: React.ReactNode }[];
   github?: string;
-  live: string;
+  live?: string;
   details: boolean;
   projectDetailsPageSlug: string;
   isWorking: boolean;
@@ -20,8 +20,8 @@ export interface ProjectCaseStudyFrontmatter {
   description: string;
   image: string;
   technologies: string[];
-  github: string;
-  live: string;
+  github?: string;
+  live?: string;
   timeline: string;
   deadline?: string;
   role: string;

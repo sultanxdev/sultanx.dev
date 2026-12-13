@@ -77,23 +77,25 @@ export function ProjectCard({ project }: ProjectCardProps) {
               </h3>
             </Link>
             <div className="flex items-center gap-2">
-              <Tooltip>
-                <TooltipTrigger>
-                  <Link
-                    className="text-secondary hover:text-primary flex size-6 items-center justify-center transition-colors"
-                    href={project.link}
-                    target="_blank"
-                  >
-                    <Website />
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>View Website</p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger>
-                  {project.github && (
+              {project.live && (
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Link
+                      className="text-secondary hover:text-primary flex size-6 items-center justify-center transition-colors"
+                      href={project.live}
+                      target="_blank"
+                    >
+                      <Website />
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>View Website</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
+              {project.github && (
+                <Tooltip>
+                  <TooltipTrigger>
                     <Link
                       className="text-secondary hover:text-primary flex size-6 items-center justify-center transition-colors"
                       href={project.github}
@@ -101,12 +103,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
                     >
                       <Github />
                     </Link>
-                  )}
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>View GitHub</p>
-                </TooltipContent>
-              </Tooltip>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>View GitHub</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
             </div>
           </div>
 
@@ -118,19 +120,28 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <h4 className="text-secondary mb-2 text-sm font-medium">
               Technologies
             </h4>
-            <div className="flex flex-wrap gap-2">
-              {project.technologies.map((technology, index) => (
-                <Tooltip key={index}>
-                  <TooltipTrigger>
-                    <div className="size-6 transition-all duration-300 hover:scale-120 hover:cursor-pointer">
-                      {technology.icon}
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{technology.name}</p>
-                  </TooltipContent>
-                </Tooltip>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              {project.technologies.map((technology, index) =>
+                technology.icon ? (
+                  <Tooltip key={index}>
+                    <TooltipTrigger>
+                      <div className="size-6 transition-all duration-300 hover:scale-120 hover:cursor-pointer">
+                        {technology.icon}
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{technology.name}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  <span
+                    key={index}
+                    className="border-border text-secondary inline-flex items-center rounded border px-1.5 py-0.5 text-xs"
+                  >
+                    {technology.name}
+                  </span>
+                ),
+              )}
             </div>
           </div>
         </div>
