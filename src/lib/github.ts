@@ -42,12 +42,8 @@ export interface GitHubActivityData {
   source: 'graphql' | 'public-fallback';
 }
 
-const RECENT_COMMITS_LIMIT = 5;
+const RECENT_COMMITS_LIMIT = 3;
 const GITHUB_REVALIDATE_SECONDS = 120;
-
-interface CommitCandidate extends RecentCommit {
-  repoKey: string;
-}
 
 const LEVEL_MAP: Record<ContributionLevel, 0 | 1 | 2 | 3 | 4> = {
   NONE: 0,
@@ -231,15 +227,12 @@ function isMergeCommit(message: string): boolean {
  */
 function extractRecentCommitsFromGraphQL(
   repos: GraphQLRecentRepo[],
-): CommitCandidate[] {
-  const commits: CommitCandidate[] = [];
+): RecentCommit[] {
+  const commits: RecentCommit[] = [];
 
   repos.forEach((repo, repoIdx) => {
     const branch = repo.defaultBranchRef?.name || 'main';
     const nodes = repo.defaultBranchRef?.target?.history?.nodes ?? [];
-    const repoKey = repo.isPrivate
-      ? `private:${repo.name.toLowerCase()}`
-      : repo.name.toLowerCase();
 
     nodes.forEach((c, commitIdx) => {
       if (!c?.oid) return;
@@ -248,7 +241,6 @@ function extractRecentCommitsFromGraphQL(
 
       if (repo.isPrivate) {
         commits.push({
-          repoKey,
           repo: 'Private Repository',
           message: 'Pushed update to private repository',
           branch: 'private',
@@ -262,7 +254,6 @@ function extractRecentCommitsFromGraphQL(
       }
 
       commits.push({
-        repoKey,
         repo: repo.name,
         message: headline,
         branch,
@@ -307,11 +298,11 @@ function buildGithubHeaders(token?: string): Record<string, string> {
   return headers;
 }
 
-async function fetchRepoLatestNonMergeCommit(
+async function fetchRepoNonMergeCommits(
   fullName: string,
   branch: string,
   headers: Record<string, string>,
-): Promise<CommitCandidate | null> {
+): Promise<RecentCommit[]> {
   try {
     const shortRepo = fullName.includes('/')
       ? fullName.split('/')[1]
@@ -320,10 +311,11 @@ async function fetchRepoLatestNonMergeCommit(
       `https://api.github.com/repos/${fullName}/commits?sha=${encodeURIComponent(branch)}&per_page=5`,
       { headers, next: { revalidate: GITHUB_REVALIDATE_SECONDS } },
     );
-    if (!res.ok) return null;
+    if (!res.ok) return [];
     const list = (await res.json()) as UpstreamRepoCommit[];
-    if (!Array.isArray(list)) return null;
+    if (!Array.isArray(list)) return [];
 
+    const results: RecentCommit[] = [];
     for (const c of list) {
       if (!c?.sha) continue;
       const firstLine = (c.commit?.message || 'Commit').split('\n')[0].trim();
@@ -332,8 +324,7 @@ async function fetchRepoLatestNonMergeCommit(
         c.commit?.committer?.date ||
         c.commit?.author?.date ||
         new Date().toISOString();
-      return {
-        repoKey: shortRepo.toLowerCase(),
+      results.push({
         repo: shortRepo,
         message: firstLine,
         branch,
@@ -342,18 +333,19 @@ async function fetchRepoLatestNonMergeCommit(
         date,
         url: c.html_url || `https://github.com/${fullName}/commit/${c.sha}`,
         isPrivate: false,
-      };
+      });
+      if (results.length >= RECENT_COMMITS_LIMIT) break;
     }
-    return null;
+    return results;
   } catch {
-    return null;
+    return [];
   }
 }
 
 async function fetchPushEventCommits(
   username: string,
   token?: string,
-): Promise<CommitCandidate[]> {
+): Promise<RecentCommit[]> {
   try {
     const headers = buildGithubHeaders(token);
     const res = await fetch(
@@ -364,7 +356,7 @@ async function fetchPushEventCommits(
     const events = (await res.json()) as UpstreamPushEvent[];
     if (!Array.isArray(events)) return [];
 
-    const candidates: CommitCandidate[] = [];
+    const candidates: RecentCommit[] = [];
     const reposNeedingLookup = new Map<
       string,
       { fullName: string; branch: string }
@@ -389,7 +381,6 @@ async function fetchPushEventCommits(
           const firstLine = (c.message || 'Commit').split('\n')[0].trim();
           if (isMergeCommit(firstLine)) continue;
           candidates.push({
-            repoKey: shortRepo.toLowerCase(),
             repo: shortRepo,
             message: firstLine,
             branch,
@@ -400,23 +391,26 @@ async function fetchPushEventCommits(
             isPrivate: false,
           });
         }
-      } else if (
-        !reposNeedingLookup.has(fullName.toLowerCase()) &&
-        reposNeedingLookup.size < RECENT_COMMITS_LIMIT + 2
-      ) {
-        // GitHub's PushEvent payload no longer includes `commits`; resolve from repo commits API
-        reposNeedingLookup.set(fullName.toLowerCase(), { fullName, branch });
+      } else {
+        const lookupKey = `${fullName.toLowerCase()}::${branch}`;
+        if (
+          !reposNeedingLookup.has(lookupKey) &&
+          reposNeedingLookup.size < RECENT_COMMITS_LIMIT + 2
+        ) {
+          // GitHub's PushEvent payload no longer includes `commits`; resolve from repo commits API
+          reposNeedingLookup.set(lookupKey, { fullName, branch });
+        }
       }
     }
 
     if (reposNeedingLookup.size > 0) {
       const resolved = await Promise.all(
         Array.from(reposNeedingLookup.values()).map(({ fullName, branch }) =>
-          fetchRepoLatestNonMergeCommit(fullName, branch, headers),
+          fetchRepoNonMergeCommits(fullName, branch, headers),
         ),
       );
-      for (const item of resolved) {
-        if (item) candidates.push(item);
+      for (const list of resolved) {
+        candidates.push(...list);
       }
     }
 
@@ -428,10 +422,10 @@ async function fetchPushEventCommits(
 
 async function fetchRecentPublicRepoCommits(
   username: string,
-  excludeRepoKeys: Set<string>,
+  excludeRepoNames: Set<string>,
   token?: string,
 ): Promise<{
-  commits: CommitCandidate[];
+  commits: RecentCommit[];
   topLanguage: { name: string; percentage: number } | null;
 }> {
   try {
@@ -453,12 +447,12 @@ async function fetchRecentPublicRepoCommits(
     );
 
     const targets = ownRepos
-      .filter((r) => !excludeRepoKeys.has(r.name.toLowerCase()))
+      .filter((r) => !excludeRepoNames.has(r.name.toLowerCase()))
       .slice(0, RECENT_COMMITS_LIMIT);
 
     const resolved = await Promise.all(
       targets.map((r) =>
-        fetchRepoLatestNonMergeCommit(
+        fetchRepoNonMergeCommits(
           r.full_name,
           r.default_branch || 'main',
           headers,
@@ -467,7 +461,7 @@ async function fetchRecentPublicRepoCommits(
     );
 
     return {
-      commits: resolved.filter((c): c is CommitCandidate => c !== null),
+      commits: resolved.flat(),
       topLanguage,
     };
   } catch {
@@ -484,7 +478,7 @@ function decodeHtmlEntities(input: string): string {
     .replace(/&amp;/g, '&');
 }
 
-async function fetchAtomCommits(username: string): Promise<CommitCandidate[]> {
+async function fetchAtomCommits(username: string): Promise<RecentCommit[]> {
   try {
     const res = await fetch(`https://github.com/${username}.atom`, {
       headers: { 'User-Agent': 'sultanx-dev-portfolio' },
@@ -492,14 +486,13 @@ async function fetchAtomCommits(username: string): Promise<CommitCandidate[]> {
     });
     if (!res.ok) return [];
     const xml = await res.text();
-    const commits: CommitCandidate[] = [];
-    const seenRepos = new Set<string>();
+    const commits: RecentCommit[] = [];
     const entryRegex = /<entry>([\s\S]*?)<\/entry>/g;
     let match: RegExpExecArray | null;
 
     while (
       (match = entryRegex.exec(xml)) !== null &&
-      seenRepos.size < RECENT_COMMITS_LIMIT
+      commits.length < RECENT_COMMITS_LIMIT * 2
     ) {
       const block = match[1];
       const isPushEntry =
@@ -544,8 +537,6 @@ async function fetchAtomCommits(username: string): Promise<CommitCandidate[]> {
       const shortRepo = fullName.includes('/')
         ? fullName.split('/')[1]
         : fullName;
-      const repoKey = shortRepo.toLowerCase();
-      if (seenRepos.has(repoKey)) continue;
 
       const branch =
         branchElMatch?.[1].trim() || legacyBranchMatch?.[1] || 'main';
@@ -560,11 +551,11 @@ async function fetchAtomCommits(username: string): Promise<CommitCandidate[]> {
 
       const rawDate =
         datetimeMatch?.[1] ||
-        (publishedMatch ? publishedMatch[1].replace(' UTC', 'Z').replace(' ', 'T') : new Date().toISOString());
+        (publishedMatch
+          ? publishedMatch[1].replace(' UTC', 'Z').replace(' ', 'T')
+          : new Date().toISOString());
 
-      seenRepos.add(repoKey);
       commits.push({
-        repoKey,
         repo: shortRepo,
         message: firstLine,
         branch,
@@ -584,33 +575,21 @@ async function fetchAtomCommits(username: string): Promise<CommitCandidate[]> {
   }
 }
 
-function selectLatestCommitsByDistinctRepo(
-  candidates: CommitCandidate[],
+function selectTopLatestCommits(
+  candidates: RecentCommit[],
   limit = RECENT_COMMITS_LIMIT,
 ): RecentCommit[] {
-  const sorted = [...candidates].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
+  const bySha = new Map<string, RecentCommit>();
 
-  const seenRepos = new Set<string>();
-  const seenShas = new Set<string>();
-  const selected: RecentCommit[] = [];
-
-  for (const candidate of sorted) {
-    if (seenShas.has(candidate.sha) || seenRepos.has(candidate.repoKey)) {
-      continue;
+  for (const candidate of candidates) {
+    if (!bySha.has(candidate.sha)) {
+      bySha.set(candidate.sha, candidate);
     }
-    seenShas.add(candidate.sha);
-    seenRepos.add(candidate.repoKey);
-
-    const { repoKey: _ignored, ...commit } = candidate;
-    void _ignored;
-    selected.push(commit);
-
-    if (selected.length >= limit) break;
   }
 
-  return selected;
+  return Array.from(bySha.values())
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, limit);
 }
 
 function normalizePublicDays(items: unknown): ContributionDay[] {
@@ -681,7 +660,7 @@ async function fetchViaGraphQL(
   const graphqlCommits = extractRecentCommitsFromGraphQL(
     user.recentRepos?.nodes ?? [],
   );
-  const recentCommits = selectLatestCommitsByDistinctRepo([
+  const recentCommits = selectTopLatestCommits([
     ...graphqlCommits,
     ...eventCommits,
   ]);
@@ -741,15 +720,15 @@ async function fetchPublicFallback(
     thisYearDays = normalizePublicDays(json?.contributions);
   }
 
-  const seenKeys = new Set(
-    [...eventCommits, ...atomCommits].map((c) => c.repoKey),
+  const seenRepos = new Set(
+    [...eventCommits, ...atomCommits].map((c) => c.repo.toLowerCase()),
   );
   const { commits: repoCommits, topLanguage } =
-    seenKeys.size < RECENT_COMMITS_LIMIT
-      ? await fetchRecentPublicRepoCommits(username, seenKeys)
-      : { commits: [] as CommitCandidate[], topLanguage: null };
+    eventCommits.length + atomCommits.length < RECENT_COMMITS_LIMIT
+      ? await fetchRecentPublicRepoCommits(username, seenRepos)
+      : { commits: [] as RecentCommit[], topLanguage: null };
 
-  const recentCommits = selectLatestCommitsByDistinctRepo([
+  const recentCommits = selectTopLatestCommits([
     ...eventCommits,
     ...repoCommits,
     ...atomCommits,
@@ -862,8 +841,8 @@ export function toCompactGitHubActivity(
 }
 
 /**
- * Fetches cached GitHub contribution heatmap, summary metrics, and latest commit
- * from up to 5 distinct repositories (public & redacted private) on the server.
+ * Fetches cached GitHub contribution heatmap, summary metrics, and the latest
+ * commits across public & redacted private repositories on the server.
  */
 export async function getGitHubActivity(): Promise<GitHubActivityData | null> {
   const token = process.env.GITHUB_TOKEN?.trim();

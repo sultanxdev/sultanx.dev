@@ -362,7 +362,7 @@ export default function GithubClient({
     return Math.ceil(activeContributions.length / 7);
   }, [activeContributions.length]);
 
-  const recentCommits = activity.recentCommits.slice(0, 5);
+  const recentCommits = activity.recentCommits.slice(0, 3);
   const palette = isDark ? HEATMAP_DARK : HEATMAP_LIGHT;
 
   return (
@@ -536,7 +536,7 @@ export default function GithubClient({
           </div>
         )}
 
-        {/* Recent Commits (Top 5 Distinct Repos, Public + Redacted Private) */}
+        {/* Recent Commits (Top 3 Latest Across Public & Redacted Private Repos) */}
         {recentCommits.length > 0 && (
           <div className="border-border flex flex-col rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="mb-3 flex items-start justify-between gap-3">
