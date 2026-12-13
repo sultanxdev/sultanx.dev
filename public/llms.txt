@@ -27,7 +27,7 @@
 
 ## Featured Projects
 - **Zyvan** (Live: https://www.zyvan.dev | Code: https://github.com/sultanxdev/zyvan | Case Study: https://sultanx.dev/projects/zyvan): Webhook reliability infrastructure built with durable ingestion, idempotent event processing, exponential retries, failure recovery, and event replay.
-- **OrbitAI** (Case Study: https://sultanx.dev/projects/orbitai): India-first AI voice receptionist for real estate businesses, designed to handle inbound property enquiries, qualify buyers and renters, search verified property inventory, coordinate site visits, and hand off conversations to human teams.
+- **OrbitAI** (Live: https://orbitai.sultanx.dev/ | Code: https://github.com/sultanxdev/orbitai | Case Study: https://sultanx.dev/projects/orbitai): India-first AI voice receptionist for real estate businesses, designed to handle inbound property enquiries, qualify buyers and renters, search verified property inventory, coordinate site visits, and hand off conversations to human teams.
 - **Sendry** (Live: https://sendry.in | Code: https://github.com/sultanxdev/sendry | Case Study: https://sultanx.dev/projects/sendry): Event-driven API observability platform combining RabbitMQ buffering, MongoDB raw request logs, PostgreSQL analytics, dead-letter queues, and circuit breakers.
 
 ## Core Technologies

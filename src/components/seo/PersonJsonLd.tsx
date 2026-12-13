@@ -148,7 +148,7 @@ export default function PersonJsonLd() {
               name: 'OrbitAI',
               applicationCategory: 'BusinessApplication',
               operatingSystem: 'Web',
-              url: `${baseUrl}/projects/orbitai`,
+              url: 'https://orbitai.sultanx.dev/',
               description:
                 'India-first AI voice receptionist for real estate businesses handling inbound enquiries, lead qualification, inventory search, site-visit coordination, and human handoff.',
               author: { '@id': `${baseUrl}/#person` },

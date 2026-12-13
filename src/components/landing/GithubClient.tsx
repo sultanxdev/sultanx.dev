@@ -241,18 +241,67 @@ export default function GithubClient({
 }: {
   data: CompactGitHubActivityData;
 }) {
+  const [activity, setActivity] = useState<CompactGitHubActivityData>(data);
   const [period, setPeriod] = useState<PeriodRange>('last12');
   const [nowMs, setNowMs] = useState<number>(data.fetchedAt);
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== 'light';
 
+  useEffect(() => {
+    setActivity(data);
+  }, [data]);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+
+    fetch('/api/github-activity', {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((fresh: CompactGitHubActivityData | null) => {
+        if (!active || !fresh || !Array.isArray(fresh.recentCommits)) return;
+        setActivity((prev) => ({
+          ...fresh,
+          pullRequests: fresh.pullRequests ?? prev.pullRequests,
+          topLanguage:
+            fresh.source === 'graphql'
+              ? (fresh.topLanguage ?? prev.topLanguage)
+              : (prev.topLanguage ?? fresh.topLanguage),
+          lastYearPacked: fresh.lastYearPacked || prev.lastYearPacked,
+          thisYearPacked: fresh.thisYearPacked || prev.thisYearPacked,
+          totalContributions:
+            fresh.totalContributions > 0
+              ? fresh.totalContributions
+              : prev.totalContributions,
+          thisYearTotalContributions:
+            fresh.thisYearTotalContributions > 0
+              ? fresh.thisYearTotalContributions
+              : prev.thisYearTotalContributions,
+          recentCommits:
+            fresh.recentCommits.length > 0
+              ? fresh.recentCommits
+              : prev.recentCommits,
+        }));
+      })
+      .catch(() => {
+        // Keep SSR snapshot if background refresh fails
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
   const lastYearDays = useMemo(
-    () => unpackContributionDays(data.lastYearPacked),
-    [data.lastYearPacked],
+    () => unpackContributionDays(activity.lastYearPacked),
+    [activity.lastYearPacked],
   );
   const thisYearDays = useMemo(
-    () => unpackContributionDays(data.thisYearPacked),
-    [data.thisYearPacked],
+    () => unpackContributionDays(activity.thisYearPacked),
+    [activity.thisYearPacked],
   );
 
   useEffect(() => {
@@ -271,14 +320,14 @@ export default function GithubClient({
   }, [lastYearDays, thisYearDays, period]);
 
   const totalContributions = useMemo(() => {
-    if (period === 'thisYear' && data.thisYearTotalContributions > 0) {
-      return data.thisYearTotalContributions;
+    if (period === 'thisYear' && activity.thisYearTotalContributions > 0) {
+      return activity.thisYearTotalContributions;
     }
-    if (period === 'last12' && data.totalContributions > 0) {
-      return data.totalContributions;
+    if (period === 'last12' && activity.totalContributions > 0) {
+      return activity.totalContributions;
     }
     return activeContributions.reduce((sum, c) => sum + c.contributionCount, 0);
-  }, [activeContributions, data, period]);
+  }, [activeContributions, activity, period]);
 
   const { currentStreak, maxStreak } = useMemo(() => {
     if (activeContributions.length === 0) {
@@ -313,7 +362,7 @@ export default function GithubClient({
     return Math.ceil(activeContributions.length / 7);
   }, [activeContributions.length]);
 
-  const recentCommits = data.recentCommits.slice(0, 3);
+  const recentCommits = activity.recentCommits.slice(0, 5);
   const palette = isDark ? HEATMAP_DARK : HEATMAP_LIGHT;
 
   return (
@@ -332,7 +381,7 @@ export default function GithubClient({
           </div>
 
           <a
-            href={`https://github.com/${data.username}`}
+            href={`https://github.com/${activity.username}`}
             target="_blank"
             rel="noopener noreferrer"
             className="border-border bg-card text-foreground hover:bg-accent inline-flex w-fit items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors"
@@ -340,7 +389,7 @@ export default function GithubClient({
             <span className="size-3.5 shrink-0">
               <GithubIcon />
             </span>
-            <span>@{data.username}</span>
+            <span>@{activity.username}</span>
             <ArrowUpRight className="text-muted-foreground size-3.5" />
           </a>
         </div>
@@ -361,7 +410,7 @@ export default function GithubClient({
                 Contributions
               </p>
               <p className="text-muted-foreground/70 text-[10px] leading-tight">
-                {period === 'last12' ? '(12 mo)' : `(${data.year})`}
+                {period === 'last12' ? '(12 mo)' : `(${activity.year})`}
               </p>
             </div>
           </div>
@@ -389,8 +438,8 @@ export default function GithubClient({
             </div>
             <div className="min-w-0">
               <p className="text-foreground text-base leading-tight font-bold tabular-nums">
-                {data.pullRequests !== null
-                  ? data.pullRequests.toLocaleString()
+                {activity.pullRequests !== null
+                  ? activity.pullRequests.toLocaleString()
                   : '—'}
               </p>
               <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
@@ -408,14 +457,14 @@ export default function GithubClient({
             </div>
             <div className="min-w-0">
               <p className="text-foreground truncate text-base leading-tight font-bold">
-                {data.topLanguage?.name ?? 'TypeScript'}
+                {activity.topLanguage?.name ?? 'TypeScript'}
               </p>
               <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
                 Top language
               </p>
               <p className="text-muted-foreground/70 text-[10px] leading-tight tabular-nums">
-                {data.topLanguage
-                  ? `${data.topLanguage.percentage}%`
+                {activity.topLanguage
+                  ? `${activity.topLanguage.percentage}%`
                   : 'Primary stack'}
               </p>
             </div>
@@ -487,7 +536,7 @@ export default function GithubClient({
           </div>
         )}
 
-        {/* Recent Commits (Top 3 Distinct Repos, Public + Redacted Private) */}
+        {/* Recent Commits (Top 5 Distinct Repos, Public + Redacted Private) */}
         {recentCommits.length > 0 && (
           <div className="border-border flex flex-col rounded-xl border bg-zinc-50 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="mb-3 flex items-start justify-between gap-3">
@@ -500,7 +549,7 @@ export default function GithubClient({
                 </p>
               </div>
               <a
-                href={`https://github.com/${data.username}`}
+                href={`https://github.com/${activity.username}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-foreground hover:text-emerald-400 inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors"

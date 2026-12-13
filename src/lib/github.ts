@@ -42,6 +42,13 @@ export interface GitHubActivityData {
   source: 'graphql' | 'public-fallback';
 }
 
+const RECENT_COMMITS_LIMIT = 5;
+const GITHUB_REVALIDATE_SECONDS = 120;
+
+interface CommitCandidate extends RecentCommit {
+  repoKey: string;
+}
+
 const LEVEL_MAP: Record<ContributionLevel, 0 | 1 | 2 | 3 | 4> = {
   NONE: 0,
   FIRST_QUARTILE: 1,
@@ -224,12 +231,15 @@ function isMergeCommit(message: string): boolean {
  */
 function extractRecentCommitsFromGraphQL(
   repos: GraphQLRecentRepo[],
-): RecentCommit[] {
-  const commits: RecentCommit[] = [];
+): CommitCandidate[] {
+  const commits: CommitCandidate[] = [];
 
   repos.forEach((repo, repoIdx) => {
     const branch = repo.defaultBranchRef?.name || 'main';
     const nodes = repo.defaultBranchRef?.target?.history?.nodes ?? [];
+    const repoKey = repo.isPrivate
+      ? `private:${repo.name.toLowerCase()}`
+      : repo.name.toLowerCase();
 
     nodes.forEach((c, commitIdx) => {
       if (!c?.oid) return;
@@ -238,6 +248,7 @@ function extractRecentCommitsFromGraphQL(
 
       if (repo.isPrivate) {
         commits.push({
+          repoKey,
           repo: 'Private Repository',
           message: 'Pushed update to private repository',
           branch: 'private',
@@ -251,6 +262,7 @@ function extractRecentCommitsFromGraphQL(
       }
 
       commits.push({
+        repoKey,
         repo: repo.name,
         message: headline,
         branch,
@@ -266,98 +278,277 @@ function extractRecentCommitsFromGraphQL(
   return commits;
 }
 
+interface UpstreamRepoSummary {
+  name: string;
+  full_name: string;
+  fork: boolean;
+  default_branch?: string;
+  language: string | null;
+}
+
+interface UpstreamRepoCommit {
+  sha: string;
+  html_url: string;
+  commit: {
+    message: string;
+    author?: { date?: string };
+    committer?: { date?: string };
+  };
+}
+
+function buildGithubHeaders(token?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'sultanx-dev-portfolio',
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function fetchRepoLatestNonMergeCommit(
+  fullName: string,
+  branch: string,
+  headers: Record<string, string>,
+): Promise<CommitCandidate | null> {
+  try {
+    const shortRepo = fullName.includes('/')
+      ? fullName.split('/')[1]
+      : fullName;
+    const res = await fetch(
+      `https://api.github.com/repos/${fullName}/commits?sha=${encodeURIComponent(branch)}&per_page=5`,
+      { headers, next: { revalidate: GITHUB_REVALIDATE_SECONDS } },
+    );
+    if (!res.ok) return null;
+    const list = (await res.json()) as UpstreamRepoCommit[];
+    if (!Array.isArray(list)) return null;
+
+    for (const c of list) {
+      if (!c?.sha) continue;
+      const firstLine = (c.commit?.message || 'Commit').split('\n')[0].trim();
+      if (isMergeCommit(firstLine)) continue;
+      const date =
+        c.commit?.committer?.date ||
+        c.commit?.author?.date ||
+        new Date().toISOString();
+      return {
+        repoKey: shortRepo.toLowerCase(),
+        repo: shortRepo,
+        message: firstLine,
+        branch,
+        sha: c.sha,
+        shortSha: c.sha.slice(0, 7),
+        date,
+        url: c.html_url || `https://github.com/${fullName}/commit/${c.sha}`,
+        isPrivate: false,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchPushEventCommits(
   username: string,
   token?: string,
-): Promise<RecentCommit[]> {
+): Promise<CommitCandidate[]> {
   try {
-    const headers: Record<string, string> = {
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'sultanx-dev-portfolio',
-    };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
+    const headers = buildGithubHeaders(token);
     const res = await fetch(
       `https://api.github.com/users/${username}/events/public?per_page=30`,
-      { headers, next: { revalidate: 3600 } },
+      { headers, next: { revalidate: GITHUB_REVALIDATE_SECONDS } },
     );
     if (!res.ok) return [];
     const events = (await res.json()) as UpstreamPushEvent[];
     if (!Array.isArray(events)) return [];
 
-    const bySha = new Map<string, RecentCommit>();
+    const candidates: CommitCandidate[] = [];
+    const reposNeedingLookup = new Map<
+      string,
+      { fullName: string; branch: string }
+    >();
+
     for (const ev of events) {
       if (ev.type !== 'PushEvent' || !ev.repo?.name) continue;
       const fullName = ev.repo.name;
       const shortRepo = fullName.includes('/')
         ? fullName.split('/')[1]
         : fullName;
-
       const branch = (ev.payload?.ref || 'refs/heads/main').replace(
         'refs/heads/',
         '',
       );
+
       const commits = ev.payload?.commits || [];
-      for (let i = commits.length - 1; i >= 0; i--) {
-        const c = commits[i];
-        if (!c?.sha || bySha.has(c.sha)) continue;
-        const firstLine = (c.message || 'Commit').split('\n')[0].trim();
-        if (isMergeCommit(firstLine)) continue;
-        bySha.set(c.sha, {
-          repo: shortRepo,
-          message: firstLine,
-          branch,
-          sha: c.sha,
-          shortSha: c.sha.slice(0, 7),
-          date: ev.created_at,
-          url: `https://github.com/${fullName}/commit/${c.sha}`,
-          isPrivate: false,
-        });
-        if (bySha.size >= 10) break;
+      if (commits.length > 0) {
+        for (let i = commits.length - 1; i >= 0; i--) {
+          const c = commits[i];
+          if (!c?.sha) continue;
+          const firstLine = (c.message || 'Commit').split('\n')[0].trim();
+          if (isMergeCommit(firstLine)) continue;
+          candidates.push({
+            repoKey: shortRepo.toLowerCase(),
+            repo: shortRepo,
+            message: firstLine,
+            branch,
+            sha: c.sha,
+            shortSha: c.sha.slice(0, 7),
+            date: ev.created_at,
+            url: `https://github.com/${fullName}/commit/${c.sha}`,
+            isPrivate: false,
+          });
+        }
+      } else if (
+        !reposNeedingLookup.has(fullName.toLowerCase()) &&
+        reposNeedingLookup.size < RECENT_COMMITS_LIMIT + 2
+      ) {
+        // GitHub's PushEvent payload no longer includes `commits`; resolve from repo commits API
+        reposNeedingLookup.set(fullName.toLowerCase(), { fullName, branch });
       }
-      if (bySha.size >= 10) break;
     }
 
-    return Array.from(bySha.values());
+    if (reposNeedingLookup.size > 0) {
+      const resolved = await Promise.all(
+        Array.from(reposNeedingLookup.values()).map(({ fullName, branch }) =>
+          fetchRepoLatestNonMergeCommit(fullName, branch, headers),
+        ),
+      );
+      for (const item of resolved) {
+        if (item) candidates.push(item);
+      }
+    }
+
+    return candidates;
   } catch {
     return [];
   }
 }
 
-async function fetchAtomCommits(username: string): Promise<RecentCommit[]> {
+async function fetchRecentPublicRepoCommits(
+  username: string,
+  excludeRepoKeys: Set<string>,
+  token?: string,
+): Promise<{
+  commits: CommitCandidate[];
+  topLanguage: { name: string; percentage: number } | null;
+}> {
+  try {
+    const headers = buildGithubHeaders(token);
+    const res = await fetch(
+      `https://api.github.com/users/${username}/repos?sort=pushed&per_page=100&type=owner`,
+      { headers, next: { revalidate: GITHUB_REVALIDATE_SECONDS } },
+    );
+    if (!res.ok) return { commits: [], topLanguage: null };
+
+    const repos = (await res.json()) as UpstreamRepoSummary[];
+    if (!Array.isArray(repos)) return { commits: [], topLanguage: null };
+
+    const ownRepos = repos.filter((r) => !r.fork);
+    const topLanguage = computeTopLanguage(
+      ownRepos.map((r) => ({
+        primaryLanguage: r.language ? { name: r.language } : null,
+      })),
+    );
+
+    const targets = ownRepos
+      .filter((r) => !excludeRepoKeys.has(r.name.toLowerCase()))
+      .slice(0, RECENT_COMMITS_LIMIT);
+
+    const resolved = await Promise.all(
+      targets.map((r) =>
+        fetchRepoLatestNonMergeCommit(
+          r.full_name,
+          r.default_branch || 'main',
+          headers,
+        ),
+      ),
+    );
+
+    return {
+      commits: resolved.filter((c): c is CommitCandidate => c !== null),
+      topLanguage,
+    };
+  } catch {
+    return { commits: [], topLanguage: null };
+  }
+}
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+async function fetchAtomCommits(username: string): Promise<CommitCandidate[]> {
   try {
     const res = await fetch(`https://github.com/${username}.atom`, {
       headers: { 'User-Agent': 'sultanx-dev-portfolio' },
-      next: { revalidate: 3600 },
+      next: { revalidate: GITHUB_REVALIDATE_SECONDS },
     });
     if (!res.ok) return [];
     const xml = await res.text();
-    const commits: RecentCommit[] = [];
+    const commits: CommitCandidate[] = [];
+    const seenRepos = new Set<string>();
     const entryRegex = /<entry>([\s\S]*?)<\/entry>/g;
     let match: RegExpExecArray | null;
 
-    while ((match = entryRegex.exec(xml)) !== null && commits.length < 3) {
+    while (
+      (match = entryRegex.exec(xml)) !== null &&
+      seenRepos.size < RECENT_COMMITS_LIMIT
+    ) {
       const block = match[1];
-      if (!block.includes('PushEvent') && !block.includes('pushed to')) {
-        continue;
-      }
-      const publishedMatch = block.match(/<published>(.*?)<\/published>/);
-      const titleMatch = block.match(/<title[^>]*>([\s\S]*?)<\/title>/);
-      const linkMatch = block.match(/href="(https:\/\/github\.com\/[^"]+)"/);
-      const commitShaMatch = block.match(/\/commit\/([0-9a-f]{7,40})/);
-      const msgMatch = block.match(/<blockquote>([\s\S]*?)<\/blockquote>/);
+      const isPushEntry =
+        block.includes('tag:github.com,2008:push/') ||
+        block.includes('PushEvent') ||
+        block.includes('pushed to') ||
+        /\bpushed\s+/.test(block);
+      if (!isPushEntry) continue;
+
+      const decoded = decodeHtmlEntities(block);
+      const datetimeMatch = decoded.match(/datetime="([^"]+)"/);
+      const publishedMatch = decoded.match(/<published>(.*?)<\/published>/);
+      const linkMatch = decoded.match(
+        /href="(https:\/\/github\.com\/[^/]+\/[^/"?#]+)/,
+      );
+      const branchElMatch = decoded.match(
+        /class="branch-name"[^>]*>([^<]+)<\/a>/,
+      );
+      const titleMatch = decoded.match(/<title[^>]*>([\s\S]*?)<\/title>/);
+      const commitShaMatch = decoded.match(/\/commit\/([0-9a-f]{7,40})/);
+      const msgMatch = decoded.match(/<blockquote>([\s\S]*?)<\/blockquote>/);
 
       const titleText = titleMatch
         ? titleMatch[1].replace(/<[^>]+>/g, '').trim()
         : '';
-      const branchMatch = titleText.match(/pushed to\s+(\S+)\s+at\s+(\S+)/);
-      const branch = branchMatch ? branchMatch[1] : 'main';
-      const fullName = branchMatch ? branchMatch[2] : `${username}/${username}`;
+      const legacyBranchMatch = titleText.match(
+        /pushed to\s+(\S+)\s+at\s+(\S+)/,
+      );
+
+      let fullName = legacyBranchMatch ? legacyBranchMatch[2] : '';
+      if (!fullName && linkMatch) {
+        fullName = linkMatch[1].replace('https://github.com/', '');
+      }
+      if (!fullName) {
+        const pushedRepoMatch = titleText.match(/\bpushed\s+(\S+)/);
+        if (pushedRepoMatch) {
+          fullName = `${username}/${pushedRepoMatch[1]}`;
+        }
+      }
+      if (!fullName) continue;
+
       const shortRepo = fullName.includes('/')
         ? fullName.split('/')[1]
         : fullName;
+      const repoKey = shortRepo.toLowerCase();
+      if (seenRepos.has(repoKey)) continue;
 
+      const branch =
+        branchElMatch?.[1].trim() || legacyBranchMatch?.[1] || 'main';
       const sha = commitShaMatch
         ? commitShaMatch[1]
         : `${Date.now()}-${commits.length}`;
@@ -367,14 +558,22 @@ async function fetchAtomCommits(username: string): Promise<RecentCommit[]> {
       const firstLine = rawMsg.split('\n')[0].trim();
       if (isMergeCommit(firstLine)) continue;
 
+      const rawDate =
+        datetimeMatch?.[1] ||
+        (publishedMatch ? publishedMatch[1].replace(' UTC', 'Z').replace(' ', 'T') : new Date().toISOString());
+
+      seenRepos.add(repoKey);
       commits.push({
+        repoKey,
         repo: shortRepo,
         message: firstLine,
         branch,
         sha,
         shortSha: sha.slice(0, 7),
-        date: publishedMatch ? publishedMatch[1] : new Date().toISOString(),
-        url: linkMatch ? linkMatch[1] : `https://github.com/${fullName}`,
+        date: rawDate,
+        url: commitShaMatch
+          ? `https://github.com/${fullName}/commit/${sha}`
+          : `https://github.com/${fullName}`,
         isPrivate: false,
       });
     }
@@ -385,20 +584,33 @@ async function fetchAtomCommits(username: string): Promise<RecentCommit[]> {
   }
 }
 
-function selectTopThreeLatestCommits(
-  candidates: RecentCommit[],
+function selectLatestCommitsByDistinctRepo(
+  candidates: CommitCandidate[],
+  limit = RECENT_COMMITS_LIMIT,
 ): RecentCommit[] {
-  const bySha = new Map<string, RecentCommit>();
+  const sorted = [...candidates].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  );
 
-  for (const c of candidates) {
-    if (!bySha.has(c.sha)) {
-      bySha.set(c.sha, c);
+  const seenRepos = new Set<string>();
+  const seenShas = new Set<string>();
+  const selected: RecentCommit[] = [];
+
+  for (const candidate of sorted) {
+    if (seenShas.has(candidate.sha) || seenRepos.has(candidate.repoKey)) {
+      continue;
     }
+    seenShas.add(candidate.sha);
+    seenRepos.add(candidate.repoKey);
+
+    const { repoKey: _ignored, ...commit } = candidate;
+    void _ignored;
+    selected.push(commit);
+
+    if (selected.length >= limit) break;
   }
 
-  return Array.from(bySha.values())
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 3);
+  return selected;
 }
 
 function normalizePublicDays(items: unknown): ContributionDay[] {
@@ -448,7 +660,7 @@ async function fetchViaGraphQL(
         query: GITHUB_GRAPHQL_QUERY,
         variables: { username, yearStart, now },
       }),
-      next: { revalidate: 21600 },
+      next: { revalidate: GITHUB_REVALIDATE_SECONDS },
     }),
     fetchPushEventCommits(username, token),
   ]);
@@ -469,7 +681,7 @@ async function fetchViaGraphQL(
   const graphqlCommits = extractRecentCommitsFromGraphQL(
     user.recentRepos?.nodes ?? [],
   );
-  const recentCommits = selectTopThreeLatestCommits([
+  const recentCommits = selectLatestCommitsByDistinctRepo([
     ...graphqlCommits,
     ...eventCommits,
   ]);
@@ -503,14 +715,14 @@ async function fetchPublicFallback(
       `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
       {
         headers: { Accept: 'application/json' },
-        next: { revalidate: 21600 },
+        next: { revalidate: GITHUB_REVALIDATE_SECONDS },
       },
     ).catch(() => null),
     fetch(
       `https://github-contributions-api.jogruber.de/v4/${username}?y=${currentYear}`,
       {
         headers: { Accept: 'application/json' },
-        next: { revalidate: 21600 },
+        next: { revalidate: GITHUB_REVALIDATE_SECONDS },
       },
     ).catch(() => null),
     fetchPushEventCommits(username),
@@ -529,9 +741,19 @@ async function fetchPublicFallback(
     thisYearDays = normalizePublicDays(json?.contributions);
   }
 
-  const recentCommits = selectTopThreeLatestCommits(
-    eventCommits.length > 0 ? eventCommits : atomCommits,
+  const seenKeys = new Set(
+    [...eventCommits, ...atomCommits].map((c) => c.repoKey),
   );
+  const { commits: repoCommits, topLanguage } =
+    seenKeys.size < RECENT_COMMITS_LIMIT
+      ? await fetchRecentPublicRepoCommits(username, seenKeys)
+      : { commits: [] as CommitCandidate[], topLanguage: null };
+
+  const recentCommits = selectLatestCommitsByDistinctRepo([
+    ...eventCommits,
+    ...repoCommits,
+    ...atomCommits,
+  ]);
 
   if (
     lastYearDays.length === 0 &&
@@ -556,7 +778,7 @@ async function fetchPublicFallback(
     lastYearDays,
     thisYearDays,
     pullRequests: null,
-    topLanguage: null,
+    topLanguage,
     recentCommits,
     source: 'public-fallback',
   };
@@ -641,7 +863,7 @@ export function toCompactGitHubActivity(
 
 /**
  * Fetches cached GitHub contribution heatmap, summary metrics, and latest commit
- * from up to 3 distinct repositories (public & redacted private) on the server.
+ * from up to 5 distinct repositories (public & redacted private) on the server.
  */
 export async function getGitHubActivity(): Promise<GitHubActivityData | null> {
   const token = process.env.GITHUB_TOKEN?.trim();

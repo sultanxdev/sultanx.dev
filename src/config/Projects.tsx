@@ -59,7 +59,7 @@ export const projects: Project[] = [
     description:
       'An India-first AI voice receptionist for real estate businesses, designed to handle inbound property enquiries, qualify buyers and renters, search property inventory, coordinate site visits, and hand off conversations to human teams through a reliable, multi-tenant voice AI architecture.',
     image: '/project/orbitai/demo.png',
-    link: '/projects/orbitai',
+    link: 'https://orbitai.sultanx.dev/',
     technologies: [
       { name: 'TypeScript', icon: <TypeScript key="typescript" /> },
       { name: 'Node.js', icon: <NodeJs key="nodejs" /> },
@@ -76,6 +76,8 @@ export const projects: Project[] = [
       { name: 'Sarvam AI' },
       { name: 'OpenTelemetry' },
     ],
+    github: 'https://github.com/sultanxdev/orbitai',
+    live: 'https://orbitai.sultanx.dev/',
     details: true,
     projectDetailsPageSlug: '/projects/orbitai',
     isWorking: false,
