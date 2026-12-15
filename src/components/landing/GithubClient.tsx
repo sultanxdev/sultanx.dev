@@ -49,27 +49,21 @@ function formatCommitTimestamp(isoDate: string, nowMs: number): string {
   const dateObj = new Date(isoDate);
   if (Number.isNaN(dateObj.getTime())) return '';
   const relative = formatRelativeDate(isoDate, nowMs);
-  const exactTime = dateObj.toLocaleString('en-US', {
+  const exactDate = dateObj.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
     timeZone: 'Asia/Kolkata',
   });
-  return `${relative} · ${exactTime} IST`;
+  return relative === exactDate ? exactDate : `${relative} · ${exactDate}`;
 }
 
 function formatCommitTooltip(isoDate: string): string {
   const dateObj = new Date(isoDate);
   if (Number.isNaN(dateObj.getTime())) return '';
-  const ist = dateObj.toLocaleString('en-US', {
+  return dateObj.toLocaleDateString('en-US', {
     dateStyle: 'medium',
-    timeStyle: 'short',
-    hour12: true,
     timeZone: 'Asia/Kolkata',
   });
-  return `${ist} IST`;
 }
 
 function ContributionHeatmap({
