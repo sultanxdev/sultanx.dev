@@ -60,8 +60,8 @@ export const heroConfig = {
   name: 'Sultan Alam',
   heading: "Hi I'm Sultan Alam",
   title: 'Full-Stack Engineer | AI & Backend Systems',
-  availability: 'Available for opportunities',
-  status: 'Building Parsona',
+  availability: 'Available for full-time roles',
+  status: 'Founding Engineer @ Parsona',
   avatar: '/assets/logo.png',
   bio: 'I build reliable software products, AI-powered workflows, and scalable backend systems. Explore my work across distributed systems, AI agents, and modern web applications.',
 

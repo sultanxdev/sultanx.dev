@@ -42,7 +42,7 @@ export default function PersonJsonLd() {
         alternateName: ['Shaikh Sultan', 'sultanxdev'],
         url: baseUrl,
         image: `${baseUrl}/assets/logo.png`,
-        jobTitle: 'Co-Founder & Full-Stack Engineer | AI & Backend Systems',
+        jobTitle: 'Founding Engineer | AI & Backend Systems',
         worksFor: {
           '@type': 'Organization',
           name: 'Parsona',
@@ -154,20 +154,50 @@ export default function PersonJsonLd() {
               author: { '@id': `${baseUrl}/#person` },
             },
           },
+          /*
           {
             '@type': 'ListItem',
             position: 3,
             item: {
               '@type': 'SoftwareApplication',
-              name: 'Sendry',
+              name: 'Krono',
               applicationCategory: 'DeveloperApplication',
               operatingSystem: 'Web',
-              url: 'https://sendry.in',
+              url: 'https://github.com/sultanxdev/krono',
               description:
-                'Event-driven API observability platform featuring asynchronous RabbitMQ ingestion, dual-database analytics, and dead-letter queues.',
+                'Durable distributed workflow execution engine in TypeScript with event sourcing, deterministic crash replay, gRPC worker leases, and Saga rollbacks.',
               author: { '@id': `${baseUrl}/#person` },
             },
           },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            item: {
+              '@type': 'SoftwareApplication',
+              name: 'AegisMCP',
+              applicationCategory: 'DeveloperApplication',
+              operatingSystem: 'Web',
+              url: 'https://github.com/sultanxdev/aegis-mcp',
+              description:
+                'Permission-aware Model Context Protocol (MCP) security firewall and ephemeral Docker execution sandbox for autonomous coding agents.',
+              author: { '@id': `${baseUrl}/#person` },
+            },
+          },
+          {
+            '@type': 'ListItem',
+            position: 5,
+            item: {
+              '@type': 'SoftwareApplication',
+              name: 'Routex',
+              applicationCategory: 'DeveloperApplication',
+              operatingSystem: 'Web',
+              url: 'https://github.com/sultanxdev/routex',
+              description:
+                'OpenAI-compatible TypeScript LLM gateway with pgvector semantic caching, multi-provider circuit-breaker fallbacks, and a GitHub Actions CI prompt eval gate.',
+              author: { '@id': `${baseUrl}/#person` },
+            },
+          },
+          */
         ],
       },
     ],

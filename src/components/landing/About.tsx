@@ -87,7 +87,7 @@ export default function About() {
           {/* Currently Building — Parsona */}
           <div className="border-border flex flex-col justify-between gap-4 rounded-xl border bg-zinc-50 p-4 sm:flex-row sm:items-center dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex min-w-0 items-start gap-3.5">
-              <div className="border-border relative mt-0.5 flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-2 dark:border-white/10 dark:bg-[#18181b]">
+              <div className="border-border relative mt-0.5 flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-2 dark:border-white/15 dark:bg-[#0b0b0d]">
                 <ParsonaLogo size={24} className="size-full" />
               </div>
               <div className="min-w-0">

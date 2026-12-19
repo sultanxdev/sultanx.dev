@@ -152,7 +152,7 @@ export const experiences: Experience[] = [
   {
     isCurrent: true,
     company: 'Parsona',
-    position: 'Co-Founder & Full-Stack Engineer',
+    position: 'Founding Engineer',
     location: 'Remote, India',
     image: '/company/parsona-logo-light.png',
     imageDark: '/company/parsona-logo-dark.png',

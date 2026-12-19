@@ -30,7 +30,7 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
         {/* Left Side */}
         <div className="flex items-center gap-4">
           {experience.imageDark ? (
-            <div className="border-border flex size-12 shrink-0 items-center justify-center rounded-md border bg-white p-2 dark:border-white/10 dark:bg-[#18181b]">
+            <div className="border-border relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-2.5 dark:border-white/15 dark:bg-[#0b0b0d]">
               <Image
                 src={experience.image}
                 alt={experience.company}

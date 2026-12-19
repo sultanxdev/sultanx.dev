@@ -1,109 +1,138 @@
 // ─── Skills Configuration ─────────────────────────────────────────
-// Add, remove, or reorder skills here. The component will pick up
-// changes automatically — no need to touch the UI code.
-//
-// Each group needs:
-//   label  – category name shown on the card header
-//   icon   – an SVG path string (rendered inside a 24×24 viewBox)
-//   skills – array of { name, color } where color is any CSS color
+// Single source of truth for the Skills section.
+// Add, remove, or reorder skills or groups here — the sticky stack cards,
+// jump navigation, counts, and responsive grid update automatically.
 
 export interface Skill {
-    /** Display name shown in the tag */
-    name: string;
-    /** CSS color for the dot indicator (hex, rgb, hsl, etc.) */
-    color: string;
+  /** Display name shown on the tile (matched against SkillIcon.tsx) */
+  name: string;
+  /** Fallback dot color if no icon is registered in SkillIcon.tsx */
+  color: string;
+  /** Optional short role label shown under the skill name */
+  subtitle?: string;
 }
 
 export interface SkillGroup {
-    /** Category label (e.g. "Languages", "Frontend") */
-    label: string;
-    /** SVG inner markup rendered in a 24×24 viewBox with stroke="currentColor" */
-    iconPath: string;
-    /** List of skills under this category */
-    skills: Skill[];
+  /** Unique identifier used for React keys */
+  id: string;
+  /** Category title shown on the card header */
+  label: string;
+  /** Compact label used in the sticky jump navigation bar */
+  shortLabel: string;
+  /** One-line description of how you use this layer */
+  description: string;
+  /** Desktop grid column count (default: 4; mobile always uses 2) */
+  columns?: 2 | 3 | 4;
+  /** Singular/plural label for the count badge (default: tool / tools) */
+  unit?: { singular: string; plural: string };
+  /** List of skills under this category */
+  skills: Skill[];
 }
 
+/** Highlighted core tools shown in the top Daily Stack strip */
+export const dailyStack: string[] = [
+  'TypeScript',
+  'Next.js',
+  'Node.js',
+  'PostgreSQL',
+  'Redis',
+];
+
 export const skillGroups: SkillGroup[] = [
-    {
-        label: 'Frontend & UI',
-        iconPath:
-            '<rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" />',
-        skills: [
-            { name: 'React', color: '#61dafb' },
-            { name: 'Next.js', color: '#888888' },
-            { name: 'Tailwind CSS', color: '#06b6d4' },
-            { name: 'Shadcn UI', color: '#0b0b0bff' },
-            { name: 'Framer Motion', color: '#62ce6bff' },
-            { name: 'GSAP', color: '#0ae448' },
-            { name: 'TanStack Query', color: '#ff4154' },
-            { name: 'Zustand', color: '#764abc' },
-        ],
-    },
-    {
-        label: 'Backend & Databases',
-        iconPath:
-            '<rect x="2" y="2" width="20" height="8" rx="2" ry="2" /><rect x="2" y="14" width="20" height="8" rx="2" ry="2" /><line x1="6" y1="6" x2="6.01" y2="6" /><line x1="6" y1="18" x2="6.01" y2="18" />',
-        skills: [
-            { name: 'Node.js', color: '#339933' },
-            { name: 'Express', color: '#888888' },
-            { name: 'Socket.IO', color: '#010101' },
-            { name: 'Prisma', color: '#2d3748' },
-            { name: 'Mongoose', color: '#800' },
-            { name: 'PostgreSQL', color: '#4169e1' },
-            { name: 'MongoDB', color: '#4db33d' },
-            { name: 'Redis', color: '#dc382d' },
-            { name: 'RabbitMQ', color: '#ff6600' },
-        ],
-    },
-    {
-        label: 'Languages',
-        iconPath:
-            '<polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />',
-        skills: [
-            { name: 'TypeScript', color: '#3178c6' },
-            { name: 'JavaScript', color: '#f7df1e' },
-            { name: 'Python', color: '#3776ab' },
-            { name: 'SQL', color: '#336791' },
-            { name: 'C++', color: '#00599c' },
-            { name: 'C', color: '#00599c' },
-        ],
-    },
-    {
-        label: 'DevOps & Cloud',
-        iconPath:
-            '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />',
-        skills: [
-            { name: 'Docker', color: '#2496ed' },
-            { name: 'Git', color: '#f05032' },
-            { name: 'GitHub Actions', color: '#2088ff' },
-            { name: 'CI/CD', color: '#ff6b6b' },
-            { name: 'Linux', color: '#fcc624' },
-            { name: 'AWS EC2', color: '#ff9900' },
-            { name: 'AWS S3', color: '#ff9900' },
-            { name: 'AWS RDS', color: '#ff9900' },
-            { name: 'Cloudflare', color: '#f38020' },
-            { name: 'Vercel', color: '#888888' },
-            { name: 'Render', color: '#46e3b7' },
-        ],
-    },
-    {
-        label: 'AI & Integrations',
-        iconPath:
-            '<path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z" />',
-        skills: [
-            { name: 'Google Gemini API', color: '#4285f4' },
-            { name: 'OpenAI API', color: '#10a37f' },
-            { name: 'LangChain', color: '#1c3c3c' },
-            { name: 'RAG', color: '#8b5cf6' },
-            { name: 'Embeddings', color: '#a855f7' },
-            { name: 'pgvector', color: '#336791' },
-            { name: 'Function Calling', color: '#ec4899' },
-        ],
-    },
+  {
+    id: 'frontend',
+    label: 'Frontend & UI',
+    shortLabel: 'Frontend',
+    description:
+      'Interfaces, design systems, interactive motion & client state.',
+    columns: 4,
+    skills: [
+      { name: 'React', color: '#61dafb' },
+      { name: 'Next.js', color: '#888888' },
+      { name: 'Tailwind CSS', color: '#06b6d4' },
+      { name: 'Shadcn UI', color: '#0b0b0b' },
+      { name: 'Framer Motion', color: '#22c55e' },
+      { name: 'GSAP', color: '#0ae448' },
+      { name: 'TanStack Query', color: '#ff4154' },
+      { name: 'Zustand', color: '#764abc' },
+    ],
+  },
+  {
+    id: 'backend',
+    label: 'Backend & Data',
+    shortLabel: 'Backend',
+    description:
+      'APIs, durable queues, idempotent workers, realtime & storage.',
+    columns: 4,
+    skills: [
+      { name: 'Node.js', color: '#339933' },
+      { name: 'Express', color: '#888888' },
+      { name: 'Socket.IO', color: '#010101' },
+      { name: 'Prisma', color: '#2d3748' },
+      { name: 'PostgreSQL', color: '#4169e1' },
+      { name: 'MongoDB', color: '#4db33d' },
+      { name: 'Redis', color: '#dc382d' },
+      { name: 'RabbitMQ', color: '#ff6600' },
+    ],
+  },
+  {
+    id: 'ai',
+    label: 'AI & Agents',
+    shortLabel: 'AI & Agents',
+    description:
+      'RAG retrieval pipelines, embeddings, tool calling & voice agents.',
+    columns: 4,
+    skills: [
+      { name: 'OpenAI API', color: '#10a37f' },
+      { name: 'Gemini API', color: '#4285f4' },
+      { name: 'LangChain', color: '#10b981' },
+      { name: 'RAG', color: '#8b5cf6' },
+      { name: 'Embeddings', color: '#a855f7' },
+      { name: 'pgvector', color: '#336791' },
+      { name: 'Tool Calling', color: '#ec4899' },
+      { name: 'Voice AI', color: '#14b8a6' },
+    ],
+  },
+  {
+    id: 'cloud',
+    label: 'Cloud & DevOps',
+    shortLabel: 'Cloud',
+    description:
+      'Containerized deploys, CI/CD automation & edge infrastructure.',
+    columns: 4,
+    skills: [
+      { name: 'Docker', color: '#2496ed' },
+      { name: 'Git', color: '#f05032' },
+      { name: 'GitHub Actions', color: '#2088ff' },
+      { name: 'CI/CD', color: '#ff6b6b' },
+      { name: 'AWS', color: '#ff9900' },
+      { name: 'Cloudflare', color: '#f38020' },
+      { name: 'Vercel', color: '#888888' },
+      { name: 'Linux', color: '#fcc624' },
+    ],
+  },
+  {
+    id: 'languages',
+    label: 'Languages',
+    shortLabel: 'Languages',
+    description:
+      'Typed full-stack, scripting, systems & relational query languages.',
+    columns: 3,
+    unit: { singular: 'language', plural: 'languages' },
+    skills: [
+      { name: 'TypeScript', color: '#3178c6', subtitle: 'Primary' },
+      { name: 'JavaScript', color: '#f7df1e', subtitle: 'ESNext' },
+      { name: 'Python', color: '#3776ab', subtitle: 'AI / Scripts' },
+      { name: 'SQL', color: '#336791', subtitle: 'PostgreSQL' },
+      { name: 'C++', color: '#00599c', subtitle: 'DSA / Core' },
+      { name: 'C', color: '#283593', subtitle: 'Systems' },
+    ],
+  },
 ];
 
 /** Section heading config */
 export const skillsHeading = {
-    subHeading: 'Technical',
-    heading: 'Skills',
+  subHeading: 'Technical',
+  heading: 'Skills & Stack',
+  description: 'Scroll to stack through each engineering layer.',
 };

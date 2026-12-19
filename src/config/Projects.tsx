@@ -1,6 +1,5 @@
 import BullMQ from '@/components/technologies/BullMQ';
 import ExpressJs from '@/components/technologies/ExpressJs';
-import MongoDB from '@/components/technologies/MongoDB';
 import NextJs from '@/components/technologies/NextJs';
 import NodeJs from '@/components/technologies/NodeJs';
 import PostgreSQL from '@/components/technologies/PostgreSQL';
@@ -13,7 +12,6 @@ import { Project } from '@/types/project';
 import Prisma from '@/components/technologies/Prisma';
 import AWS from '@/components/technologies/AWS';
 import Redis from '@/components/technologies/Redis';
-import JWT from '@/components/technologies/JWT';
 import RabbitMQ from '@/components/technologies/RabbitMQ';
 
 export const projects: Project[] = [
@@ -86,37 +84,89 @@ export const projects: Project[] = [
     challenge:
       'Designing a reliable real-time voice workflow across telephony, speech AI, property search, lead qualification, transactional site-visit booking, human handoff, and tenant-isolated infrastructure.',
   },
-
-  // ─── LIVE PROJECTS ───────────────────────────────────────────────────
-  // ✅ 1. Sendry — Second LIVE / running project
+/*
   {
-    title: 'Sendry',
+    title: 'Krono',
     description:
-      'Event-driven API observability platform featuring asynchronous telemetry ingestion, RabbitMQ-powered processing, dead-letter queues, circuit breakers, idempotent event handling, dual-database analytics architecture, and real-time monitoring dashboards.',
-    image: '/project/sendry/hero.svg',
-    link: 'https://sendry.in',
+      'Durable distributed workflow execution engine in TypeScript with append-only PostgreSQL event sourcing, deterministic crash replay, gRPC worker leases, Apache Kafka partitioning, and Saga rollbacks.',
+    image: '/project/krono/demo.png',
+    link: 'https://github.com/sultanxdev/krono',
+    github: 'https://github.com/sultanxdev/krono',
     technologies: [
-      { name: 'React', icon: <ReactIcon key="react" /> },
-      { name: 'Node.js', icon: <NodeJs key="nodejs" /> },
-      { name: 'Express.js', icon: <ExpressJs key="express" /> },
-      { name: 'MongoDB', icon: <MongoDB key="mongodb" /> },
-      { name: 'PostgreSQL', icon: <PostgreSQL key="postgresql" /> },
-      { name: 'RabbitMQ', icon: <RabbitMQ key="rabbitmq" /> },
-      { name: 'JWT', icon: <JWT key="jwt" /> },
-      { name: 'Docker', icon: <Docker key="docker" /> },
+      { name: 'TypeScript', icon: <TypeScript key="ts" /> },
+      { name: 'Node.js', icon: <NodeJs key="node" /> },
+      { name: 'gRPC' },
+      { name: 'Apache Kafka' },
+      { name: 'PostgreSQL', icon: <PostgreSQL key="pg" /> },
       { name: 'Redis', icon: <Redis key="redis" /> },
-      { name: 'Tailwind CSS', icon: <TailwindCss key="tailwindcss" /> },
+      { name: 'Docker', icon: <Docker key="docker" /> },
+      { name: 'Kubernetes' },
+      { name: 'OpenTelemetry' },
+      { name: 'Next.js', icon: <NextJs key="next" /> },
     ],
-    github: 'https://github.com/sultanxdev/sendry',
-    live: 'https://sendry.in',
     details: true,
-    projectDetailsPageSlug: '/projects/sendry',
-    isWorking: true,
-    category: 'API Observability',
-    year: '2025',
+    projectDetailsPageSlug: '/projects/krono',
+    isWorking: false,
+    category: 'Distributed Systems',
+    year: '2026',
     challenge:
-      'Async SDK buffering via RabbitMQ with MongoDB raw logs & PostgreSQL pre-aggregated analytics.',
+      'Guaranteeing deterministic crash recovery and zero duplicate side-effect execution across mid-flight worker pod failures.',
   },
+  {
+    title: 'AegisMCP',
+    description:
+      'Permission-aware Model Context Protocol (MCP) security firewall and ephemeral Docker execution sandbox that protects repositories and databases from secret leaks, unauthorized writes, and prompt injection.',
+    image: '/project/aegis-mcp/demo.png',
+    link: 'https://github.com/sultanxdev/aegis-mcp',
+    github: 'https://github.com/sultanxdev/aegis-mcp',
+    technologies: [
+      { name: 'TypeScript', icon: <TypeScript key="ts" /> },
+      { name: 'Node.js', icon: <NodeJs key="node" /> },
+      { name: 'MCP SDK' },
+      { name: 'Zod' },
+      { name: 'Docker', icon: <Docker key="docker" /> },
+      { name: 'PostgreSQL', icon: <PostgreSQL key="pg" /> },
+      { name: 'Prisma', icon: <Prisma key="prisma" /> },
+      { name: 'Next.js', icon: <NextJs key="next" /> },
+      { name: 'Tailwind CSS', icon: <TailwindCss key="tw" /> },
+    ],
+    details: true,
+    projectDetailsPageSlug: '/projects/aegis-mcp',
+    isWorking: false,
+    category: 'AI Security & Agents',
+    year: '2026',
+    challenge:
+      'Enforcing strict RBAC tool boundaries, network-isolated container execution, and resumable Human-in-the-Loop approvals for autonomous coding agents.',
+  },
+  {
+    title: 'Routex',
+    description:
+      'OpenAI-compatible TypeScript LLM gateway with pgvector semantic caching, multi-provider circuit-breaker fallbacks, Redis token budgets, and a GitHub Actions CI/CD prompt regression eval harness.',
+    image: '/project/routex/demo.png',
+    link: 'https://github.com/sultanxdev/routex',
+    github: 'https://github.com/sultanxdev/routex',
+    technologies: [
+      { name: 'TypeScript', icon: <TypeScript key="ts" /> },
+      { name: 'Node.js', icon: <NodeJs key="node" /> },
+      { name: 'Hono' },
+      { name: 'Vercel AI SDK' },
+      { name: 'Zod' },
+      { name: 'PostgreSQL', icon: <PostgreSQL key="pg" /> },
+      { name: 'pgvector' },
+      { name: 'Redis', icon: <Redis key="redis" /> },
+      { name: 'Cloudflare Workers' },
+      { name: 'OpenTelemetry' },
+      { name: 'GitHub Actions' },
+      { name: 'Next.js', icon: <NextJs key="next" /> },
+    ],
+    details: true,
+    projectDetailsPageSlug: '/projects/routex',
+    isWorking: false,
+    category: 'AI Infrastructure',
+    year: '2026',
+    challenge:
+      'Cutting redundant LLM spend and tail latency with semantic caching while automatically blocking prompt regressions in CI before merge.',
+  },*/
 ];
 // that means this in development phase..
 

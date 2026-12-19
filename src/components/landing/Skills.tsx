@@ -1,135 +1,318 @@
-"use client";
+'use client';
 
-import { skillGroups, skillsHeading } from "@/config/Skills";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { dailyStack, skillGroups, skillsHeading } from '@/config/Skills';
+import { cn } from '@/lib/utils';
+import React, { useEffect, useRef, useState } from 'react';
 
-import Container from "../common/Container";
-import SectionHeading from "../common/SectionHeading";
-import { Reveal } from "../reveal";
-import SkillIcon from "./SkillIcon";
+import Container from '../common/Container';
+import SkillIcon from './SkillIcon';
 
-const CHARS =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-function ScrambleLabel({ text }: { text: string }) {
-    const [display, setDisplay] = useState(text);
-    const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-    const frameRef = useRef(0);
-
-    const scramble = useCallback(() => {
-        frameRef.current = 0;
-        if (intervalRef.current) clearInterval(intervalRef.current);
-        intervalRef.current = setInterval(() => {
-            frameRef.current += 1;
-            setDisplay(
-                text
-                    .split("")
-                    .map((char, i) =>
-                        i < frameRef.current
-                            ? char
-                            : CHARS[Math.floor(Math.random() * CHARS.length)]
-                    )
-                    .join("")
-            );
-            if (frameRef.current >= text.length) {
-                if (intervalRef.current) clearInterval(intervalRef.current);
-            }
-        }, 25);
-    }, [text]);
-
-    const reset = useCallback(() => {
-        if (intervalRef.current) clearInterval(intervalRef.current);
-        setDisplay(text);
-    }, [text]);
-
-    useEffect(
-        () => () => {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-        },
-        []
-    );
-
-    return (
-        <span
-            onMouseEnter={scramble}
-            onMouseLeave={reset}
-            className="cursor-default"
-            style={{ minWidth: `${text.length}ch`, display: "inline-block" }}
-        >
-            {display}
-        </span>
-    );
-}
-
-/* Render an SVG icon from the config's iconPath string */
-function GroupIcon({ iconPath }: { iconPath: string }) {
-    return (
-        <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            dangerouslySetInnerHTML={{ __html: iconPath }}
-        />
-    );
-}
-
-const BENTO_SPAN_BY_LABEL: Record<string, string> = {
-    "Frontend & UI": "md:col-span-6",
-    "Backend & Databases": "md:col-span-6",
-    Languages: "md:col-span-5",
-    "DevOps & Cloud": "md:col-span-7",
-    "AI & Integrations": "md:col-span-12",
+const GRID_COLS_CLASS: Record<2 | 3 | 4, string> = {
+  2: 'grid-cols-2',
+  3: 'grid-cols-2 sm:grid-cols-3',
+  4: 'grid-cols-2 sm:grid-cols-4',
 };
 
-export default function Skills() {
-    return (
-        <Container className="mt-20">
-            <SectionHeading
-                subHeading={skillsHeading.subHeading}
-                heading={skillsHeading.heading}
-            />
+const STICKY_BASE_TOP = 108;
+const STICKY_STEP = 12;
 
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
-                {skillGroups.map((group, i) => (
-                    <Reveal
-                        key={group.label}
-                        delay={0.08 * (i + 1)}
-                        className={BENTO_SPAN_BY_LABEL[group.label] ?? "md:col-span-6"}
-                    >
-                        <div className="group flex h-full flex-col justify-between rounded-xl border border-dashed border-black/20 bg-black/[0.02] p-5 transition-all duration-300 hover:border-black/30 hover:bg-black/[0.04] dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20 dark:hover:bg-white/[0.04]">
-                            <div className="mb-4 flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                    <div className="text-foreground/70 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-black/5 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 dark:bg-white/10">
-                                        <GroupIcon iconPath={group.iconPath} />
-                                    </div>
-                                    <h3 className="text-muted-foreground text-xs font-bold uppercase tracking-widest">
-                                        {group.label}
-                                    </h3>
-                                </div>
-                                <span className="text-muted-foreground/60 rounded-md border border-black/10 px-1.5 py-0.5 font-mono text-[10px] dark:border-white/10">
-                                    {String(group.skills.length).padStart(2, "0")}
-                                </span>
-                            </div>
-                            <div className="flex flex-1 flex-wrap content-start gap-2">
-                                {group.skills.map((skill) => (
-                                    <span
-                                        key={skill.name}
-                                        className="group/skill skill-inner-shadow inline-flex min-w-fit flex-1 cursor-default select-none items-center justify-center gap-2 rounded-lg border border-black/10 bg-black/[0.03] px-3 py-1.5 font-mono text-xs font-medium transition-all duration-200 hover:border-black/20 hover:bg-black/[0.06] dark:border-white/10 dark:bg-white/[0.05] dark:hover:border-white/20 dark:hover:bg-white/[0.08]"
-                                    >
-                                        <span className="size-4 shrink-0 transition-transform duration-200 group-hover/skill:scale-110">
-                                            <SkillIcon name={skill.name} color={skill.color} />
-                                        </span>
-                                        <ScrambleLabel text={skill.name} />
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    </Reveal>
-                ))}
-            </div>
-        </Container>
+function formatCount(
+  count: number,
+  unit: { singular: string; plural: string } = {
+    singular: 'tool',
+    plural: 'tools',
+  },
+): string {
+  return `${count} ${count === 1 ? unit.singular : unit.plural}`;
+}
+
+export default function Skills() {
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const slots = slotRefs.current.slice(0, skillGroups.length);
+    const cards = cardRefs.current.slice(0, skillGroups.length);
+    if (slots.length === 0) return;
+
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let scrollRaf: number | null = null;
+    let bound = false;
+
+    const resetCards = () => {
+      cards.forEach((card) => {
+        if (!card) return;
+        card.style.transform = '';
+        card.style.opacity = '';
+      });
+    };
+
+    const updateStack = () => {
+      scrollRaf = null;
+      if (motionMq.matches) return;
+
+      const vh = window.innerHeight || 800;
+      const isMobile = window.innerWidth < 640;
+      const travelSpan = isMobile
+        ? Math.max(180, vh * 0.42)
+        : Math.max(240, vh * 0.56);
+      const stickyTops = slots.map((slot, idx) =>
+        slot
+          ? parseFloat(getComputedStyle(slot).top) ||
+            STICKY_BASE_TOP + idx * STICKY_STEP
+          : STICKY_BASE_TOP + idx * STICKY_STEP,
+      );
+      const rects = slots.map((slot) =>
+        slot ? slot.getBoundingClientRect() : null,
+      );
+
+      let nextActive = 0;
+
+      for (let i = 0; i < slots.length; i++) {
+        const card = cards[i];
+        const rect = rects[i];
+        if (!card || !rect) continue;
+
+        let depth = 0;
+        for (let j = i + 1; j < slots.length; j++) {
+          const nextRect = rects[j];
+          if (!nextRect) continue;
+          const p = Math.min(
+            1,
+            Math.max(0, 1 - (nextRect.top - stickyTops[j]) / travelSpan),
+          );
+          depth += p;
+        }
+
+        if (rect.top <= stickyTops[i] + 40) {
+          nextActive = i;
+        }
+
+        const scale = Math.max(0.9, 1 - depth * 0.032);
+        const yShift = -(depth * 8);
+        const opacity = Math.max(0.76, 1 - depth * 0.08);
+
+        card.style.transform = `translate3d(0, ${yShift.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        card.style.opacity = opacity.toFixed(3);
+      }
+
+      setActiveIndex((prev) => (prev === nextActive ? prev : nextActive));
+    };
+
+    const scheduleUpdate = () => {
+      if (scrollRaf === null) {
+        scrollRaf = requestAnimationFrame(updateStack);
+      }
+    };
+
+    const bind = () => {
+      if (!bound) {
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
+        bound = true;
+      }
+      resetCards();
+      updateStack();
+    };
+
+    const unbind = () => {
+      if (bound) {
+        window.removeEventListener('scroll', scheduleUpdate);
+        window.removeEventListener('resize', scheduleUpdate);
+        bound = false;
+      }
+      if (scrollRaf !== null) {
+        cancelAnimationFrame(scrollRaf);
+        scrollRaf = null;
+      }
+      resetCards();
+    };
+
+    const evaluate = () => {
+      if (motionMq.matches) unbind();
+      else bind();
+    };
+
+    motionMq.addEventListener('change', evaluate);
+    evaluate();
+
+    return () => {
+      unbind();
+      motionMq.removeEventListener('change', evaluate);
+    };
+  }, []);
+
+  const handleJump = (idx: number) => {
+    const slot = slotRefs.current[idx];
+    if (!slot) return;
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const topOffset = STICKY_BASE_TOP + idx * STICKY_STEP;
+    const targetY = Math.max(
+      0,
+      window.scrollY + slot.getBoundingClientRect().top - topOffset,
     );
+    window.scrollTo({
+      top: targetY,
+      behavior: reduced ? 'auto' : 'smooth',
+    });
+  };
+
+  if (skillGroups.length === 0) return null;
+
+  const totalGroups = String(skillGroups.length).padStart(2, '0');
+
+  return (
+    <Container id="skills" className="mt-20 scroll-mt-22">
+      {/* Header */}
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
+            <span
+              aria-hidden="true"
+              className="bg-muted-foreground/50 inline-block h-px w-3.5"
+            />
+            {skillsHeading.subHeading}
+          </p>
+          <h2 className="text-foreground mt-1.5 text-2xl font-extrabold tracking-tight sm:text-[1.85rem]">
+            {skillsHeading.heading}
+            <span className="text-emerald-500">.</span>
+          </h2>
+          <p className="text-muted-foreground mt-1 text-sm">
+            {skillsHeading.description}
+          </p>
+        </div>
+
+        <span className="border-border text-muted-foreground inline-flex w-fit items-center gap-1.5 rounded-full border bg-zinc-50 px-3 py-1 font-mono text-[10.5px] font-semibold dark:border-white/10 dark:bg-white/[0.03]">
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-emerald-500"
+          />
+          {totalGroups} layers &middot;{' '}
+          {skillGroups.reduce((sum, g) => sum + g.skills.length, 0)} technologies
+        </span>
+      </div>
+
+      {/* Daily Stack Highlight Strip */}
+      {dailyStack.length > 0 && (
+        <div className="border-border mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border bg-zinc-50 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-[#111113]">
+          <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-emerald-500"
+            />
+            Daily Stack
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {dailyStack.map((name) => (
+              <span
+                key={name}
+                className="border-border bg-background text-foreground inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors hover:border-emerald-500/35 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
+              >
+                <span className="flex size-3.5 shrink-0 items-center justify-center">
+                  <SkillIcon name={name} color="#10b981" />
+                </span>
+                <span>{name}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Sticky Jump Navigation */}
+      <nav
+        aria-label="Jump to skill layer"
+        className="bg-background/90 sticky top-[55px] z-10 mb-3 flex flex-wrap items-center gap-1.5 py-2.5 backdrop-blur-md"
+      >
+        {skillGroups.map((group, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            <button
+              key={group.id}
+              type="button"
+              onClick={() => handleJump(idx)}
+              className={cn(
+                'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-semibold transition-colors',
+                isActive
+                  ? 'border-foreground bg-foreground text-background'
+                  : 'border-border bg-zinc-50 text-muted-foreground hover:text-foreground dark:border-white/[0.08] dark:bg-[#111113] dark:hover:border-white/15',
+              )}
+            >
+              <span>{String(idx + 1).padStart(2, '0')}</span>
+              <span>{group.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Sticky Stacked Skill Cards */}
+      <div className="relative pb-8">
+        {skillGroups.map((group, idx) => {
+          const isLast = idx === skillGroups.length - 1;
+          const cols = group.columns ?? 4;
+          return (
+            <div
+              key={group.id}
+              ref={(el) => {
+                slotRefs.current[idx] = el;
+              }}
+              style={{ top: `${STICKY_BASE_TOP + idx * STICKY_STEP}px` }}
+              className={cn('sticky', !isLast && 'mb-[24vh]')}
+            >
+              <article
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                className="border-border origin-top rounded-2xl border bg-zinc-50 p-5 shadow-sm transition-colors duration-200 will-change-[transform,opacity] sm:p-7 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.45)]"
+              >
+                {/* Card Header */}
+                <div className="border-border/80 mb-5 flex items-start justify-between gap-4 border-b pb-4 dark:border-white/[0.08]">
+                  <div>
+                    <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-emerald-600 dark:text-emerald-400">
+                      {String(idx + 1).padStart(2, '0')} / {totalGroups}
+                    </span>
+                    <h3 className="text-foreground mt-1.5 text-xl font-bold tracking-tight sm:text-[1.45rem]">
+                      {group.label}
+                    </h3>
+                    <p className="text-muted-foreground mt-1 text-[13px]">
+                      {group.description}
+                    </p>
+                  </div>
+                  <span className="border-border bg-background/80 text-muted-foreground shrink-0 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-semibold whitespace-nowrap dark:border-white/[0.08] dark:bg-[#0b0b0d]">
+                    {formatCount(group.skills.length, group.unit)}
+                  </span>
+                </div>
+
+                {/* Balanced Technology Icon Grid */}
+                <div className={cn('grid gap-2.5 sm:gap-3', GRID_COLS_CLASS[cols])}>
+                  {group.skills.map((skill) => (
+                    <div
+                      key={skill.name}
+                      className="group/tile border-border bg-background/80 flex min-h-[52px] items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/35 motion-reduce:hover:translate-y-0 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
+                    >
+                      <span className="border-border bg-zinc-50 flex size-[30px] shrink-0 items-center justify-center rounded-lg border p-1.5 dark:border-white/[0.08] dark:bg-[#111113]">
+                        <SkillIcon name={skill.name} color={skill.color} />
+                      </span>
+                      <div className="min-w-0">
+                        <span className="text-foreground block truncate text-xs leading-tight font-semibold tracking-[-0.01em]">
+                          {skill.name}
+                        </span>
+                        {skill.subtitle && (
+                          <span className="text-muted-foreground mt-0.5 block truncate font-mono text-[9.5px] leading-tight">
+                            {skill.subtitle}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </div>
+          );
+        })}
+      </div>
+    </Container>
+  );
 }

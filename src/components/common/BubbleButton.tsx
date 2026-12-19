@@ -171,7 +171,7 @@ export default function BubbleButton({
         )}
         style={{ transform: 'translate(-50%, -50%) scale(0)' }}
       />
-      <span className="relative z-10 inline-flex items-center justify-center gap-1.5 transition-colors duration-300">
+      <span className="relative z-10 inline-flex w-full items-center justify-center gap-1.5 transition-colors duration-300">
         {children}
       </span>
     </>

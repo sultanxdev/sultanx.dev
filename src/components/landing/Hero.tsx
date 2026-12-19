@@ -41,7 +41,7 @@ export default function Hero() {
                           link.href.startsWith('mailto:') ? undefined : '_blank'
                         }
                         aria-label={link.name}
-                        className="text-secondary hover:text-foreground inline-flex h-8 flex-1 items-center justify-center rounded-md transition-colors hover:bg-black/5 sm:h-7 dark:hover:bg-white/10"
+                        className="inline-flex h-8 flex-1 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-black/5 hover:text-zinc-950 sm:h-7 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
                       >
                         <span className="block size-3.5">{link.icon}</span>
                       </Link>
@@ -91,15 +91,15 @@ export default function Hero() {
             </div>
 
             <div className="col-span-2 row-start-3 min-w-0 sm:mt-3.5">
-              <p className="text-secondary text-[0.92rem] leading-[1.6] sm:text-[0.95rem] sm:leading-[1.65]">
+              <p className="text-[0.92rem] leading-[1.6] text-zinc-600 sm:text-[0.95rem] sm:leading-[1.65] dark:text-zinc-300/85">
                 {bio}
               </p>
 
               <div className="mt-4 w-full sm:mt-4.5" aria-label="Core technologies">
-                <p className="text-secondary text-xs font-bold tracking-wider uppercase">
+                <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
                   Core Technologies
                 </p>
-                <div className="mt-2 flex flex-nowrap justify-start gap-1 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:gap-1.5 sm:overflow-visible [&::-webkit-scrollbar]:hidden">
+                <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
                   {skills.map((skill) => {
                     const SkillComponent =
                       skillComponents[
@@ -111,7 +111,7 @@ export default function Hero() {
                         href={skill.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="skill-inner-shadow inline-flex shrink-0 items-center gap-1 rounded-md border border-black/10 bg-black/[0.02] px-1.5 py-1 text-[10.5px] font-semibold text-neutral-800 transition-transform duration-150 hover:-translate-y-0.5 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200"
+                        className="skill-inner-shadow inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-black/10 bg-black/[0.02] px-2 py-1 text-[10.5px] font-semibold text-neutral-800 transition-transform duration-150 hover:-translate-y-0.5 sm:justify-start sm:px-2.5 sm:py-1 sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200"
                       >
                         {SkillComponent && (
                           <span className="size-3 shrink-0 sm:size-3.5">

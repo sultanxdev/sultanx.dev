@@ -1,6 +1,6 @@
 # Sultan Alam (Shaikh Sultan / @sultanxdev)
 
-> Co-Founder & Full-Stack Engineer | AI & Backend Systems at Parsona (India, Remote). I build reliable software products, AI-powered workflows, and scalable backend systems across distributed systems, AI agents, and modern web applications.
+> Founding Engineer | AI & Backend Systems at Parsona (India, Remote). I build reliable software products, AI-powered workflows, and scalable backend systems across distributed systems, AI agents, and modern web applications.
 
 ## Primary Links & Pages
 - Portfolio: https://sultanx.dev
@@ -22,12 +22,11 @@
 - **Distributed Backend & Infrastructure:** Event-driven APIs, RabbitMQ and Redis queuing, webhook reliability, observability, Docker, AWS, and Cloudflare Workers.
 
 ## Experience
-- **Parsona** — Co-Founder & Full-Stack Engineer (March 2026 – Present, Remote, India): Building an AI-native customer communication workspace unifying multi-channel inbox, voice, shared customer context, and agent orchestration (`Next.js`, `TypeScript`, `Node.js`, `PostgreSQL`, `Prisma`, `Redis`, `RabbitMQ`, `Cloudflare Workers`, `AWS`, `Docker`).
+- **Parsona** — Founding Engineer (March 2026 – Present, Remote, India): Building an AI-native customer communication workspace unifying multi-channel inbox, voice, shared customer context, and agent orchestration (`Next.js`, `TypeScript`, `Node.js`, `PostgreSQL`, `Prisma`, `Redis`, `RabbitMQ`, `Cloudflare Workers`, `AWS`, `Docker`).
 
 ## Featured Projects
 - **Zyvan** (Live: https://www.zyvan.dev | Code: https://github.com/sultanxdev/zyvan | Case Study: https://sultanx.dev/projects/zyvan): Webhook reliability infrastructure built with durable ingestion, idempotent event processing, exponential retries, failure recovery, and event replay.
 - **OrbitAI** (Live: https://orbitai.sultanx.dev/ | Code: https://github.com/sultanxdev/orbitai | Case Study: https://sultanx.dev/projects/orbitai): India-first AI voice receptionist for real estate businesses, designed to handle inbound property enquiries, qualify buyers and renters, search verified property inventory, coordinate site visits, and hand off conversations to human teams.
-- **Sendry** (Live: https://sendry.in | Code: https://github.com/sultanxdev/sendry | Case Study: https://sultanx.dev/projects/sendry): Event-driven API observability platform combining RabbitMQ buffering, MongoDB raw request logs, PostgreSQL analytics, dead-letter queues, and circuit breakers.
 
 ## Core Technologies
 - Frontend: TypeScript, React, Next.js, Tailwind CSS, Shadcn UI, Framer Motion, TanStack Query, Zustand

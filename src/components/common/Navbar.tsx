@@ -6,7 +6,6 @@ import { Link } from 'next-view-transitions';
 import { usePathname } from 'next/navigation';
 import React, { useState } from 'react';
 
-import BubbleButton from './BubbleButton';
 import SectionDivider from './SectionDivider';
 import { ThemeToggleButton } from './ThemeSwitch';
 
@@ -56,7 +55,7 @@ export default function Navbar() {
                     key={item.label}
                     href={item.href}
                     className={cn(
-                      'text-sm font-medium transition-colors duration-150',
+                      'oaksun-link text-sm font-medium transition-colors duration-150',
                       active
                         ? 'text-foreground'
                         : 'text-muted-foreground hover:text-foreground',
@@ -69,19 +68,8 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Right side: Hire Me & Theme toggle */}
-          <div className="flex items-center gap-2">
-            <BubbleButton
-              href="/contact"
-              variant="primary"
-              className="px-3 py-1.5 text-xs font-semibold"
-            >
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-emerald-500 transition-colors duration-300 group-hover/bubble:bg-zinc-950"
-              />
-              <span>Hire Me</span>
-            </BubbleButton>
+          {/* Right side: Theme toggle */}
+          <div className="flex items-center">
             <ThemeToggleButton variant="circle" start="top-right" blur />
           </div>
         </nav>

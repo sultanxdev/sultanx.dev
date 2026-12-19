@@ -5,6 +5,7 @@ import { Link } from 'next-view-transitions';
 import Image from 'next/image';
 import React from 'react';
 
+import BubbleButton from '../common/BubbleButton';
 import ArrowRight from '../svgs/ArrowRight';
 import Github from '../svgs/Github';
 import Website from '../svgs/Website';
@@ -119,80 +120,87 @@ export function StackedProjectCard({
           </div>
         </div>
 
-        {/* Right column (~25%) — View Details at top */}
+        {/* Right column (~25%) — Action buttons with BubbleButton hover */}
         <div className="border-border flex flex-wrap gap-1.5 border-t px-3 py-3 sm:flex-col sm:items-stretch sm:justify-center sm:border-t-0 sm:px-4 sm:py-3.5">
           {project.details && (
-            <Link
+            <BubbleButton
               href={project.projectDetailsPageSlug}
-              className="bg-foreground text-background border-foreground inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-opacity hover:opacity-90 sm:min-h-8 sm:flex-none sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
+              variant="primary"
+              className="min-h-9 flex-1 rounded-md px-2 py-1.5 text-[11px] font-medium sm:min-h-8 sm:w-full sm:flex-none sm:px-2.5 sm:py-1 sm:text-xs"
             >
-              <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
+              <span className="inline-flex min-w-0 items-center gap-1 sm:w-full sm:justify-start sm:gap-1.5">
                 <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
                   <ArrowRight />
                 </span>
                 <span className="truncate">View Details</span>
               </span>
-            </Link>
+            </BubbleButton>
           )}
 
           {liveUrl && (
-            <a
+            <BubbleButton
               href={liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-border text-foreground hover:bg-accent inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:min-h-8 sm:flex-none sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
+              variant="outline"
+              className="min-h-9 flex-1 rounded-md px-2 py-1.5 text-[11px] font-medium sm:min-h-8 sm:w-full sm:flex-none sm:px-2.5 sm:py-1 sm:text-xs"
             >
-              <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
-                <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
-                  <Website />
+              <span className="inline-flex w-full min-w-0 items-center justify-center gap-1 sm:justify-between sm:gap-1.5">
+                <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
+                  <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
+                    <Website />
+                  </span>
+                  <span className="truncate">Live Demo</span>
                 </span>
-                <span className="truncate">Live Demo</span>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="hidden shrink-0 sm:inline-block"
+                >
+                  <path d="M7 17L17 7M17 7H7M17 7V17" />
+                </svg>
               </span>
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="hidden shrink-0 sm:inline-block"
-              >
-                <path d="M7 17L17 7M17 7H7M17 7V17" />
-              </svg>
-            </a>
+            </BubbleButton>
           )}
 
           {project.github && (
-            <a
+            <BubbleButton
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-border text-foreground hover:bg-accent inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:min-h-8 sm:flex-none sm:justify-between sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
+              variant="outline"
+              className="min-h-9 flex-1 rounded-md px-2 py-1.5 text-[11px] font-medium sm:min-h-8 sm:w-full sm:flex-none sm:px-2.5 sm:py-1 sm:text-xs"
             >
-              <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
-                <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
-                  <Github />
+              <span className="inline-flex w-full min-w-0 items-center justify-center gap-1 sm:justify-between sm:gap-1.5">
+                <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
+                  <span className="inline-flex size-3 shrink-0 sm:size-3.5 [&>svg]:size-full">
+                    <Github />
+                  </span>
+                  <span className="truncate">GitHub</span>
                 </span>
-                <span className="truncate">GitHub</span>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="hidden shrink-0 sm:inline-block"
+                >
+                  <path d="M7 17L17 7M17 7H7M17 7V17" />
+                </svg>
               </span>
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="hidden shrink-0 sm:inline-block"
-              >
-                <path d="M7 17L17 7M17 7H7M17 7V17" />
-              </svg>
-            </a>
+            </BubbleButton>
           )}
         </div>
       </div>

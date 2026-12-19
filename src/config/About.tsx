@@ -36,14 +36,14 @@ export const about = {
   heading: 'Behind the code.',
   name: 'Sultan Alam',
   role: 'Full-Stack Engineer | AI & Backend Systems',
-  company: 'Co-Founder, Parsona',
+  company: 'Founding Engineer, Parsona',
   location: 'India · Remote-friendly',
   parsona: {
     label: 'Currently building · Parsona',
-    role: 'Co-Founder & Full-Stack Engineer',
+    role: 'Founding Engineer',
     description:
       'An AI layer for customer conversations and business workflows.',
-    logo: '/company/parsona.png',
+    logo: '/company/parsona-logo-light.png',
     websiteLabel: 'parsona.live',
     websiteHref: 'https://parsona.live',
   },

@@ -1,3 +1,4 @@
+import AWS from '@/components/technologies/AWS';
 import Docker from '@/components/technologies/Docker';
 import ExpressJs from '@/components/technologies/ExpressJs';
 import JavaScript from '@/components/technologies/JavaScript';
@@ -295,6 +296,20 @@ function PgvectorIcon() {
   );
 }
 
+function VoiceAiIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#14B8A6"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+    </svg>
+  );
+}
+
 function FunctionCallingIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="#F472B6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -339,6 +354,11 @@ const SKILL_ICON_MAP: Record<string, () => React.ReactNode> = {
   'AWS EC2': () => <AwsEc2Icon />,
   'AWS S3': () => <AwsS3Icon />,
   'AWS RDS': () => <AwsRdsIcon />,
+  AWS: () => (
+    <span className="inline-flex size-full rounded-sm bg-neutral-900 p-0.5 dark:bg-transparent dark:p-0">
+      <AWS />
+    </span>
+  ),
   Cloudflare: () => <CloudflareIcon />,
   Vercel: () => <Vercel />,
   Render: () => <Render />,
@@ -349,12 +369,15 @@ const SKILL_ICON_MAP: Record<string, () => React.ReactNode> = {
   C: () => <CIcon />,
   'C++': () => <CppIcon />,
   'Google Gemini API': () => <GeminiIcon />,
+  'Gemini API': () => <GeminiIcon />,
   'OpenAI API': () => <OpenAiIcon />,
   LangChain: () => <LangChainIcon />,
   RAG: () => <RagIcon />,
   Embeddings: () => <EmbeddingsIcon />,
   pgvector: () => <PgvectorIcon />,
   'Function Calling': () => <FunctionCallingIcon />,
+  'Tool Calling': () => <FunctionCallingIcon />,
+  'Voice AI': () => <VoiceAiIcon />,
 };
 
 /** Renders the technology icon for a skill pill, falling back to its color dot. */

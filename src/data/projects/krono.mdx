@@ -1,0 +1,78 @@
+---
+title: 'Krono'
+description: 'Durable distributed workflow execution engine in TypeScript with event sourcing, deterministic crash replay, gRPC worker leases, Kafka partitioning, and Saga rollbacks.'
+image: '/project/krono/demo.png'
+technologies:
+  [
+    'TypeScript',
+    'Node.js',
+    'gRPC',
+    'Apache Kafka',
+    'PostgreSQL',
+    'Redis',
+    'Docker',
+    'Kubernetes',
+    'OpenTelemetry',
+    'Next.js',
+  ]
+github: 'https://github.com/sultanxdev/krono'
+timeline: '2026'
+role: 'Sole Architect & Engineer'
+team: 'Solo'
+status: 'in-progress'
+featured: true
+isPublished: false
+---
+
+## Overview
+
+Long-running multi-step backend processes—such as payment pipelines, AI agent orchestrations, or multi-day onboarding sequences—are notoriously fragile. If a worker crashes halfway through a five-step job, conventional background queues either drop state or restart from step one and trigger duplicate side effects.
+
+**Krono** is a crash-proof, durable workflow execution engine built in TypeScript. Inspired by the core mechanics of Temporal and Inngest, it persists every state transition to an append-only event log so workflows survive worker crashes, process restarts, and downstream outages without ever re-executing completed steps.
+
+## System Architecture
+
+Krono separates workflow orchestration, high-throughput event transport, and isolated worker execution across a pnpm + Turborepo monorepo:
+
+1. **Ingress & Control Plane (`apps/api`):** Accepts workflow start, signal, and cancellation requests via REST and gRPC, publishing partitioned commands to Apache Kafka keyed by `workflow_id`.
+2. **Append-Only Event Store (`packages/db`):** Stores immutable execution events (`WorkflowStarted`, `ActivityScheduled`, `ActivityCompleted`, `TimerFired`, `CompensationTriggered`) in PostgreSQL with optimistic concurrency checks.
+3. **Deterministic Replay Core (`packages/core`):** Rebuilds workflow state from persisted event history on recovery—returning cached step outputs for completed activities and dispatching only the next unexecuted step.
+4. **gRPC Worker Fleet (`apps/worker`):** Workers connect via `@grpc/grpc-js` streaming to claim tasks, renew time-bounded distributed leases via heartbeats, and execute user activities with configurable retry policies.
+5. **Execution Timeline UI (`apps/web`):** Next.js dashboard visualizing live DAG state, step-by-step event history, retry attempts, and active worker leases.
+
+## Key Engineering Features
+
+- **Deterministic Crash Replay:** When a worker dies mid-execution, lease expiration triggers automatic reassignment; the replacement worker replays the event log and resumes at the exact next step with zero duplicate external calls.
+- **gRPC Worker Protocol & Heartbeat Leases:** Protobuf-defined streaming contracts manage task polling, lease extensions, and fast failure detection across horizontally scaled worker pods.
+- **Kafka Partitioning by `workflow_id`:** Guarantees strict per-workflow event ordering while scaling ingestion horizontally across partitions.
+- **Durable Sleep Timers & Parallel Fan-Out:** Supports sleeping for hours or days without holding worker memory, alongside parallel branch execution and fan-in synchronization.
+- **Saga Compensation Rollbacks:** Automatically executes registered rollback handlers in reverse order when a critical downstream step fails terminally.
+- **Kubernetes & Observability:** Packaged with multi-stage `turbo prune` Dockerfiles, Kubernetes `Deployment` and `HPA` manifests, health probes, and OpenTelemetry/Prometheus metrics.
+
+## Key Architectural Trade-offs
+
+- **PostgreSQL Event Log + Kafka over Single-Store Polling:** Kafka absorbs high-throughput bursts and decouples dispatch from storage, while PostgreSQL provides ACID transactional guarantees for event sequence numbers and lease ownership.
+- **gRPC over HTTP/JSON for Worker Communication:** Strongly typed Protobuf contracts and HTTP/2 multiplexing reduce serialization overhead and simplify long-lived heartbeat streams between workers and the coordinator.
+- **Time-Bounded Leases over Indefinite Locks:** Preventing split-brain execution requires leases that expire cleanly if a worker hangs or receives `SIGKILL`, paired with monotonic fence tokens on activity completion writes.
+
+## Verification & Chaos Benchmark Plan
+
+- **Load Profile (`k6`):** 2,000+ concurrent multi-step workflows executing parallel activities and timers.
+- **Chaos Injection:** Mid-flight `SIGKILL` across 30% of active worker pods during peak load.
+- **Target Guarantees:** 0 lost workflows, 0 duplicate side-effect executions, and bounded p99 lease recovery latency tracked via Prometheus and Grafana.
+
+## Monorepo Structure
+
+```text
+krono/
+├── apps/
+│   ├── api/         # Control plane & gRPC coordinator
+│   ├── worker/      # gRPC activity & replay worker fleet
+│   └── web/         # Next.js workflow execution timeline UI
+├── packages/
+│   ├── core/        # Deterministic replay engine & Saga runner
+│   ├── contracts/   # Protobuf definitions & Zod schemas
+│   └── db/          # PostgreSQL event store & lease queries
+├── benchmarks/      # k6 load tests & pod-kill chaos scripts
+└── infra/           # turbo prune Dockerfiles & Kubernetes YAML
+```

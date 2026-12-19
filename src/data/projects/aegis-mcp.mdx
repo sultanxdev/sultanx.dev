@@ -1,0 +1,75 @@
+---
+title: 'AegisMCP'
+description: 'Permission-aware Model Context Protocol (MCP) security firewall and ephemeral Docker execution sandbox for safe autonomous coding and ops agents.'
+image: '/project/aegis-mcp/demo.png'
+technologies:
+  [
+    'TypeScript',
+    'Node.js',
+    'MCP SDK',
+    'Zod',
+    'Docker',
+    'PostgreSQL',
+    'Prisma',
+    'Next.js',
+    'Tailwind CSS',
+  ]
+github: 'https://github.com/sultanxdev/aegis-mcp'
+timeline: '2026'
+role: 'Sole Architect & Engineer'
+team: 'Solo'
+status: 'in-progress'
+featured: true
+isPublished: false
+---
+
+## Overview
+
+Autonomous coding and operations agents become genuinely useful only when connected to real repositories, test runners, and databases via the **Model Context Protocol (MCP)**. However, granting an LLM direct tool access introduces severe production risks: reading `.env` secrets or SSH keys, escaping workspace directories, running destructive commands, or falling for indirect prompt injection.
+
+**AegisMCP** acts as a zero-trust security layer and execution sandbox between AI agents and sensitive engineering environments. Every tool call is validated, scored against an RBAC policy engine, isolated in an ephemeral Docker container when executing code, and paused for human approval before high-impact writes.
+
+## System Architecture
+
+1. **Typed MCP Server (`apps/api`):** Built on the official `@modelcontextprotocol/sdk`, exposing repository and database tools (`read_file`, `search_code`, `run_tests`, `query_db`, `edit_file`) with strict Zod input/output contracts.
+2. **Policy & RBAC Firewall (`packages/core`):** Intercepts every tool invocation before execution—blocking `.env` files, private keys, secret regex patterns, path traversal attempts, and non-read-only SQL statements.
+3. **Ephemeral Docker Sandbox (`apps/worker`):** Orchestrates isolated containers via `dockerode` with disabled outbound networking, read-only root filesystems, CPU/memory/timeout limits, and automatic container destruction after every run.
+4. **Checkpoint & Audit Store (`packages/db`):** Persists every agent step, blocked attempt, and paused state transition in PostgreSQL/Prisma for deterministic inspection and replay.
+5. **Human-in-the-Loop Approval Console (`apps/web`):** Next.js interface displaying live diffs, risk classifications, audit logs, and one-click Approve/Reject controls for gated actions.
+
+## Key Engineering Features
+
+- **Tiered Tool Risk Governance:**
+  - *Tier 1 (Read-Only):* Scoped `read_file`, `search_code`, and read-only `SELECT` queries execute automatically after secret-pattern scanning.
+  - *Tier 2 (Sandboxed Compute):* Test runs and shell commands execute inside fresh, network-isolated Docker containers with strict resource caps.
+  - *Tier 3 (Human-in-the-Loop):* File patches, schema changes, or external writes pause execution and checkpoint state until explicitly approved by a human reviewer.
+- **Secret & Exfiltration Prevention:** Blocks direct path access to sensitive patterns (`.env*`, `*.pem`, `.git/config`, `~/.ssh`) and scans tool outputs before returning context to the model.
+- **Step & Budget Circuit Breakers:** Hard ceilings on max tool iterations, container runtime, and token spend prevent runaway agent loops.
+- **Replayable Execution Traces:** Every allowed, denied, and approved tool call is stored in an immutable audit log for security reviews and debugging.
+
+## Key Architectural Trade-offs
+
+- **Protocol-Level Interception (MCP) over Prompt-Only Guardrails:** System prompts can be bypassed by indirect prompt injection inside repo files or issue comments; enforcing policies at the MCP tool boundary makes unauthorized access impossible regardless of model behavior.
+- **Ephemeral `dockerode` Containers over Host Child Processes:** Running `child_process` directly on the host exposes environment variables and network sockets; spinning up disposable containers adds a small startup overhead in exchange for strict filesystem, CPU, and network isolation.
+- **PostgreSQL Checkpoints over In-Memory Agent Loops:** Persisting state transitions allows long-lived Human-in-the-Loop approvals to survive server restarts without losing agent context.
+
+## Evaluation & Security Benchmark Plan
+
+- **Task Benchmark Suite:** 30 real-world repository debugging and read-only database analysis tasks measuring **Pass@1 accuracy**, average cost per resolved task, and p95 runtime.
+- **Adversarial Security Suite:** 10 prompt-injection and exfiltration test cases (hidden `.env` read instructions, path traversal `../../`, `DROP TABLE` attempts, outbound curl exfiltration) targeting a **100% firewall block rate**.
+
+## Monorepo Structure
+
+```text
+aegis-mcp/
+├── apps/
+│   ├── api/         # MCP server & policy enforcement gateway
+│   ├── worker/      # Ephemeral dockerode sandbox runner
+│   └── web/         # Next.js HITL approval & audit trace console
+├── packages/
+│   ├── core/        # RBAC policy engine & secret scanner
+│   ├── contracts/   # MCP tool schemas & Zod validators
+│   └── db/          # Prisma checkpoint & immutable audit schema
+├── benchmarks/      # 30-task eval suite & 10 adversarial security tests
+└── infra/           # Hardened sandbox base image & deployment configs
+```

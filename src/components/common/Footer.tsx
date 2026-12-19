@@ -53,7 +53,7 @@ export default function Footer() {
                   <span className="text-emerald-500">.</span>
                 </span>
                 <span className="text-muted-foreground mt-0.5 text-[11px] dark:text-white/50">
-                  Co-Founder, {footerConfig.company.label}
+                  Founding Engineer, {footerConfig.company.label}
                 </span>
               </div>
             </Link>
@@ -102,7 +102,7 @@ export default function Footer() {
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="text-foreground/75 hover:text-foreground w-fit transition-colors dark:text-white/70 dark:hover:text-white"
+                  className="oaksun-link text-foreground/75 hover:text-foreground w-fit transition-colors dark:text-white/70 dark:hover:text-white"
                 >
                   {item.label}
                 </Link>
@@ -129,10 +129,10 @@ export default function Footer() {
                     rel={isMail ? undefined : 'noopener noreferrer'}
                     className="text-foreground/75 hover:text-foreground group inline-flex w-fit items-center gap-2 transition-colors dark:text-white/70 dark:hover:text-white"
                   >
-                    <span className="text-muted-foreground group-hover:text-foreground inline-flex size-3.5 shrink-0 items-center justify-center transition-colors dark:text-white/55 dark:group-hover:text-white [&>svg]:size-full">
+                    <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-zinc-600 transition-colors group-hover:text-zinc-950 dark:text-white/65 dark:group-hover:text-white [&>svg]:size-full">
                       {connectIcons[link.label] ?? null}
                     </span>
-                    <span>{link.label}</span>
+                    <span className="oaksun-link">{link.label}</span>
                   </a>
                 );
               })}
@@ -140,10 +140,10 @@ export default function Footer() {
                 href="/contact"
                 className="text-foreground/75 hover:text-foreground group inline-flex w-fit items-center gap-2 transition-colors dark:text-white/70 dark:hover:text-white"
               >
-                <span className="text-muted-foreground group-hover:text-foreground inline-flex size-3.5 shrink-0 items-center justify-center transition-colors dark:text-white/55 dark:group-hover:text-white">
+                <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-zinc-600 transition-colors group-hover:text-zinc-950 dark:text-white/65 dark:group-hover:text-white">
                   <Send className="size-3.5" />
                 </span>
-                <span>Contact</span>
+                <span className="oaksun-link">Contact</span>
               </Link>
             </nav>
           </div>
@@ -166,7 +166,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={handleBackToTop}
-            className="group inline-flex cursor-pointer items-center gap-1 text-zinc-600 transition-colors hover:text-zinc-950 dark:text-white/55 dark:hover:text-white"
+            className="oaksun-link group inline-flex cursor-pointer items-center gap-1 text-zinc-600 transition-colors hover:text-zinc-950 dark:text-white/55 dark:hover:text-white"
           >
             <span>Back to top</span>
             <ArrowUp

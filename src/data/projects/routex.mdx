@@ -1,0 +1,78 @@
+---
+title: 'Routex'
+description: 'OpenAI-compatible TypeScript LLM gateway with pgvector semantic caching, multi-provider circuit-breaker fallbacks, Redis token budgets, and a GitHub Actions CI prompt eval gate.'
+image: '/project/routex/demo.png'
+technologies:
+  [
+    'TypeScript',
+    'Node.js',
+    'Hono',
+    'Vercel AI SDK',
+    'Zod',
+    'PostgreSQL',
+    'pgvector',
+    'Redis',
+    'Cloudflare Workers',
+    'OpenTelemetry',
+    'GitHub Actions',
+    'Next.js',
+  ]
+github: 'https://github.com/sultanxdev/routex'
+timeline: '2026'
+role: 'Sole Architect & Engineer'
+team: 'Solo'
+status: 'in-progress'
+featured: true
+isPublished: false
+---
+
+## Overview
+
+Teams running LLMs in production quickly hit three operational bottlenecks: redundant queries inflate API bills, upstream provider outages or rate limits break live user flows, and tiny prompt edits silently degrade output accuracy after deployment.
+
+**Routex** is an OpenAI-compatible TypeScript AI gateway and automated CI evaluation harness. It sits between applications and LLM providers to serve repeat queries from a semantic cache, fail over automatically across providers, enforce per-tenant token budgets, and block prompt regressions directly inside GitHub Pull Requests.
+
+## System Architecture
+
+1. **Edge Ingress & Auth (`apps/edge`):** Cloudflare Worker performing low-latency API key authentication, request normalization, and initial rate checks.
+2. **LLM Proxy & Router (`apps/api`):** Built on Hono and the Vercel AI SDK, offering a drop-in OpenAI-compatible endpoint that routes requests across OpenAI, Anthropic, and Gemini with automatic circuit breakers.
+3. **Semantic Cache Layer (`packages/db` + `packages/core`):** Embeds incoming prompts and queries PostgreSQL `pgvector` (HNSW index) for semantically equivalent past responses above a configurable cosine similarity threshold.
+4. **Token Budgets & Rate Limiting (`Redis`):** Tracks per-tenant token-bucket rate limits and rolling dollar spend caps in real time.
+5. **CI/CD Eval Harness (`packages/evals` + GitHub Actions):** CLI runner triggered on every Pull Request that executes a frozen 50-case test suite with strict Zod schema checks and calibrated scoring, failing CI on accuracy or latency regressions.
+6. **Cost & Trace Dashboard (`apps/web`):** Next.js observability portal powered by OpenTelemetry displaying cache hit rates, p50/p95 latency, provider fallback rates, and cost per 1,000 requests.
+
+## Key Engineering Features
+
+- **Drop-In OpenAI-Compatible API:** Existing applications switch to Routex by changing only the base URL and API key—supporting both standard JSON responses and Server-Sent Events (SSE) streaming.
+- **Configurable Semantic Caching:** Avoids paying upstream LLM latency and token costs on paraphrased repeat queries, with tenant-scoped cache namespaces and TTL invalidation.
+- **Circuit-Breaker Multi-Provider Failover:** Detects elevated upstream 429/5xx rates or timeouts and automatically shifts traffic to fallback models without dropping client requests.
+- **Automated PR Regression Gate:** Evaluates prompt and model changes against 30 core tasks, 10 edge cases, and 10 adversarial/prompt-injection cases—blocking merges when Zod structured-output validity, accuracy, or p95 latency regresses.
+- **Full OpenTelemetry Attribution:** Traces every request across edge ingress, embedding lookup, cache hit/miss, and provider completion with token and dollar cost tags.
+
+## Key Architectural Trade-offs
+
+- **PostgreSQL `pgvector` over a Standalone Vector Database:** Keeping semantic cache vectors alongside tenant configurations and telemetry metadata eliminates an extra distributed service and keeps local/cloud deployments operationally lean.
+- **Hono + Cloudflare Workers over Heavy Express Middleware:** Low cold-start overhead and native Web Standards streaming keep proxy latency minimal so the gateway never becomes the bottleneck on streaming LLM calls.
+- **Deterministic Zod Checks + Frozen Eval Sets over Ad-Hoc Vibe Testing:** Structural schema validation catches silent JSON formatting breaks deterministically, while a frozen 50-case dataset makes prompt accuracy trends measurable across every PR.
+
+## Verification & Benchmark Plan
+
+- **Semantic Cache Comparison:** Side-by-side latency and simulated token spend across Uncached vs. Semantic-Cached workloads (targeting sub-25ms cache-hit latency vs. upstream LLM calls).
+- **Failover Resilience Test:** Injecting upstream 429/503 responses to verify automatic circuit tripping and clean fallback delivery with zero client errors.
+- **CI Regression Proof:** Documented GitHub Pull Request demonstrating an intentional prompt degradation automatically blocked by the Routex CI Eval Action.
+
+## Monorepo Structure
+
+```text
+routex/
+├── apps/
+│   ├── edge/        # Cloudflare Worker ingress & API key auth
+│   ├── api/         # Hono OpenAI-compatible proxy & circuit breaker
+│   └── web/         # Next.js cost, cache & eval trend dashboard
+├── packages/
+│   ├── core/        # Semantic cache, router & Redis token budgets
+│   ├── evals/       # TypeScript CI eval CLI & GitHub Action runner
+│   ├── contracts/   # Shared Zod schemas & OpenTelemetry setup
+│   └── db/          # PostgreSQL + pgvector schema & migrations
+└── benchmarks/      # 50-case frozen eval dataset & k6 cache tests
+```
