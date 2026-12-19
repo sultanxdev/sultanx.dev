@@ -13,8 +13,8 @@ const GRID_COLS_CLASS: Record<2 | 3 | 4, string> = {
   4: 'grid-cols-2 sm:grid-cols-4',
 };
 
-const STICKY_BASE_TOP = 108;
-const STICKY_STEP = 12;
+const STICKY_BASE_TOP = 112;
+const STICKY_STEP = 10;
 
 function formatCount(
   count: number,
@@ -165,9 +165,9 @@ export default function Skills() {
   const totalGroups = String(skillGroups.length).padStart(2, '0');
 
   return (
-    <Container id="skills" className="mt-20 scroll-mt-22">
+    <Container id="skills" className="mt-10 scroll-mt-24 sm:mt-14">
       {/* Header */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
             <span
@@ -176,16 +176,16 @@ export default function Skills() {
             />
             {skillsHeading.subHeading}
           </p>
-          <h2 className="text-foreground mt-1.5 text-2xl font-extrabold tracking-tight sm:text-[1.85rem]">
+          <h2 className="text-foreground mt-1.5 text-2xl font-bold tracking-tight sm:text-[1.75rem]">
             {skillsHeading.heading}
             <span className="text-emerald-500">.</span>
           </h2>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
             {skillsHeading.description}
           </p>
         </div>
 
-        <span className="border-border text-muted-foreground inline-flex w-fit items-center gap-1.5 rounded-full border bg-zinc-50 px-3 py-1 font-mono text-[10.5px] font-semibold dark:border-white/10 dark:bg-white/[0.03]">
+        <span className="border-border text-muted-foreground inline-flex w-fit items-center gap-1.5 rounded-full border bg-zinc-50 px-3 py-1 font-mono text-[10.5px] font-semibold dark:border-white/[0.08] dark:bg-[#111113]">
           <span
             aria-hidden="true"
             className="size-1.5 rounded-full bg-emerald-500"
@@ -197,8 +197,8 @@ export default function Skills() {
 
       {/* Daily Stack Highlight Strip */}
       {dailyStack.length > 0 && (
-        <div className="border-border mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border bg-zinc-50 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-[#111113]">
-          <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
+        <div className="border-border mb-4 flex flex-col gap-2.5 rounded-xl border bg-zinc-50 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.08] dark:bg-[#111113]">
+          <span className="inline-flex shrink-0 items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
             <span
               aria-hidden="true"
               className="size-1.5 rounded-full bg-emerald-500"
@@ -224,7 +224,7 @@ export default function Skills() {
       {/* Sticky Jump Navigation */}
       <nav
         aria-label="Jump to skill layer"
-        className="bg-background/90 sticky top-[55px] z-10 mb-3 flex flex-wrap items-center gap-1.5 py-2.5 backdrop-blur-md"
+        className="bg-background/90 sticky top-[56px] z-10 mb-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto py-2.5 backdrop-blur-md [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
       >
         {skillGroups.map((group, idx) => {
           const isActive = idx === activeIndex;
@@ -234,7 +234,7 @@ export default function Skills() {
               type="button"
               onClick={() => handleJump(idx)}
               className={cn(
-                'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-semibold transition-colors',
+                'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-semibold whitespace-nowrap transition-colors',
                 isActive
                   ? 'border-foreground bg-foreground text-background'
                   : 'border-border bg-zinc-50 text-muted-foreground hover:text-foreground dark:border-white/[0.08] dark:bg-[#111113] dark:hover:border-white/15',
@@ -248,7 +248,7 @@ export default function Skills() {
       </nav>
 
       {/* Sticky Stacked Skill Cards */}
-      <div className="relative pb-8">
+      <div className="relative pb-2">
         {skillGroups.map((group, idx) => {
           const isLast = idx === skillGroups.length - 1;
           const cols = group.columns ?? 4;
@@ -259,28 +259,28 @@ export default function Skills() {
                 slotRefs.current[idx] = el;
               }}
               style={{ top: `${STICKY_BASE_TOP + idx * STICKY_STEP}px` }}
-              className={cn('sticky', !isLast && 'mb-[24vh]')}
+              className={cn('sticky', !isLast && 'mb-[18vh] sm:mb-[20vh]')}
             >
               <article
                 ref={(el) => {
                   cardRefs.current[idx] = el;
                 }}
-                className="border-border origin-top rounded-2xl border bg-zinc-50 p-5 shadow-sm transition-colors duration-200 will-change-[transform,opacity] sm:p-7 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.45)]"
+                className="border-border origin-top rounded-2xl border bg-zinc-50 p-4 shadow-sm transition-colors duration-200 will-change-[transform,opacity] sm:p-6 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.45)]"
               >
                 {/* Card Header */}
-                <div className="border-border/80 mb-5 flex items-start justify-between gap-4 border-b pb-4 dark:border-white/[0.08]">
-                  <div>
+                <div className="border-border/80 mb-4 flex items-start justify-between gap-4 border-b pb-3.5 sm:mb-5 sm:pb-4 dark:border-white/[0.08]">
+                  <div className="min-w-0">
                     <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-emerald-600 dark:text-emerald-400">
                       {String(idx + 1).padStart(2, '0')} / {totalGroups}
                     </span>
-                    <h3 className="text-foreground mt-1.5 text-xl font-bold tracking-tight sm:text-[1.45rem]">
+                    <h3 className="text-foreground mt-1 text-lg font-bold tracking-tight sm:text-xl">
                       {group.label}
                     </h3>
-                    <p className="text-muted-foreground mt-1 text-[13px]">
+                    <p className="text-muted-foreground mt-0.5 text-[13px] leading-relaxed">
                       {group.description}
                     </p>
                   </div>
-                  <span className="border-border bg-background/80 text-muted-foreground shrink-0 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-semibold whitespace-nowrap dark:border-white/[0.08] dark:bg-[#0b0b0d]">
+                  <span className="border-border bg-background/80 text-muted-foreground mt-0.5 shrink-0 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-semibold whitespace-nowrap dark:border-white/[0.08] dark:bg-[#0b0b0d]">
                     {formatCount(group.skills.length, group.unit)}
                   </span>
                 </div>
@@ -290,12 +290,12 @@ export default function Skills() {
                   {group.skills.map((skill) => (
                     <div
                       key={skill.name}
-                      className="group/tile border-border bg-background/80 flex min-h-[52px] items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/35 motion-reduce:hover:translate-y-0 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
+                      className="group/tile border-border bg-background/80 flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/35 motion-reduce:hover:translate-y-0 sm:px-3 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
                     >
-                      <span className="border-border bg-zinc-50 flex size-[30px] shrink-0 items-center justify-center rounded-lg border p-1.5 dark:border-white/[0.08] dark:bg-[#111113]">
+                      <span className="border-border flex size-7 shrink-0 items-center justify-center rounded-lg border bg-zinc-50 p-1.5 sm:size-[30px] dark:border-white/[0.08] dark:bg-[#111113]">
                         <SkillIcon name={skill.name} color={skill.color} />
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <span className="text-foreground block truncate text-xs leading-tight font-semibold tracking-[-0.01em]">
                           {skill.name}
                         </span>
