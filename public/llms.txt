@@ -23,7 +23,6 @@
 
 ## Experience
 - **Parsona** — Co-Founder & Full-Stack Engineer (March 2026 – Present, Remote, India): Building an AI-native customer communication workspace unifying multi-channel inbox, voice, shared customer context, and agent orchestration (`Next.js`, `TypeScript`, `Node.js`, `PostgreSQL`, `Prisma`, `Redis`, `RabbitMQ`, `Cloudflare Workers`, `AWS`, `Docker`).
-- **Devplex AI** — Full Stack Engineer Intern (January 2025 – March 2025, Remote, India): Built React and Tailwind CSS interfaces, Express/Node.js APIs, and Google Gemini AI integrations.
 
 ## Featured Projects
 - **Zyvan** (Live: https://www.zyvan.dev | Code: https://github.com/sultanxdev/zyvan | Case Study: https://sultanx.dev/projects/zyvan): Webhook reliability infrastructure built with durable ingestion, idempotent event processing, exponential retries, failure recovery, and event replay.

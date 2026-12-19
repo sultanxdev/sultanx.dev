@@ -1,15 +1,11 @@
 import AWS from '@/components/technologies/AWS';
 import Docker from '@/components/technologies/Docker';
-import ExpressJs from '@/components/technologies/ExpressJs';
-import JavaScript from '@/components/technologies/JavaScript';
 import NextJs from '@/components/technologies/NextJs';
 import NodeJs from '@/components/technologies/NodeJs';
 import PostgreSQL from '@/components/technologies/PostgreSQL';
 import Prisma from '@/components/technologies/Prisma';
 import RabbitMQ from '@/components/technologies/RabbitMQ';
-import ReactIcon from '@/components/technologies/ReactIcon';
 import Redis from '@/components/technologies/Redis';
-import TailwindCss from '@/components/technologies/TailwindCss';
 import TypeScript from '@/components/technologies/TypeScript';
 
 function AiAgentsIcon() {
@@ -159,11 +155,6 @@ const parsonaTechnologies: Technology[] = [
     href: 'https://www.docker.com/',
     icon: <Docker />,
   },
-  {
-    name: 'GitHub Actions',
-    href: 'https://github.com/features/actions',
-    icon: <GithubActionsIcon />,
-  },
 ];
 
 export const experiences: Experience[] = [
@@ -185,56 +176,5 @@ export const experiences: Experience[] = [
     endDate: 'Present',
     website: 'https://parsona.live',
     technologies: parsonaTechnologies,
-  },
-  {
-    isCurrent: false,
-    company: 'Devplex AI',
-    position: 'Full Stack Engineer Intern',
-    location: 'Remote, India',
-    image: '/company/devplex.png',
-    description: [
-      'Built responsive and reusable frontend interfaces using React.js and Tailwind CSS for an AI-powered SaaS platform.',
-      'Developed and integrated backend APIs using Node.js, Express.js, and JavaScript to support core application features and business workflows.',
-      'Integrated Google Gemini AI to enable AI-powered content generation and intelligent application features.',
-      'Collaborated with cross-functional team members in Agile sprints, participated in code reviews, and maintained version-controlled code using Git.'
-    ],
-    startDate: 'January 2025',
-    endDate: 'March 2025',
-    website: 'https://devplex.in/',
-    technologies: [
-      {
-        name: 'React.js',
-        href: 'https://react.dev/',
-        icon: <ReactIcon />,
-      },
-      {
-        name: 'Node.js',
-        href: 'https://nodejs.org/',
-        icon: <NodeJs />,
-      },
-
-      {
-        name: 'Express.js',
-        href: 'https://expressjs.com/',
-        icon: <ExpressJs />,
-      },
-      {
-        name: 'Tailwind CSS',
-        href: 'https://tailwindcss.com/',
-        icon: <TailwindCss />,
-      },
-      {
-        name: 'shadcn/ui',
-        href: 'https://ui.shadcn.com/',
-        icon: <TailwindCss />,
-      },
-
-      {
-        name: 'JavaScript',
-        href: 'https://javascript.com/',
-        icon: <JavaScript />,
-      },
-    ],
-    linkedin: 'https://www.linkedin.com/company/devplexai/posts/?feedView=all',
   },
 ];
