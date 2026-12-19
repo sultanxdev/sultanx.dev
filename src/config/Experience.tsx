@@ -52,16 +52,6 @@ function CloudflareWorkersIcon() {
   );
 }
 
-function GithubActionsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="10" fill="#2088FF" fillOpacity="0.18" />
-      <circle cx="12" cy="12" r="8.2" stroke="#2088FF" strokeWidth="1.6" />
-      <path d="M10 8.8 15.6 12 10 15.2V8.8Z" fill="#2088FF" />
-    </svg>
-  );
-}
-
 export interface Technology {
   name: string;
   href: string;
@@ -73,6 +63,7 @@ export interface Experience {
   position: string;
   location: string;
   image: string;
+  imageDark?: string;
   description: string[];
   startDate: string;
   endDate: string;
@@ -163,7 +154,8 @@ export const experiences: Experience[] = [
     company: 'Parsona',
     position: 'Co-Founder & Full-Stack Engineer',
     location: 'Remote, India',
-    image: '/company/parsona.png',
+    image: '/company/parsona-logo-light.png',
+    imageDark: '/company/parsona-logo-dark.png',
     description: [
       'Building an AI-native customer communication platform unifying messaging, voice, shared customer context, and automated workflows in one workspace.',
       'Building the *unified multi-channel team inbox* in Next.js & TypeScript with real-time conversation sync and seamless AI-to-human handoff.',

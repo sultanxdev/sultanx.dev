@@ -16,7 +16,6 @@ import {
   Lock,
   Terminal,
 } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import Container from '../common/Container';
@@ -24,8 +23,34 @@ import GithubIcon from '../svgs/Github';
 
 type PeriodRange = 'last12' | 'thisYear';
 
-const HEATMAP_DARK = ['#18181b', '#0e4429', '#006d32', '#26a641', '#39d353'];
-const HEATMAP_LIGHT = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'];
+// Authentic GitHub contribution palette driven purely by CSS dark: classes
+// so SSR, hydration, and View Transitions always match the active theme.
+const HEATMAP_RECT_CLASSES = [
+  'fill-[#eff2f5] stroke-black/[0.06] dark:fill-[#151b23] dark:stroke-white/[0.05]',
+  'fill-[#aceebb] stroke-black/[0.06] dark:fill-[#033a16] dark:stroke-white/[0.05]',
+  'fill-[#4ac26b] stroke-black/[0.06] dark:fill-[#196c2e] dark:stroke-white/[0.05]',
+  'fill-[#2da44e] stroke-black/[0.06] dark:fill-[#2ea043] dark:stroke-white/[0.05]',
+  'fill-[#116329] stroke-black/[0.06] dark:fill-[#56d364] dark:stroke-white/[0.05]',
+] as const;
+
+const HEATMAP_LEGEND_CLASSES = [
+  'bg-[#eff2f5] ring-black/[0.06] dark:bg-[#151b23] dark:ring-white/[0.05]',
+  'bg-[#aceebb] ring-black/[0.06] dark:bg-[#033a16] dark:ring-white/[0.05]',
+  'bg-[#4ac26b] ring-black/[0.06] dark:bg-[#196c2e] dark:ring-white/[0.05]',
+  'bg-[#2da44e] ring-black/[0.06] dark:bg-[#2ea043] dark:ring-white/[0.05]',
+  'bg-[#116329] ring-black/[0.06] dark:bg-[#56d364] dark:ring-white/[0.05]',
+] as const;
+
+function formatHeatmapTooltipDate(dateStr: string): string {
+  const dateObj = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(dateObj.getTime())) return dateStr;
+  return dateObj.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
 
 function formatRelativeDate(isoDate: string, nowMs: number): string {
   const ts = new Date(isoDate).getTime();
@@ -68,10 +93,8 @@ function formatCommitTooltip(isoDate: string): string {
 
 function ContributionHeatmap({
   contributions,
-  isDark,
 }: {
   contributions: ContributionDay[];
-  isDark: boolean;
 }) {
   const [hovered, setHovered] = useState<{
     item: ContributionDay;
@@ -125,15 +148,20 @@ function ContributionHeatmap({
       }
     });
 
+    // Avoid overlapping first month label when the opening week is partial (just like GitHub)
+    if (months.length > 1 && months[1].weekIdx - months[0].weekIdx < 2) {
+      months.shift();
+    }
+
     const blockSize = 10;
-    const gap = 2.5;
+    const gap = 3;
     const cellStep = blockSize + gap;
-    const padLeft = 22;
+    const padLeft = 26;
     const padTop = 18;
     return {
       weeks: weekCols,
       monthLabels: months,
-      svgWidth: padLeft + weekCols.length * cellStep + 12,
+      svgWidth: padLeft + weekCols.length * cellStep + 2,
       svgHeight: padTop + 7 * cellStep + 2,
       step: cellStep,
       block: blockSize,
@@ -141,8 +169,6 @@ function ContributionHeatmap({
       topPad: padTop,
     };
   }, [contributions]);
-
-  const palette = isDark ? HEATMAP_DARK : HEATMAP_LIGHT;
 
   if (contributions.length === 0) {
     return null;
@@ -196,7 +222,8 @@ function ContributionHeatmap({
                   width={block}
                   height={block}
                   rx={2}
-                  fill={palette[item.level]}
+                  strokeWidth={0.75}
+                  className={HEATMAP_RECT_CLASSES[item.level]}
                   onMouseEnter={(e) =>
                     setHovered({ item, x: e.clientX, y: e.clientY })
                   }
@@ -214,16 +241,18 @@ function ContributionHeatmap({
       {hovered && (
         <div
           role="tooltip"
-          style={{ left: hovered.x + 12, top: hovered.y - 34 }}
-          className="pointer-events-none fixed z-50 rounded-md border border-white/10 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-zinc-100 shadow-lg"
+          style={{ left: hovered.x + 12, top: hovered.y - 36 }}
+          className="pointer-events-none fixed z-50 rounded-md border border-white/10 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-zinc-100 shadow-lg dark:bg-zinc-800"
         >
           <span className="font-semibold">
-            {hovered.item.contributionCount}
+            {hovered.item.contributionCount === 0
+              ? 'No'
+              : hovered.item.contributionCount}
           </span>{' '}
           {hovered.item.contributionCount === 1
             ? 'contribution'
             : 'contributions'}{' '}
-          on {hovered.item.date}
+          on {formatHeatmapTooltipDate(hovered.item.date)}
         </div>
       )}
     </div>
@@ -238,8 +267,6 @@ export default function GithubClient({
   const [activity, setActivity] = useState<CompactGitHubActivityData>(data);
   const [period, setPeriod] = useState<PeriodRange>('last12');
   const [nowMs, setNowMs] = useState<number>(data.fetchedAt);
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme !== 'light';
 
   useEffect(() => {
     setActivity(data);
@@ -357,7 +384,6 @@ export default function GithubClient({
   }, [activeContributions.length]);
 
   const recentCommits = activity.recentCommits.slice(0, 3);
-  const palette = isDark ? HEATMAP_DARK : HEATMAP_LIGHT;
 
   return (
     <Container id="github" className="mt-20">
@@ -505,19 +531,15 @@ export default function GithubClient({
               )}
             </div>
 
-            <ContributionHeatmap
-              contributions={activeContributions}
-              isDark={isDark}
-            />
+            <ContributionHeatmap contributions={activeContributions} />
 
             <div className="text-muted-foreground mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <div className="flex items-center gap-1.5">
                 <span>Less</span>
-                {palette.map((color, idx) => (
+                {HEATMAP_LEGEND_CLASSES.map((cls, idx) => (
                   <span
                     key={idx}
-                    className="inline-block size-2.5 rounded-[2px]"
-                    style={{ backgroundColor: color }}
+                    className={`inline-block size-2.5 rounded-[2px] ring-1 ring-inset ${cls}`}
                   />
                 ))}
                 <span>More</span>
@@ -546,7 +568,7 @@ export default function GithubClient({
                 href={`https://github.com/${activity.username}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-foreground hover:text-emerald-400 inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors"
+                className="text-foreground inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors hover:text-emerald-600 dark:hover:text-emerald-400"
               >
                 <span>View all commits</span>
                 <ArrowUpRight className="size-3.5" />
@@ -586,7 +608,7 @@ export default function GithubClient({
                         className={`truncate text-xs font-medium transition-colors ${
                           commit.isPrivate
                             ? 'text-muted-foreground'
-                            : 'text-foreground group-hover:text-emerald-400'
+                            : 'text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
                         }`}
                       >
                         {commit.message}

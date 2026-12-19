@@ -5,6 +5,7 @@ import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import Cal, { getCalApi } from '@calcom/embed-react';
 import { useEffect, useState } from 'react';
 
+import BubbleButton from '../common/BubbleButton';
 import Container from '../common/Container';
 import {
   Dialog,
@@ -96,9 +97,10 @@ export default function CTA({
 
             <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
               {/* Book a Free Call */}
-              <button
+              <BubbleButton
                 onClick={handleButtonClick}
-                className="group bg-foreground text-background inline-flex cursor-pointer items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
+                variant="primary"
+                className="gap-2 px-5 py-2.5 text-sm font-semibold"
               >
                 {linkText}
                 <svg
@@ -108,16 +110,17 @@ export default function CTA({
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.5"
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                  className="transition-transform duration-200 group-hover/bubble:translate-x-0.5"
                 >
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
-              </button>
+              </BubbleButton>
 
               {/* Email */}
-              <a
+              <BubbleButton
                 href="mailto:sultanalamdev@gmail.com"
-                className="border-border text-foreground hover:bg-accent inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors dark:border-white/12"
+                variant="outline"
+                className="gap-2 px-4 py-2.5 text-sm font-medium"
               >
                 <svg
                   width="15"
@@ -133,7 +136,7 @@ export default function CTA({
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
                 Email
-              </a>
+              </BubbleButton>
 
               {/* X (Twitter) */}
               <a

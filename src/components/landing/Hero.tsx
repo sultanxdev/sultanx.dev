@@ -4,6 +4,7 @@ import { heroConfig, skillComponents, socialLinks } from '@/config/Hero';
 import { Link } from 'next-view-transitions';
 import React from 'react';
 
+import BubbleButton from '../common/BubbleButton';
 import Container from '../common/Container';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import AsciiPortrait from './AsciiPortrait';
@@ -52,13 +53,14 @@ export default function Hero() {
                 ))}
               </div>
 
-              <Link
+              <BubbleButton
                 href="/contact"
-                className="bg-foreground text-background inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[0.85rem] font-semibold whitespace-nowrap transition-opacity hover:opacity-90 sm:px-3.5 sm:py-2"
+                variant="primary"
+                className="w-full gap-2 px-4 py-2.5 text-[0.85rem] font-semibold sm:px-3.5 sm:py-2"
               >
                 <span>Get in touch</span>
                 <span aria-hidden="true">&rarr;</span>
-              </Link>
+              </BubbleButton>
             </div>
           </div>
 

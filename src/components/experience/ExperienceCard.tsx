@@ -29,13 +29,32 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
       <div className="flex flex-col gap-2 md:flex-row md:justify-between">
         {/* Left Side */}
         <div className="flex items-center gap-4">
-          <Image
-            src={experience.image}
-            alt={experience.company}
-            width={100}
-            height={100}
-            className="size-12 rounded-md"
-          />
+          {experience.imageDark ? (
+            <div className="border-border flex size-12 shrink-0 items-center justify-center rounded-md border bg-white p-2 dark:border-white/10 dark:bg-[#18181b]">
+              <Image
+                src={experience.image}
+                alt={experience.company}
+                width={48}
+                height={48}
+                className="block size-full object-contain dark:hidden"
+              />
+              <Image
+                src={experience.imageDark}
+                alt={experience.company}
+                width={48}
+                height={48}
+                className="hidden size-full object-contain dark:block"
+              />
+            </div>
+          ) : (
+            <Image
+              src={experience.image}
+              alt={experience.company}
+              width={100}
+              height={100}
+              className="size-12 rounded-md"
+            />
+          )}
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <h3
