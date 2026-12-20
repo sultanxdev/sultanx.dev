@@ -22,7 +22,7 @@
 - **Distributed Backend & Infrastructure:** Event-driven APIs, RabbitMQ and Redis queuing, webhook reliability, observability, Docker, AWS, and Cloudflare Workers.
 
 ## Experience
-- **Parsona** — Founding Engineer (March 2026 – Present, Remote, India): Building an AI-native customer communication workspace unifying multi-channel inbox, voice, shared customer context, and agent orchestration (`Next.js`, `TypeScript`, `Node.js`, `PostgreSQL`, `Prisma`, `Redis`, `RabbitMQ`, `Cloudflare Workers`, `AWS`, `Docker`).
+- **Parsona** — Founding Engineer (March 2026 – Present, Remote, India): Building an AI-native customer communication workspace unifying multi-channel inbox, voice, shared customer context, and agent orchestration (`TypeScript`, `Next.js`, `Node.js`, `PostgreSQL`, `Redis`, `RabbitMQ`, `LiveKit / WebRTC`, `Docker`, `AWS`, `Cloudflare Workers`).
 
 ## Featured Projects
 - **Zyvan** (Live: https://www.zyvan.dev | Code: https://github.com/sultanxdev/zyvan | Case Study: https://sultanx.dev/projects/zyvan): Webhook reliability infrastructure built with durable ingestion, idempotent event processing, exponential retries, failure recovery, and event replay.

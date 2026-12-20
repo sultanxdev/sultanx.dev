@@ -1,9 +1,9 @@
 import AWS from '@/components/technologies/AWS';
 import Docker from '@/components/technologies/Docker';
+import LiveKit from '@/components/technologies/LiveKit';
 import NextJs from '@/components/technologies/NextJs';
 import NodeJs from '@/components/technologies/NodeJs';
 import PostgreSQL from '@/components/technologies/PostgreSQL';
-import Prisma from '@/components/technologies/Prisma';
 import RabbitMQ from '@/components/technologies/RabbitMQ';
 import Redis from '@/components/technologies/Redis';
 import TypeScript from '@/components/technologies/TypeScript';
@@ -78,14 +78,14 @@ export interface Experience {
 
 const parsonaTechnologies: Technology[] = [
   {
-    name: 'Next.js',
-    href: 'https://nextjs.org/',
-    icon: <NextJs />,
-  },
-  {
     name: 'TypeScript',
     href: 'https://www.typescriptlang.org/',
     icon: <TypeScript />,
+  },
+  {
+    name: 'Next.js',
+    href: 'https://nextjs.org/',
+    icon: <NextJs />,
   },
   {
     name: 'Node.js',
@@ -98,19 +98,19 @@ const parsonaTechnologies: Technology[] = [
     icon: <PostgreSQL />,
   },
   {
-    name: 'Prisma',
-    href: 'https://www.prisma.io/',
-    icon: <Prisma />,
+    name: 'RabbitMQ',
+    href: 'https://www.rabbitmq.com/',
+    icon: <RabbitMQ />,
+  },
+  {
+    name: 'LiveKit / WebRTC',
+    href: 'https://livekit.io/',
+    icon: <LiveKit />,
   },
   {
     name: 'Redis',
     href: 'https://redis.io/',
     icon: <Redis />,
-  },
-  {
-    name: 'RabbitMQ',
-    href: 'https://www.rabbitmq.com/',
-    icon: <RabbitMQ />,
   },
   {
     name: 'AI Agents',
@@ -128,9 +128,9 @@ const parsonaTechnologies: Technology[] = [
     icon: <ToolCallingIcon />,
   },
   {
-    name: 'Cloudflare Workers',
-    href: 'https://workers.cloudflare.com/',
-    icon: <CloudflareWorkersIcon />,
+    name: 'Docker',
+    href: 'https://www.docker.com/',
+    icon: <Docker />,
   },
   {
     name: 'AWS',
@@ -142,9 +142,9 @@ const parsonaTechnologies: Technology[] = [
     ),
   },
   {
-    name: 'Docker',
-    href: 'https://www.docker.com/',
-    icon: <Docker />,
+    name: 'Cloudflare Workers',
+    href: 'https://workers.cloudflare.com/',
+    icon: <CloudflareWorkersIcon />,
   },
 ];
 
@@ -161,7 +161,7 @@ export const experiences: Experience[] = [
       'Building the *unified multi-channel team inbox* in Next.js & TypeScript with real-time conversation sync and seamless AI-to-human handoff.',
       'Architecting *AI agent orchestration & context pipelines* so agents retrieve verified customer and business state, qualify leads, and execute structured actions.',
       'Engineering *asynchronous channel & webhook ingestion* with Node.js, message queues, retries, and idempotent workers to process inbound messaging and voice events reliably.',
-      'Designing the *PostgreSQL & Prisma data layer* for cross-channel threads, lead qualification pipelines, workspace permissions, and activity logs.',
+      'Designing the *PostgreSQL data layer* for cross-channel threads, lead qualification pipelines, workspace permissions, and activity logs.',
       'Integrating messaging, voice, and external APIs with strict transactional state control between backend services and the live frontend workspace.',
     ],
     startDate: 'March 2026',

@@ -197,24 +197,24 @@ export default function Skills() {
 
       {/* Daily Stack Highlight Strip */}
       {dailyStack.length > 0 && (
-        <div className="border-border mb-4 flex flex-col gap-2.5 rounded-xl border bg-zinc-50 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.08] dark:bg-[#111113]">
-          <span className="inline-flex shrink-0 items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
+        <div className="border-border mb-5 flex flex-col gap-3 rounded-xl border bg-zinc-50 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-white/[0.08] dark:bg-[#111113]">
+          <span className="inline-flex shrink-0 items-center gap-2 font-mono text-[11px] font-bold tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
             <span
               aria-hidden="true"
               className="size-1.5 rounded-full bg-emerald-500"
             />
             Daily Stack
           </span>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
             {dailyStack.map((name) => (
               <span
                 key={name}
-                className="border-border bg-background text-foreground inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors hover:border-emerald-500/35 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
+                className="border-border bg-background text-foreground inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-[13px] font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/35 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
               >
-                <span className="flex size-3.5 shrink-0 items-center justify-center">
+                <span className="flex size-[18px] shrink-0 items-center justify-center">
                   <SkillIcon name={name} color="#10b981" />
                 </span>
-                <span>{name}</span>
+                <span className="truncate">{name}</span>
               </span>
             ))}
           </div>

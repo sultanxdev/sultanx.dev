@@ -28,7 +28,10 @@ import LinkedIn from '@/components/svgs/LinkedIn';
 import Mail from '@/components/svgs/Mail';
 import X from '@/components/svgs/X';
 import AWS from '@/components/technologies/AWS';
+import Cloudflare from '@/components/technologies/Cloudflare';
+import Docker from '@/components/technologies/Docker';
 import JavaScript from '@/components/technologies/JavaScript';
+import LiveKit from '@/components/technologies/LiveKit';
 import MongoDB from '@/components/technologies/MongoDB';
 import NextJs from '@/components/technologies/NextJs';
 import NodeJs from '@/components/technologies/NodeJs';
@@ -50,6 +53,9 @@ export const skillComponents = {
   MongoDB: MongoDB,
   Prisma: Prisma,
   AWS: AWS,
+  Cloudflare: Cloudflare,
+  Docker: Docker,
+  LiveKit: LiveKit,
   Redis: Redis,
   RabbitMQ: RabbitMQ,
   JavaScript: JavaScript,
@@ -87,20 +93,36 @@ export const heroConfig = {
       href: 'https://www.postgresql.org/',
       component: 'PostgreSQL',
     },
-    {
-      name: 'Redis',
-      href: 'https://redis.io/',
-      component: 'Redis',
-    },
+    
     {
       name: 'RabbitMQ',
       href: 'https://www.rabbitmq.com/',
       component: 'RabbitMQ',
     },
     {
+      name: 'Redis',
+      href: 'https://redis.io/',
+      component: 'Redis',
+    },
+    {
+      name: 'LiveKit / WebRTC',
+      href: 'https://livekit.io/',
+      component: 'LiveKit',
+    },
+    {
+      name: 'Docker',
+      href: 'https://www.docker.com/',
+      component: 'Docker',
+    },
+    {
       name: 'AWS',
       href: 'https://aws.amazon.com/',
       component: 'AWS',
+    },
+    {
+      name: 'Cloudflare',
+      href: 'https://www.cloudflare.com/',
+      component: 'Cloudflare',
     },
   ],
 

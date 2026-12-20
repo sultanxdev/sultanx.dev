@@ -41,9 +41,11 @@ export default function Hero() {
                           link.href.startsWith('mailto:') ? undefined : '_blank'
                         }
                         aria-label={link.name}
-                        className="inline-flex h-8 flex-1 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-black/5 hover:text-zinc-950 sm:h-7 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
+                        className="inline-flex h-9 flex-1 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-black/5 hover:text-zinc-950 sm:h-8 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
                       >
-                        <span className="block size-3.5">{link.icon}</span>
+                        <span className="inline-flex size-[18px] items-center justify-center [&>svg]:size-full">
+                          {link.icon}
+                        </span>
                       </Link>
                     </TooltipTrigger>
                     <TooltipContent>

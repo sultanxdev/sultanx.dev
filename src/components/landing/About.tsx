@@ -55,9 +55,11 @@ export default function About() {
                       target={isMail ? undefined : '_blank'}
                       rel={isMail ? undefined : 'noopener noreferrer'}
                       aria-label={link.name}
-                      className="text-muted-foreground hover:text-foreground inline-flex size-8 items-center justify-center rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/[0.06]"
+                      className="text-muted-foreground hover:text-foreground inline-flex size-9 items-center justify-center rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/[0.06]"
                     >
-                      <span className="size-3.5">{link.icon}</span>
+                      <span className="inline-flex size-[18px] items-center justify-center [&>svg]:size-full">
+                        {link.icon}
+                      </span>
                     </Link>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{link.name}</TooltipContent>
