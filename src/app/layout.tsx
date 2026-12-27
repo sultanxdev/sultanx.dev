@@ -2,10 +2,12 @@ import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import UmamiAnalytics from '@/components/analytics/UmamiAnalytics';
 import Footer from '@/components/common/Footer';
 import Navbar from '@/components/common/Navbar';
-import OnekoCat from '@/components/common/OnekoCat'
+import OnekoCat from '@/components/common/OnekoCat';
+import Preloader from '@/components/common/Preloader';
 import { ThemeProvider } from '@/components/common/ThemeProviders';
 import PersonJsonLd from '@/components/seo/PersonJsonLd';
 import { generateMetadata as getMetadata } from '@/config/Meta';
+import { preloaderConfig } from '@/config/Preloader';
 import ReactLenis from 'lenis/react';
 import { ViewTransitions } from 'next-view-transitions';
 
@@ -22,6 +24,14 @@ export default function RootLayout({
     <ViewTransitions>
       <html lang="en" suppressHydrationWarning>
         <body className={`font-hanken-grotesk antialiased`}>
+          {preloaderConfig.enabled && (
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `(function(){try{var k=${JSON.stringify(preloaderConfig.storageKey)};var once=${preloaderConfig.showOncePerSession};var rm=${preloaderConfig.respectReducedMotion}&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||(once&&window.sessionStorage.getItem(k)==='1')){document.documentElement.dataset.preloaderDone='1';}}catch(e){}})();`,
+              }}
+            />
+          )}
+          <Preloader />
           <ThemeProvider
             attribute="class"
             defaultTheme="system"

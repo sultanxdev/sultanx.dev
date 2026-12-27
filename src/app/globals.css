@@ -465,3 +465,55 @@ html.dark {
     transition: none;
   }
 }
+
+/* Signature preloader eye motion & instant skip for returning visits */
+html[data-preloader-done='1'] #site-preloader {
+  display: none !important;
+}
+
+.preloader-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: preloaderEyeBlink 3.2s ease-in-out infinite;
+}
+
+.preloader-pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: preloaderEyeGlance 2.2s ease-in-out infinite;
+}
+
+@keyframes preloaderEyeGlance {
+  0%,
+  18%,
+  100% {
+    transform: translate(0, 0);
+  }
+  34%,
+  50% {
+    transform: translate(-3.5px, -1px);
+  }
+  68%,
+  84% {
+    transform: translate(2px, 0.5px);
+  }
+}
+
+@keyframes preloaderEyeBlink {
+  0%,
+  42%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-eye,
+  .preloader-pupil {
+    animation: none;
+  }
+}
