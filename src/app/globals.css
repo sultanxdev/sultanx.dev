@@ -466,9 +466,31 @@ html.dark {
   }
 }
 
-/* Signature preloader eye motion & instant skip for returning visits */
+/* Signature preloader eye motion, theme-aware sclera & theme dissolve helper */
 html[data-preloader-done='1'] #site-preloader {
   display: none !important;
+}
+
+html.is-theme-dissolving body {
+  transition: none !important;
+}
+
+.preloader-eyes {
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.18));
+}
+
+.dark .preloader-eyes {
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+}
+
+.preloader-sclera {
+  fill: #ffffff;
+  stroke: #09090b;
+  stroke-width: 2.6;
+}
+
+.dark .preloader-sclera {
+  stroke: none;
 }
 
 .preloader-eye {

@@ -1,10 +1,10 @@
-// ─── Preloader / Intro Animation Configuration ───────────────────
-// Single source of truth for the first-load WebGL noise-dissolve intro.
-// Adjust timing, text, colors, shader softness, or toggle it off here
-// without touching Preloader.tsx.
+// ─── Preloader & Theme Dissolve Configuration ─────────────────────
+// Single source of truth for both the first-load intro animation and the
+// Light/Dark theme switch WebGL zigzag dissolve.
+// Adjust timing, copy, colors, sharpness, or toggle features off here.
 
 export const preloaderConfig = {
-  /** Master toggle to enable or disable the intro animation */
+  /** Master toggle to enable or disable the first-load intro */
   enabled: true,
 
   /** Play only once per browser tab session (skips on internal navigation/refresh) */
@@ -21,35 +21,48 @@ export const preloaderConfig = {
   welcomeText: 'Welcome to my world!',
   showEyes: true,
 
-  /** Visual palette */
+  /** Theme-matched curtain colors (synced with globals.css --background) */
   colors: {
-    background: '#000000',
-    counter: '#eaeaea',
-    caption: 'rgba(234, 234, 234, 0.45)',
-    welcome: '#ffffff',
+    lightBackground: '#ffffff',
+    darkBackground: '#0a0a0a',
   },
 
-  /** Timing controls (in milliseconds) */
+  /** Preloader timing controls (in milliseconds) */
   timing: {
     /** Expo-out 0% -> 100% counter duration */
     counterDurationMs: 1050,
     /** How long the eyes + "Welcome to my world!" stay visible before dissolving */
     welcomeDurationMs: 950,
-    /** Smooth linear WebGL FBM noise-dissolve duration */
+    /** Smooth linear sharp zigzag dissolve duration */
     dissolveDurationMs: 1600,
-    /** Fade-out speed for the greeting as the first holes open */
+    /** Fade-out speed for the greeting as the first cutouts open */
     welcomeFadeOutMs: 450,
   },
 
-  /** WebGL FBM shader tuning */
+  /** Shared WebGL sharp unsymmetric zigzag shader tuning */
   shader: {
-    /** Noise frequency (higher = smaller/more organic ink holes) */
-    noiseScale: 3.1,
-    /** Bias toward outer edges opening slightly earlier (0 to 0.5) */
-    edgeBias: 0.22,
-    /** Softness of each dissolving hole edge */
-    feather: 0.035,
-    /** Cap devicePixelRatio for smooth 60fps across retina displays */
-    maxDpr: 1.5,
+    /** Noise frequency (higher = tighter organic cutouts) */
+    noiseScale: 3.8,
+    /** Domain warp strength (lower = sharper, more graphic zigzag teeth) */
+    warpStrength: 0.22,
+    /** Diagonal zigzag tooth frequency */
+    zigFreq: 5.0,
+    /** Diagonal zigzag tooth amplitude */
+    zigAmp: 0.34,
+    /** Edge sharpness (~0.002 = razor-sharp without jagged shimmer) */
+    feather: 0.002,
+    /** Blend balance for preloader (0 = pure noise, 1 = pure diagonal zigzag) */
+    skew: 0.48,
+    /** Cap devicePixelRatio for crisp HiDPI edges at 60fps */
+    maxDpr: 2,
+  },
+
+  /** Theme switcher (Light <-> Dark) dissolve settings */
+  themeTransition: {
+    enabled: true,
+    /** Dissolve duration when toggling Light <-> Dark */
+    durationMs: 980,
+    /** Slightly stronger diagonal zigzag sweep for theme flips */
+    skew: 0.56,
   },
 };

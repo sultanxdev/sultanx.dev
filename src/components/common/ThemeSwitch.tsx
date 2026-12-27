@@ -1,12 +1,94 @@
 'use client';
 
+import { preloaderConfig } from '@/config/Preloader';
 import { cn } from '@/lib/utils';
+import {
+  type DissolveDrawFn,
+  createZigzagDissolveRenderer,
+  hexToRgbNorm,
+  renderDissolveFallback,
+} from '@/lib/zigzagDissolve';
 import { useTheme } from 'next-themes';
 import React, { useCallback, useEffect, useState } from 'react';
 
 import Moon from '../svgs/Moon';
 import Sun from '../svgs/Sun';
 import { Button } from '../ui/button';
+
+let themeCanvasEl: HTMLCanvasElement | null = null;
+let themeDrawFn: DissolveDrawFn | null = null;
+let themeRafId: number | null = null;
+
+function runThemeZigzagDissolve(nextTheme: 'light' | 'dark', applyTheme: () => void) {
+  if (typeof window === 'undefined') {
+    applyTheme();
+    return;
+  }
+
+  const { themeTransition, shader, colors } = preloaderConfig;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!themeTransition.enabled || reduced) {
+    applyTheme();
+    return;
+  }
+
+  const prevIsDark = document.documentElement.classList.contains('dark');
+  const oldRgb = hexToRgbNorm(
+    prevIsDark ? colors.darkBackground : colors.lightBackground,
+  );
+  const dir = nextTheme === 'dark' ? -1.0 : 1.0;
+
+  if (themeRafId !== null) {
+    cancelAnimationFrame(themeRafId);
+    themeRafId = null;
+  }
+
+  if (!themeCanvasEl) {
+    themeCanvasEl = document.createElement('canvas');
+    themeCanvasEl.id = 'theme-dissolve-canvas';
+    themeCanvasEl.setAttribute('aria-hidden', 'true');
+    themeCanvasEl.className =
+      'pointer-events-none fixed inset-0 z-[135] hidden h-full w-full';
+    document.body.appendChild(themeCanvasEl);
+    themeDrawFn = createZigzagDissolveRenderer(themeCanvasEl, shader);
+  }
+
+  const canvas = themeCanvasEl;
+  const drawFrame = (progress: number, seed: number) => {
+    if (themeDrawFn) {
+      themeDrawFn(progress, seed, oldRgb, themeTransition.skew, dir);
+    } else {
+      renderDissolveFallback(canvas, progress, oldRgb);
+    }
+  };
+
+  const seed = Math.random() * 60;
+  canvas.style.display = 'block';
+  drawFrame(-0.04, seed);
+
+  // Flip theme instantaneously underneath while old-theme veil covers frame 0
+  document.documentElement.classList.add('is-theme-dissolving');
+  document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+  applyTheme();
+
+  const start = performance.now();
+  const duration = themeTransition.durationMs;
+
+  const tick = (now: number) => {
+    const dt = (now - start) / duration;
+    if (dt < 1) {
+      drawFrame(-0.04 + dt * 1.12, seed);
+      themeRafId = requestAnimationFrame(tick);
+    } else {
+      canvas.style.display = 'none';
+      document.documentElement.classList.remove('is-theme-dissolving');
+      themeRafId = null;
+    }
+  };
+
+  themeRafId = requestAnimationFrame(tick);
+}
 
 export const useThemeToggle = ({
   variant = 'circle',
@@ -19,7 +101,7 @@ export const useThemeToggle = ({
   blur?: boolean;
   gifUrl?: string;
 } = {}) => {
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
 
   const [isDark, setIsDark] = useState(false);
 
@@ -27,99 +109,37 @@ export const useThemeToggle = ({
     setIsDark(resolvedTheme === 'dark');
   }, [resolvedTheme]);
 
-  const styleId = 'theme-transition-styles';
-
-  const updateStyles = useCallback((css: string, name: string) => {
-    if (typeof window === 'undefined') return;
-
-    let styleElement = document.getElementById(styleId) as HTMLStyleElement;
-
-    console.log('style ELement', styleElement);
-    console.log('name', name);
-
-    if (!styleElement) {
-      styleElement = document.createElement('style');
-      styleElement.id = styleId;
-      document.head.appendChild(styleElement);
-    }
-
-    styleElement.textContent = css;
-
-    console.log('content updated');
-  }, []);
+  // Keep props accepted for compatibility with callers
+  void variant;
+  void start;
+  void blur;
+  void gifUrl;
 
   const toggleTheme = useCallback(() => {
-    setIsDark(!isDark);
-
-    const animation = createAnimation(variant, start, blur, gifUrl);
-
-    updateStyles(animation.css, animation.name);
-
-    if (typeof window === 'undefined') return;
-
-    const switchTheme = () => {
-      setTheme(theme === 'light' ? 'dark' : 'light');
-    };
-
-    if (!document.startViewTransition) {
-      switchTheme();
-      return;
-    }
-
-    document.startViewTransition(switchTheme);
-  }, [
-    theme,
-    setTheme,
-    variant,
-    start,
-    blur,
-    gifUrl,
-    updateStyles,
-    isDark,
-    setIsDark,
-  ]);
+    const currentlyDark =
+      typeof document !== 'undefined'
+        ? document.documentElement.classList.contains('dark')
+        : resolvedTheme === 'dark';
+    const nextTheme: 'light' | 'dark' = currentlyDark ? 'light' : 'dark';
+    setIsDark(nextTheme === 'dark');
+    runThemeZigzagDissolve(nextTheme, () => {
+      setTheme(nextTheme);
+    });
+  }, [resolvedTheme, setTheme]);
 
   const setCrazyLightTheme = useCallback(() => {
     setIsDark(false);
-
-    const animation = createAnimation(variant, start, blur, gifUrl);
-
-    updateStyles(animation.css, animation.name);
-
-    if (typeof window === 'undefined') return;
-
-    const switchTheme = () => {
+    runThemeZigzagDissolve('light', () => {
       setTheme('light');
-    };
-
-    if (!document.startViewTransition) {
-      switchTheme();
-      return;
-    }
-
-    document.startViewTransition(switchTheme);
-  }, [setTheme, variant, start, blur, gifUrl, updateStyles, setIsDark]);
+    });
+  }, [setTheme]);
 
   const setCrazyDarkTheme = useCallback(() => {
     setIsDark(true);
-
-    const animation = createAnimation(variant, start, blur, gifUrl);
-
-    updateStyles(animation.css, animation.name);
-
-    if (typeof window === 'undefined') return;
-
-    const switchTheme = () => {
+    runThemeZigzagDissolve('dark', () => {
       setTheme('dark');
-    };
-
-    if (!document.startViewTransition) {
-      switchTheme();
-      return;
-    }
-
-    document.startViewTransition(switchTheme);
-  }, [setTheme, variant, start, blur, gifUrl, updateStyles, setIsDark]);
+    });
+  }, [setTheme]);
 
   return {
     isDark,
