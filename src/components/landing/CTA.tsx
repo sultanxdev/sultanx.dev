@@ -4,7 +4,7 @@ import { ctaConfig } from '@/config/CTA';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import Cal, { getCalApi } from '@calcom/embed-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import BubbleButton from '../common/BubbleButton';
 import Container from '../common/Container';
@@ -15,6 +15,28 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../ui/dialog';
+
+const PASTEL_COLORS = [
+  '#a7f3d0', // soft mint
+  '#fed7aa', // soft peach
+  '#fbcfe8', // soft pink
+  '#fde68a', // soft amber
+  '#bae6fd', // soft sky
+  '#ddd6fe', // soft lavender
+] as const;
+
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12.04 2C6.51 2 2.02 6.49 2.02 12.02c0 1.77.46 3.49 1.34 5.01L2 22l5.12-1.34a9.98 9.98 0 0 0 4.92 1.29h.01c5.53 0 10.02-4.49 10.02-10.02C22.07 6.49 17.58 2 12.04 2Zm5.84 14.17c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.15-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.15.46.12.63-.07.17-.19.72-.84.92-1.13.19-.29.38-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.08.12.08.69-.16 1.37Z" />
+    </svg>
+  );
+}
 
 interface CallToActionProps {
   profileImage?: string;
@@ -32,6 +54,19 @@ export default function CTA({
   const { triggerHaptic, isMobile } = useHapticFeedback();
   const [showCalPopup, setShowCalPopup] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
+  const lastColorRef = useRef<string>('');
+
+  const pickPastel = useCallback(() => {
+    let next: string = PASTEL_COLORS[0];
+    do {
+      next = PASTEL_COLORS[Math.floor(Math.random() * PASTEL_COLORS.length)];
+    } while (next === lastColorRef.current);
+    lastColorRef.current = next;
+    return next;
+  }, []);
 
   useEffect(() => {
     const cal = async () => {
@@ -59,10 +94,44 @@ export default function CTA({
     setShowCalPopup(true);
   };
 
+  const handleCardEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    const glow = glowRef.current;
+    if (!card || !glow || prefersReducedMotion) return;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    glow.style.backgroundColor = pickPastel();
+    glow.style.left = `${x}px`;
+    glow.style.top = `${y}px`;
+    glow.style.opacity = '0.22';
+    glow.style.transform = 'translate(-50%, -50%) scale(1)';
+  };
+
+  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    const glow = glowRef.current;
+    if (!card || !glow || prefersReducedMotion) return;
+    const rect = card.getBoundingClientRect();
+    glow.style.left = `${e.clientX - rect.left}px`;
+    glow.style.top = `${e.clientY - rect.top}px`;
+  };
+
+  const handleCardLeave = () => {
+    const glow = glowRef.current;
+    if (!glow) return;
+    glow.style.opacity = '0';
+    glow.style.transform = 'translate(-50%, -50%) scale(0.75)';
+  };
+
   return (
     <>
-      <Container className="mt-10 sm:mt-14">
+      <Container className="mt-12 sm:mt-16">
         <motion.div
+          ref={cardRef}
+          onMouseEnter={handleCardEnter}
+          onMouseMove={handleCardMove}
+          onMouseLeave={handleCardLeave}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
@@ -71,53 +140,68 @@ export default function CTA({
               ? { duration: 0 }
               : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
           }
-          className="border-border relative overflow-hidden rounded-2xl border bg-zinc-50 p-6 transition-colors duration-200 hover:border-emerald-500/30 sm:p-9 dark:border-white/[0.08] dark:bg-[#111113] dark:hover:border-emerald-400/30"
+          className="border-border relative overflow-hidden rounded-2xl border bg-zinc-50 p-8 transition-colors duration-300 sm:p-12 dark:border-white/[0.1] dark:bg-[#111113]"
         >
-          {/* Subtle top accent hairline */}
+          {/* Pastel top accent hairline matching the BubbleButton hover palette */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent"
-          />
-          {/* Subtle corner radial accent */}
-          <div
-            className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-emerald-500/10 blur-3xl"
-            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-[#a7f3d0] via-[#fbcfe8] to-[#ddd6fe] opacity-80 dark:opacity-65"
           />
 
-          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-md">
-              <div className="mb-3 flex flex-wrap items-center gap-2.5">
+          {/* Soft ambient pastel washes */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-28 -right-24 size-72 rounded-full bg-[#ddd6fe]/35 blur-3xl dark:bg-[#ddd6fe]/12"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-28 -left-24 size-72 rounded-full bg-[#fed7aa]/30 blur-3xl dark:bg-[#fbcfe8]/10"
+          />
+
+          {/* Interactive slow cursor-tracking pastel spotlight */}
+          <div
+            ref={glowRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 size-80 rounded-full opacity-0 blur-3xl transition-[opacity,transform,left,top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              backgroundColor: PASTEL_COLORS[5],
+              transform: 'translate(-50%, -50%) scale(0.75)',
+            }}
+          />
+
+          <div className="relative z-10 flex flex-col gap-7">
+            <div className="max-w-xl">
+              <div className="mb-3.5 flex flex-wrap items-center gap-3">
                 <span className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
                   <span
                     aria-hidden="true"
-                    className="bg-muted-foreground/50 inline-block h-px w-3"
+                    className="bg-muted-foreground/50 inline-block h-px w-3.5"
                   />
-                  Get in touch
+                  {ctaConfig.eyebrow}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="border-border bg-background/80 text-foreground inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium dark:border-white/12 dark:bg-white/[0.04]">
                   <span
-                    className="size-1.5 animate-pulse rounded-full bg-emerald-500"
+                    className="size-1.5 animate-pulse rounded-full bg-[#c4b5fd]"
                     aria-hidden="true"
                   />
-                  Available for full-time roles
+                  {ctaConfig.availability}
                 </span>
               </div>
 
-              <h2 className="text-foreground mb-2 text-xl font-bold tracking-tight text-balance sm:text-2xl">
+              <h2 className="text-foreground mb-2.5 text-2xl font-bold tracking-tight text-balance sm:text-[2rem] sm:leading-[1.15]">
                 {preText}
               </h2>
-              <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                Open to full-stack &amp; AI engineering roles, product
-                architecture, and high-impact builds.
+              <p className="text-sm leading-relaxed text-zinc-600 sm:text-[15px] dark:text-zinc-400">
+                {ctaConfig.description}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">
+            <div className="flex flex-wrap items-center gap-2.5">
               {/* Book a Free Call */}
               <BubbleButton
                 onClick={handleButtonClick}
                 variant="primary"
-                className="h-10 gap-2 px-4 py-2 text-sm font-semibold"
+                className="h-11 gap-2 px-5 py-2.5 text-sm font-semibold"
               >
                 <span>{linkText}</span>
                 <svg
@@ -133,11 +217,24 @@ export default function CTA({
                 </svg>
               </BubbleButton>
 
+              {/* WhatsApp */}
+              <BubbleButton
+                href={ctaConfig.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outline"
+                aria-label="Message on WhatsApp +91 9507374902"
+                className="h-11 gap-2 px-4 py-2.5 text-sm font-medium"
+              >
+                <WhatsAppIcon className="size-4" />
+                <span>{ctaConfig.whatsappLabel}</span>
+              </BubbleButton>
+
               {/* Email */}
               <BubbleButton
-                href="mailto:sultanalamdev@gmail.com"
+                href={ctaConfig.emailHref}
                 variant="outline"
-                className="h-10 gap-2 px-3.5 py-2 text-sm font-medium"
+                className="h-11 gap-2 px-4 py-2.5 text-sm font-medium"
               >
                 <svg
                   width="15"
@@ -157,12 +254,12 @@ export default function CTA({
 
               {/* X (Twitter) */}
               <BubbleButton
-                href="https://x.com/sultanxdev"
+                href={ctaConfig.xHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="X (Twitter)"
                 variant="outline"
-                className="size-10 p-0"
+                className="size-11 p-0"
               >
                 <svg
                   viewBox="0 0 24 24"

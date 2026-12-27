@@ -37,10 +37,17 @@ function GsapIcon() {
 
 function GithubActionsIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="10" fill="#2088FF" fillOpacity="0.18" />
-      <circle cx="12" cy="12" r="8.2" stroke="#2088FF" strokeWidth="1.6" />
-      <path d="M10 8.8 15.6 12 10 15.2V8.8Z" fill="#2088FF" />
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle
+        cx="12"
+        cy="12"
+        r="10.2"
+        fill="#2088FF"
+        fillOpacity="0.18"
+        stroke="#2088FF"
+        strokeWidth="1.7"
+      />
+      <path d="M9.8 8.3 16.2 12 9.8 15.7V8.3Z" fill="#2088FF" />
     </svg>
   );
 }
@@ -217,14 +224,14 @@ function LinuxIcon() {
 
 function CloudflareIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M17.2 17.5H6.6a3.6 3.6 0 0 1-.5-7.16A5.2 5.2 0 0 1 16.3 9.4a3.9 3.9 0 0 1 .9 8.1Z"
+        d="M16.51 16.82l.23-.8c.26-.88.17-1.7-.24-2.31-.38-.56-1.01-.88-1.77-.91l-8.1-.11a.14.14 0 0 1-.12-.07.18.18 0 0 1-.02-.15.22.22 0 0 1 .18-.15l8.18-.11c.97-.04 2.02-.83 2.38-1.8l.47-1.22a.41.41 0 0 0 .02-.22A5.36 5.36 0 0 0 7.5 8.12a2.41 2.41 0 0 0-1.69-.46 2.46 2.46 0 0 0-2.16 2.86c.02.16.05.32.1.47A3.47 3.47 0 0 0 .5 14.45c0 .18.01.36.04.53a.17.17 0 0 0 .17.14h15.62c.09 0 .17-.06.2-.15l-.02-.15z"
         fill="#F38020"
-        fillOpacity="0.22"
-        stroke="#F38020"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
+      />
+      <path
+        d="M19.34 10.67c-.08 0-.16 0-.24.01a.12.12 0 0 0-.1.09l-.32 1.1c-.26.88-.17 1.7.24 2.31.38.56 1.01.88 1.77.91l1.54.09c.07 0 .13.03.16.08a.18.18 0 0 1 .02.15.22.22 0 0 1-.18.15l-1.6.09c-.97.04-2.02.83-2.38 1.8l-.12.3a.12.12 0 0 0 .11.16h5.49a.14.14 0 0 0 .14-.11 4.16 4.16 0 0 0-4.53-7.13z"
+        fill="#FAAE40"
       />
     </svg>
   );
@@ -232,14 +239,24 @@ function CloudflareIcon() {
 
 function GeminiIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient
+          id="skillGeminiGrad"
+          x1="2"
+          y1="2"
+          x2="22"
+          y2="22"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#4285F4" />
+          <stop offset="50%" stopColor="#9B72CB" />
+          <stop offset="100%" stopColor="#D96570" />
+        </linearGradient>
+      </defs>
       <path
-        d="M12 2.5c.6 5.1 4.4 8.9 9.5 9.5-5.1.6-8.9 4.4-9.5 9.5-.6-5.1-4.4-8.9-9.5-9.5 5.1-.6 8.9-4.4 9.5-9.5Z"
-        fill="#60A5FA"
-        fillOpacity="0.28"
-        stroke="#60A5FA"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
+        fill="url(#skillGeminiGrad)"
+        d="M12 1C12 7.075 16.925 12 23 12C16.925 12 12 16.925 12 23C12 16.925 7.075 12 1 12C7.075 12 12 7.075 12 1Z"
       />
     </svg>
   );
@@ -247,9 +264,37 @@ function GeminiIcon() {
 
 function OpenAiIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="#10A37F" strokeWidth="1.6" strokeLinejoin="round">
-      <polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="#10A37F" fillOpacity="0.15" />
-      <circle cx="12" cy="12" r="3" />
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className="text-[#10a37f]"
+      aria-hidden="true"
+    >
+      <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z" />
+    </svg>
+  );
+}
+
+function LiveKitIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect
+        x="2"
+        y="2"
+        width="20"
+        height="20"
+        rx="5"
+        fill="#06B6D4"
+        fillOpacity="0.16"
+        stroke="#06B6D4"
+        strokeWidth="1.6"
+      />
+      <path
+        d="M7.5 10v4M12 7v10M16.5 10v4"
+        stroke="#06B6D4"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -266,10 +311,18 @@ function LangChainIcon() {
 
 function RagIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 5h6v6H5zM13 5h6v6h-6z" fill="#8B5CF6" fillOpacity="0.18" />
-      <path d="M8 11v3a3 3 0 0 0 3 3h2m3-6v3a3 3 0 0 1-3 3" />
-      <circle cx="12" cy="18.5" r="2" fill="#A78BFA" />
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#8B5CF6"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 4.5h6v6H4zM14 4.5h6v6h-6z" fill="#8B5CF6" fillOpacity="0.22" />
+      <path d="M7 10.5v3a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-3" />
+      <circle cx="12" cy="18.8" r="2" fill="#A78BFA" />
     </svg>
   );
 }
@@ -349,16 +402,13 @@ const SKILL_ICON_MAP: Record<string, () => React.ReactNode> = {
   Docker: () => <Docker />,
   Git: () => <GitIcon />,
   'GitHub Actions': () => <GithubActionsIcon />,
+  'GH Actions': () => <GithubActionsIcon />,
   'CI/CD': () => <CicdIcon />,
   Linux: () => <LinuxIcon />,
   'AWS EC2': () => <AwsEc2Icon />,
   'AWS S3': () => <AwsS3Icon />,
   'AWS RDS': () => <AwsRdsIcon />,
-  AWS: () => (
-    <span className="inline-flex size-full rounded-sm bg-neutral-900 p-0.5 dark:bg-transparent dark:p-0">
-      <AWS />
-    </span>
-  ),
+  AWS: () => <AWS />,
   Cloudflare: () => <CloudflareIcon />,
   Vercel: () => <Vercel />,
   Render: () => <Render />,
@@ -370,7 +420,10 @@ const SKILL_ICON_MAP: Record<string, () => React.ReactNode> = {
   'C++': () => <CppIcon />,
   'Google Gemini API': () => <GeminiIcon />,
   'Gemini API': () => <GeminiIcon />,
+  Gemini: () => <GeminiIcon />,
   'OpenAI API': () => <OpenAiIcon />,
+  OpenAI: () => <OpenAiIcon />,
+  LiveKit: () => <LiveKitIcon />,
   LangChain: () => <LangChainIcon />,
   RAG: () => <RagIcon />,
   Embeddings: () => <EmbeddingsIcon />,

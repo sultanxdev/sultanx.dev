@@ -1,100 +1,85 @@
-import Bun from '@/components/technologies/Bun';
-import JavaScript from '@/components/technologies/JavaScript';
-import MongoDB from '@/components/technologies/MongoDB';
-import NextJs from '@/components/technologies/NextJs';
-import NodeJs from '@/components/technologies/NodeJs';
-import PostgreSQL from '@/components/technologies/PostgreSQL';
-import Prisma from '@/components/technologies/Prisma';
-import ReactIcon from '@/components/technologies/ReactIcon';
-import TypeScript from '@/components/technologies/TypeScript';
+// ─── About Configuration ──────────────────────────────────────────
+// Single source of truth for the About section.
+// Update text, portrait image, education, selected projects, principles,
+// or building loop steps here without touching the component.
 
-export const mySkills = [
-  <ReactIcon key="react" />,
-  <Bun key="bun" />,
-  <JavaScript key="javascript" />,
-  <TypeScript key="typescript" />,
-  <MongoDB key="mongodb" />,
-  <NextJs key="nextjs" />,
-  <NodeJs key="nodejs" />,
-  <PostgreSQL key="postgresql" />,
-  <Prisma key="prisma" />,
-];
-
-export const aboutSkills = [
-  { name: 'React', icon: <ReactIcon /> },
-  { name: 'Next.js', icon: <NextJs /> },
-  { name: 'TypeScript', icon: <TypeScript /> },
-  { name: 'JavaScript', icon: <JavaScript /> },
-  { name: 'Node.js', icon: <NodeJs /> },
-  { name: 'PostgreSQL', icon: <PostgreSQL /> },
-  { name: 'MongoDB', icon: <MongoDB /> },
-  { name: 'Prisma', icon: <Prisma /> },
-];
+export interface AboutSelectedWorkItem {
+  name: string;
+  description: string;
+  href: string;
+  icon: 'layers' | 'network' | 'activity';
+}
 
 export const about = {
   eyebrow: 'About Me',
-  heading: 'Behind the code.',
+  heading: 'Behind the code',
+  /** Dedicated portrait displayed ONLY in the About section */
+  image: '/assets/about-portrait.jpg',
+  status: 'Open to full-time roles · On-site / Remote / Relocation',
   name: 'Sultan Alam',
-  role: 'Full-Stack Engineer | AI & Backend Systems',
-  company: 'Founding Engineer, Parsona',
-  location: 'India · Remote-friendly',
-  parsona: {
-    label: 'Currently building · Parsona',
-    role: 'Founding Engineer',
-    description:
-      'An AI layer for customer conversations and business workflows.',
-    logo: '/company/parsona-logo-light.png',
-    websiteLabel: 'parsona.live',
-    websiteHref: 'https://parsona.live',
-  },
-  websiteLabel: 'parsona.live',
-  websiteHref: 'https://parsona.live',
+  role: 'Full-Stack Engineer · Backend & AI Systems',
+  education: 'B.Tech in Computer Science · SISTec (RGPV) · 2022 – 2026',
+  lead: 'I build full-stack software products with a focus on backend engineering, distributed systems, and AI-powered workflows.',
   description:
-    'I build reliable software products, AI-powered workflows, and scalable backend systems. Explore my work across distributed systems, AI agents, and modern web applications.',
+    'My work spans TypeScript applications, scalable APIs, event-driven architectures, and real-time AI systems. I care about clean system design, reliability, and building software that solves real-world problems.',
+  selectedWork: {
+    label: 'Selected Engineering Work',
+    items: [
+      {
+        name: 'Zyvan',
+        description: 'Webhook infrastructure · Reliability · Event processing',
+        href: 'https://www.zyvan.dev',
+        icon: 'layers',
+      },
+      {
+        name: 'OrbitAI',
+        description: 'AI voice receptionist · LiveKit · RAG & lead qualification',
+        href: 'https://orbitai.sultanx.dev/',
+        icon: 'network',
+      },
+    ] satisfies AboutSelectedWorkItem[],
+  },
   philosophy: {
-    eyebrow: 'My Engineering Principles',
-    heading: 'How I Approach Engineering',
-    description:
-      'The principles behind the way I design, build, and ship software.',
+    eyebrow: 'Engineering Principles',
   },
   principles: [
     {
       number: '01',
       title: 'Own the full stack',
       description:
-        'Connect data, APIs, and interfaces into one coherent product.',
+        'Data, APIs, queues, and UI shipped as one coherent product.',
     },
     {
       number: '02',
       title: 'Design for failure',
       description:
-        'Plan for retries, edge cases, idempotency, and observable behavior.',
+        'Retries, idempotency, edge cases, and clear observability by default.',
     },
     {
       number: '03',
       title: 'Ship with intent',
       description:
-        'Choose maintainable solutions over unnecessary complexity.',
+        'Maintainable architecture over unnecessary abstraction.',
     },
     {
       number: '04',
       title: 'Understand first',
       description:
-        'Clarify user needs, constraints, and success criteria.',
+        'Clarify user needs, constraints, and success metrics early.',
     },
     {
       number: '05',
       title: 'Build for change',
-      description: 'Keep boundaries clear and code easy to revisit.',
+      description: 'Clear module boundaries that stay easy to evolve.',
     },
     {
       number: '06',
       title: 'Validate & iterate',
-      description: 'Test behavior, learn from feedback, and improve.',
+      description: 'Measure real behavior, learn fast, and refine continuously.',
     },
   ],
   buildingLoop: {
-    label: 'My Building Loop',
+    label: 'Building loop',
     steps: ['Understand', 'Design', 'Build', 'Validate', 'Iterate'],
   },
 };

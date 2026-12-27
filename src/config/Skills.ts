@@ -1,138 +1,113 @@
 // ─── Skills Configuration ─────────────────────────────────────────
 // Single source of truth for the Skills section.
-// Add, remove, or reorder skills or groups here — the sticky stack cards,
-// jump navigation, counts, and responsive grid update automatically.
+// Add, remove, or reorder layers, core skills, or toolkit items here —
+// filter tabs, counts, icons, and layout update automatically.
 
 export interface Skill {
   /** Display name shown on the tile (matched against SkillIcon.tsx) */
   name: string;
-  /** Fallback dot color if no icon is registered in SkillIcon.tsx */
+  /** Brand hex accent used for icon badge tint and hover glow */
   color: string;
-  /** Optional short role label shown under the skill name */
+  /** Short role label shown under the skill name */
   subtitle?: string;
 }
 
 export interface SkillGroup {
-  /** Unique identifier used for React keys */
+  /** Unique identifier used for filter tabs and React keys */
   id: string;
-  /** Category title shown on the card header */
+  /** Category title shown on the row header */
   label: string;
-  /** Compact label used in the sticky jump navigation bar */
+  /** Compact label used in the filter tab bar */
   shortLabel: string;
-  /** One-line description of how you use this layer */
-  description: string;
-  /** Desktop grid column count (default: 4; mobile always uses 2) */
-  columns?: 2 | 3 | 4;
-  /** Singular/plural label for the count badge (default: tool / tools) */
-  unit?: { singular: string; plural: string };
-  /** List of skills under this category */
+  /** Right-aligned focus hint shown on the row header */
+  hint: string;
+  /** Row index accent color */
+  accent: string;
+  /** Core skills under this category */
   skills: Skill[];
 }
 
-/** Highlighted core tools shown in the top Daily Stack strip */
-export const dailyStack: string[] = [
-  'TypeScript',
-  'Next.js',
-  'Node.js',
-  'PostgreSQL',
-  'Redis',
-];
+export const skillsHeading = {
+  subHeading: 'Technical',
+  heading: 'Skills',
+  description:
+    'Core technologies I use daily to design, ship, and scale production systems.',
+  stackLabel: 'Daily tech stack',
+  toolkitLabel: 'Also in my toolkit',
+};
 
 export const skillGroups: SkillGroup[] = [
   {
     id: 'frontend',
-    label: 'Frontend & UI',
+    label: 'Frontend',
     shortLabel: 'Frontend',
-    description:
-      'Interfaces, design systems, interactive motion & client state.',
-    columns: 4,
+    hint: 'UI · State · Speed',
+    accent: '#06b6d4',
     skills: [
-      { name: 'React', color: '#61dafb' },
-      { name: 'Next.js', color: '#888888' },
-      { name: 'Tailwind CSS', color: '#06b6d4' },
-      { name: 'Shadcn UI', color: '#0b0b0b' },
-      { name: 'Framer Motion', color: '#22c55e' },
-      { name: 'GSAP', color: '#0ae448' },
-      { name: 'TanStack Query', color: '#ff4154' },
-      { name: 'Zustand', color: '#764abc' },
+      { name: 'TypeScript', color: '#3178c6', subtitle: 'Primary' },
+      { name: 'Next.js', color: '#71717a', subtitle: 'App Router' },
+      { name: 'React', color: '#06b6d4', subtitle: 'UI Library' },
+      { name: 'Tailwind CSS', color: '#38bdf8', subtitle: 'Design System' },
     ],
   },
   {
     id: 'backend',
-    label: 'Backend & Data',
+    label: 'Backend',
     shortLabel: 'Backend',
-    description:
-      'APIs, durable queues, idempotent workers, realtime & storage.',
-    columns: 4,
+    hint: 'APIs · Queues · Storage',
+    accent: '#10b981',
     skills: [
-      { name: 'Node.js', color: '#339933' },
-      { name: 'Express', color: '#888888' },
-      { name: 'Socket.IO', color: '#010101' },
-      { name: 'Prisma', color: '#2d3748' },
-      { name: 'PostgreSQL', color: '#4169e1' },
-      { name: 'MongoDB', color: '#4db33d' },
-      { name: 'Redis', color: '#dc382d' },
-      { name: 'RabbitMQ', color: '#ff6600' },
+      { name: 'Node.js', color: '#539e43', subtitle: 'Runtime' },
+      { name: 'PostgreSQL', color: '#336791', subtitle: 'Primary DB' },
+      { name: 'Redis', color: '#dc382d', subtitle: 'Cache · PubSub' },
+      { name: 'RabbitMQ', color: '#ff6600', subtitle: 'Queues' },
     ],
   },
   {
     id: 'ai',
-    label: 'AI & Agents',
-    shortLabel: 'AI & Agents',
-    description:
-      'RAG retrieval pipelines, embeddings, tool calling & voice agents.',
-    columns: 4,
+    label: 'AI systems',
+    shortLabel: 'AI',
+    hint: 'Agents · Voice · Retrieval',
+    accent: '#8b5cf6',
     skills: [
-      { name: 'OpenAI API', color: '#10a37f' },
-      { name: 'Gemini API', color: '#4285f4' },
-      { name: 'LangChain', color: '#10b981' },
-      { name: 'RAG', color: '#8b5cf6' },
-      { name: 'Embeddings', color: '#a855f7' },
-      { name: 'pgvector', color: '#336791' },
-      { name: 'Tool Calling', color: '#ec4899' },
-      { name: 'Voice AI', color: '#14b8a6' },
+      { name: 'OpenAI', color: '#10a37f', subtitle: 'LLM · Tools' },
+      { name: 'Gemini', color: '#4285f4', subtitle: 'Multimodal' },
+      { name: 'LiveKit', color: '#06b6d4', subtitle: 'Voice · WebRTC' },
+      { name: 'RAG', color: '#8b5cf6', subtitle: 'pgvector' },
     ],
   },
   {
     id: 'cloud',
-    label: 'Cloud & DevOps',
+    label: 'Cloud',
     shortLabel: 'Cloud',
-    description:
-      'Containerized deploys, CI/CD automation & edge infrastructure.',
-    columns: 4,
+    hint: 'Containers · Edge · CI/CD',
+    accent: '#f97316',
     skills: [
-      { name: 'Docker', color: '#2496ed' },
-      { name: 'Git', color: '#f05032' },
-      { name: 'GitHub Actions', color: '#2088ff' },
-      { name: 'CI/CD', color: '#ff6b6b' },
-      { name: 'AWS', color: '#ff9900' },
-      { name: 'Cloudflare', color: '#f38020' },
-      { name: 'Vercel', color: '#888888' },
-      { name: 'Linux', color: '#fcc624' },
-    ],
-  },
-  {
-    id: 'languages',
-    label: 'Languages',
-    shortLabel: 'Languages',
-    description:
-      'Typed full-stack, scripting, systems & relational query languages.',
-    columns: 3,
-    unit: { singular: 'language', plural: 'languages' },
-    skills: [
-      { name: 'TypeScript', color: '#3178c6', subtitle: 'Primary' },
-      { name: 'JavaScript', color: '#f7df1e', subtitle: 'ESNext' },
-      { name: 'Python', color: '#3776ab', subtitle: 'AI / Scripts' },
-      { name: 'SQL', color: '#336791', subtitle: 'PostgreSQL' },
-      { name: 'C++', color: '#00599c', subtitle: 'DSA / Core' },
-      { name: 'C', color: '#283593', subtitle: 'Systems' },
+      { name: 'Docker', color: '#2496ed', subtitle: 'Containers' },
+      { name: 'AWS', color: '#ff9900', subtitle: 'EC2 · S3 · RDS' },
+      { name: 'Cloudflare', color: '#f38020', subtitle: 'Workers · Edge' },
+      { name: 'GH Actions', color: '#2088ff', subtitle: 'CI/CD' },
     ],
   },
 ];
 
-/** Section heading config */
-export const skillsHeading = {
-  subHeading: 'Technical',
-  heading: 'Skills & Stack',
-  description: 'Scroll to stack through each engineering layer.',
-};
+/** Secondary technologies shown in the open "Also in my toolkit" row */
+export const alsoInToolkit: string[] = [
+  'Express',
+  'Socket.IO',
+  'Prisma',
+  'MongoDB',
+  'pgvector',
+  'LangChain',
+  'Tool Calling',
+  'Embeddings',
+  'Shadcn UI',
+  'Motion',
+  'TanStack Query',
+  'Zustand',
+  'Python',
+  'SQL',
+  'Git',
+  'Vercel',
+  'Linux',
+];

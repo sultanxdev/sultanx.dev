@@ -8,24 +8,42 @@ export const footerConfig = {
     label: 'Parsona',
     href: 'https://parsona.live',
   },
+  whatsapp: {
+    label: 'WhatsApp',
+    href: 'https://wa.me/919507374902?text=Hi%20Sultan%2C%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20connect.',
+    number: '+91 9507374902',
+  },
   exploreLinks: [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/#projects' },
     { label: 'Experience', href: '/#experience' },
     { label: 'Skills', href: '/#skills' },
   ],
-  links: [
+  connectLinks: [
     {
-      label: 'GitHub',
-      href: 'https://github.com/sultanxdev',
+      label: 'Hire Me',
+      href: '/contact',
+      icon: 'dot' as const,
+      external: false,
     },
     {
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/sultanalam436/',
+      label: 'WhatsApp',
+      href: 'https://wa.me/919507374902?text=Hi%20Sultan%2C%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20connect.',
+      icon: 'whatsapp' as const,
+      external: true,
+      ariaLabel: 'Message on WhatsApp +91 9507374902',
     },
     {
-      label: 'Email',
-      href: 'mailto:sultanalamdev@gmail.com',
+      label: 'View Resume',
+      href: '/resume',
+      icon: 'resume' as const,
+      external: false,
+    },
+    {
+      label: 'Contact',
+      href: '/contact',
+      icon: 'contact' as const,
+      external: false,
     },
   ],
 };

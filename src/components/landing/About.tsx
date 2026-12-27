@@ -1,17 +1,103 @@
 'use client';
 
-import { about } from '@/config/About';
-import { heroConfig, socialLinks } from '@/config/Hero';
-import { ArrowUpRight } from 'lucide-react';
+import { type AboutSelectedWorkItem, about } from '@/config/About';
+import { socialLinks } from '@/config/Hero';
+import { cn } from '@/lib/utils';
+import { ArrowUpRight, GraduationCap } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'next-view-transitions';
+import Image from 'next/image';
 import React from 'react';
 
 import Container from '../common/Container';
-import ParsonaLogo from '../common/ParsonaLogo';
-import SectionHeading from '../common/SectionHeading';
+import PastelHoverSurface from '../common/PastelHoverSurface';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
-import AsciiPortrait from './AsciiPortrait';
+
+function WorkBubbleRow({ item }: { item: AboutSelectedWorkItem }) {
+  return (
+    <PastelHoverSurface
+      as="a"
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="border-border flex items-center justify-between gap-3.5 border-b px-2.5 py-3.5 dark:border-white/[0.08]"
+    >
+      <div className="relative z-10 flex min-w-0 items-center gap-3.5">
+        <span className="flex size-6 shrink-0 items-center justify-center text-zinc-900 transition-colors duration-300 group-hover/pastel:text-zinc-950 dark:text-zinc-100 dark:group-hover/pastel:text-zinc-950">
+          <WorkIcon type={item.icon} />
+        </span>
+        <div className="min-w-0">
+          <p className="text-foreground text-sm leading-tight font-bold tracking-[-0.01em] transition-colors duration-300 group-hover/pastel:text-zinc-950">
+            {item.name}
+          </p>
+          <p className="text-muted-foreground mt-0.5 text-[11.5px] leading-snug transition-colors duration-300 group-hover/pastel:text-zinc-800">
+            {item.description}
+          </p>
+        </div>
+      </div>
+      <ArrowUpRight
+        aria-hidden="true"
+        className="text-muted-foreground relative z-10 size-4 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/pastel:translate-x-1 group-hover/pastel:-translate-y-1 group-hover/pastel:text-zinc-950 motion-reduce:group-hover/pastel:translate-x-0 motion-reduce:group-hover/pastel:translate-y-0"
+      />
+    </PastelHoverSurface>
+  );
+}
+
+function WorkIcon({ type }: { type: AboutSelectedWorkItem['icon'] }) {
+  if (type === 'network') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="size-[22px]"
+      >
+        <circle cx="12" cy="5.5" r="2.2" />
+        <circle cx="5.5" cy="17.5" r="2.2" />
+        <circle cx="18.5" cy="17.5" r="2.2" />
+        <path d="M10.7 7.3 6.8 15.6M13.3 7.3l3.9 8.3M7.7 17.5h8.6" />
+      </svg>
+    );
+  }
+
+  if (type === 'activity') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="size-[22px]"
+      >
+        <path d="M4 20v-4M9 20v-8M14 20V8M19 20V4" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-[22px]"
+    >
+      <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+      <path d="m3 12 9 4.5 9-4.5" />
+      <path d="m3 16.5 9 4.5 9-4.5" />
+    </svg>
+  );
+}
 
 export default function About() {
   const prefersReducedMotion = useReducedMotion();
@@ -20,32 +106,58 @@ export default function About() {
     ? { duration: 0 }
     : { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const };
 
+  const workItems = about.selectedWork.items;
+  const workCountLabel = `${String(workItems.length).padStart(2, '0')} ${
+    workItems.length === 1 ? 'PROJECT' : 'PROJECTS'
+  }`;
+
   return (
     <Container id="about" className="mt-10 scroll-mt-24 sm:mt-14">
-      <SectionHeading subHeading={about.eyebrow} heading={about.heading} />
+      {/* Header */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={revealTransition}
+      >
+        <p className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
+          <span
+            aria-hidden="true"
+            className="bg-muted-foreground/50 inline-block h-px w-3.5"
+          />
+          {about.eyebrow}
+        </p>
+        <h2 className="text-foreground mt-1.5 text-2xl font-bold tracking-tight sm:text-[1.75rem]">
+          {about.heading}
+          <span className="text-emerald-500">.</span>
+        </h2>
+      </motion.div>
 
-      {/* Main Two-Column Identity & Introduction */}
+      {/* Main Two-Column Open Layout */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={revealTransition}
-        className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[210px_minmax(0,1fr)] md:items-start md:gap-9"
+        className="mt-7 grid grid-cols-1 gap-8 sm:grid-cols-[296px_minmax(0,1fr)] sm:items-start sm:gap-9"
       >
-        {/* Left Column — Personal Identity */}
-        <div className="flex flex-col gap-2.5">
-          <AsciiPortrait
-            src={heroConfig.avatar}
-            alt={about.name}
-            sizes="(max-width: 767px) 100vw, 210px"
-            className="border-border aspect-square h-auto w-full rounded-xl border md:h-[210px] md:w-[210px] dark:border-white/12"
-          />
+        {/* Left Column — Full-Color Static Portrait & Open Social Row */}
+        <div className="flex max-w-[340px] flex-col gap-3.5 sm:max-w-none">
+          <div className="border-border relative aspect-[3/4] w-full overflow-hidden rounded-[10px] border bg-zinc-950 dark:border-white/12">
+            <Image
+              src={about.image}
+              alt={about.name}
+              fill
+              sizes="(max-width: 639px) 340px, 296px"
+              className="object-cover object-top grayscale contrast-[1.08]"
+            />
+          </div>
 
-          <div
+          <nav
             aria-label="Social links"
-            className="border-border flex w-full items-center justify-around gap-1 rounded-lg border bg-zinc-50 px-2.5 py-1.5 md:justify-between dark:border-white/[0.08] dark:bg-[#111113]"
+            className="grid grid-cols-4 items-center py-0.5"
           >
-            {socialLinks.map((link) => {
+            {socialLinks.map((link, idx) => {
               const isMail = link.href.startsWith('mailto:');
               return (
                 <Tooltip key={link.name} delayDuration={0}>
@@ -55,7 +167,12 @@ export default function About() {
                       target={isMail ? undefined : '_blank'}
                       rel={isMail ? undefined : 'noopener noreferrer'}
                       aria-label={link.name}
-                      className="text-muted-foreground hover:text-foreground inline-flex size-9 items-center justify-center rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/[0.06]"
+                      className={cn(
+                        'text-muted-foreground hover:text-emerald-600 dark:text-zinc-300 dark:hover:text-emerald-400',
+                        'relative inline-flex h-[38px] items-center justify-center transition-colors',
+                        idx > 0 &&
+                          'before:bg-border dark:before:bg-white/15 before:absolute before:top-[9px] before:bottom-[9px] before:left-0 before:w-px',
+                      )}
                     >
                       <span className="inline-flex size-[18px] items-center justify-center [&>svg]:size-full">
                         {link.icon}
@@ -66,139 +183,110 @@ export default function About() {
                 </Tooltip>
               );
             })}
-          </div>
+          </nav>
         </div>
 
-        {/* Right Column — Introduction & Parsona */}
-        <div className="flex min-w-0 flex-col gap-5">
-          <div className="space-y-2.5">
-            <div>
-              <h3 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
-                {about.name}
-              </h3>
-              <p className="text-muted-foreground mt-0.5 text-sm font-medium">
-                {about.role} &middot; {about.company}
-              </p>
-            </div>
-
-            <p className="text-muted-foreground max-w-[60ch] text-[0.94rem] leading-relaxed">
-              {about.description}
-            </p>
+        {/* Right Column — Identity, Bio & Selected Engineering Work */}
+        <div className="flex min-w-0 flex-col">
+          <div className="mb-2.5 inline-flex flex-wrap items-center gap-2 text-xs leading-snug font-semibold text-emerald-600 dark:text-emerald-400">
+            <span
+              aria-hidden="true"
+              className="size-[7px] shrink-0 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(34,197,94,0.2)]"
+            />
+            <span>{about.status}</span>
           </div>
 
-          {/* Currently Building — Parsona */}
-          <div className="border-border flex flex-col justify-between gap-4 rounded-xl border bg-zinc-50 p-4 sm:flex-row sm:items-center dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex min-w-0 items-start gap-3.5">
-              <div className="border-border relative mt-0.5 flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-2 dark:border-white/15 dark:bg-[#0b0b0d]">
-                <ParsonaLogo size={24} className="size-full" />
-              </div>
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-emerald-500"
-                  />
-                  {about.parsona.label}
+          <h3 className="text-foreground text-[32px] leading-[1.06] font-extrabold tracking-[-0.03em]">
+            {about.name}
+            <span className="text-emerald-500">.</span>
+          </h3>
+          <p className="text-muted-foreground mt-1.5 text-[13.5px] leading-snug font-medium">
+            {about.role}
+          </p>
+          <p className="text-muted-foreground mt-2 flex flex-wrap items-center gap-1.5 text-xs leading-snug">
+            <GraduationCap
+              className="text-muted-foreground/80 size-[15px] shrink-0"
+              aria-hidden="true"
+            />
+            <span>{about.education}</span>
+          </p>
+
+          <p className="text-foreground mt-5 text-[15px] leading-[1.48] font-bold tracking-[-0.015em]">
+            {about.lead}
+          </p>
+          <p className="text-muted-foreground mt-2.5 text-[13px] leading-[1.62]">
+            {about.description}
+          </p>
+
+          {/* Selected Engineering Work */}
+          {workItems.length > 0 && (
+            <div className="mt-6.5">
+              <div className="border-border flex items-center justify-between gap-3 border-b pb-2.5 dark:border-white/[0.08]">
+                <span className="text-foreground font-mono text-[11px] font-bold tracking-[0.12em] uppercase">
+                  {about.selectedWork.label}
                 </span>
-                <p className="text-foreground mt-1 text-xs font-semibold">
-                  {about.parsona.role}
-                </p>
-                <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
-                  {about.parsona.description}
-                </p>
+                <span className="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.08em]">
+                  {workCountLabel}
+                </span>
               </div>
-            </div>
 
-            <a
-              href={about.parsona.websiteHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-border text-foreground hover:bg-accent inline-flex w-full shrink-0 items-center justify-center gap-1 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors sm:w-fit dark:border-white/12"
-            >
-              <span>{about.parsona.websiteLabel}</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-          </div>
+              {workItems.map((item) => (
+                <WorkBubbleRow key={item.name} item={item} />
+              ))}
+            </div>
+          )}
         </div>
       </motion.div>
 
-      {/* Engineering Philosophy — Full-Width Prominent Section */}
+      {/* Open Engineering Principles Grid */}
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
         transition={revealTransition}
-        className="border-border mt-10 rounded-2xl border bg-zinc-50 p-5 sm:mt-12 sm:p-7 dark:border-white/[0.08] dark:bg-[#111113]"
+        className="border-border mt-10 border-t pt-6 dark:border-white/[0.08]"
       >
-        <div className="max-w-2xl">
-          <p className="text-muted-foreground font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2.5">
+          <span className="text-foreground font-mono text-[11px] font-bold tracking-[0.12em] uppercase">
             {about.philosophy.eyebrow}
-          </p>
-          <h3 className="text-foreground mt-1.5 text-xl font-bold tracking-tight uppercase sm:text-2xl">
-            {about.philosophy.heading}
-          </h3>
-          <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-            {about.philosophy.description}
-          </p>
-        </div>
-
-        {/* Six Principles: 3x2 Desktop, 2-col Tablet, 1-col Mobile */}
-        <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {about.principles.map((item, idx) => (
-            <motion.article
-              key={item.number}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : {
-                      duration: 0.35,
-                      delay: idx * 0.05,
-                      ease: [0.22, 1, 0.36, 1] as const,
-                    }
-              }
-              className="border-border bg-background/80 flex h-full flex-col rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/35 motion-reduce:hover:translate-y-0 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
-            >
-              <span className="font-mono text-sm font-bold tracking-wider text-emerald-600 tabular-nums dark:text-emerald-400">
-                {item.number}
-              </span>
-              <h4 className="text-foreground mt-2 text-xs font-bold tracking-[0.06em] uppercase sm:text-[13px]">
-                {item.title}
-              </h4>
-              <p className="text-foreground/75 mt-1.5 text-xs leading-relaxed dark:text-zinc-300/85">
-                {item.description}
-              </p>
-            </motion.article>
-          ))}
-        </div>
-
-        {/* My Building Loop */}
-        <div className="border-border/80 mt-6 border-t pt-5 dark:border-white/[0.08]">
-          <p className="text-muted-foreground font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase">
-            {about.buildingLoop.label}
-          </p>
+          </span>
           <div
-            aria-label="My building loop"
-            className="mt-2.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase sm:gap-2"
+            aria-label={about.buildingLoop.label}
+            className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium"
           >
             {about.buildingLoop.steps.map((step, idx) => (
               <React.Fragment key={step}>
                 {idx > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="text-emerald-600/80 dark:text-emerald-400/80"
-                  >
+                  <span aria-hidden="true" className="font-bold text-emerald-500">
                     &rarr;
                   </span>
                 )}
-                <span className="border-border/80 bg-background/70 text-foreground/90 rounded-md border px-2 py-0.5 dark:border-white/[0.08] dark:bg-[#0b0b0d]">
-                  {step}
-                </span>
+                <span>{step}</span>
               </React.Fragment>
             ))}
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-5">
+          {about.principles.map((item) => (
+            <PastelHoverSurface
+              key={item.number}
+              as="article"
+              className="border-border rounded-xl border-b px-3 py-3.5 sm:[&:nth-child(n+4)]:border-b-0 dark:border-white/[0.08]"
+            >
+              <div className="relative z-10">
+                <span className="font-mono text-[10.5px] font-bold text-zinc-900 tabular-nums transition-colors duration-300 group-hover/pastel:text-zinc-950 dark:text-zinc-100">
+                  {item.number}
+                </span>
+                <h3 className="text-foreground mt-1.5 mb-1 text-[13.5px] font-bold tracking-[-0.01em] transition-colors duration-300 group-hover/pastel:text-zinc-950">
+                  {item.title}
+                </h3>
+                <p className="text-muted-foreground text-xs leading-[1.55] transition-colors duration-300 group-hover/pastel:text-zinc-800">
+                  {item.description}
+                </p>
+              </div>
+            </PastelHoverSurface>
+          ))}
         </div>
       </motion.div>
     </Container>

@@ -19,6 +19,7 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 
 import Container from '../common/Container';
+import PastelHoverSurface from '../common/PastelHoverSurface';
 import GithubIcon from '../svgs/Github';
 
 type PeriodRange = 'last12' | 'thisYear';
@@ -396,7 +397,7 @@ export default function GithubClient({
             </p>
             <h2 className="text-foreground mt-1 text-2xl font-bold tracking-tight sm:text-[1.7rem]">
               GitHub Activity
-              <span className="text-emerald-500">.</span>
+              <span className="text-[#e8a86b] dark:text-[#fed7aa]">.</span>
             </h2>
           </div>
 
@@ -416,79 +417,99 @@ export default function GithubClient({
 
         {/* Summary Metrics */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="border-border flex items-center gap-3 rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-              <Terminal className="size-4" />
+          <PastelHoverSurface
+            as="div"
+            className="border-border rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]"
+          >
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="border-border bg-background flex size-8 shrink-0 items-center justify-center rounded-lg border text-zinc-900 transition-colors duration-300 group-hover/pastel:border-zinc-950/15 group-hover/pastel:bg-zinc-950/10 group-hover/pastel:text-zinc-950 dark:border-white/12 dark:bg-[#0b0b0d] dark:text-zinc-100">
+                <Terminal className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-foreground text-base leading-tight font-bold tabular-nums transition-colors duration-300 group-hover/pastel:text-zinc-950">
+                  {totalContributions > 0
+                    ? totalContributions.toLocaleString()
+                    : '—'}
+                </p>
+                <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight transition-colors duration-300 group-hover/pastel:text-zinc-900">
+                  Contributions
+                </p>
+                <p className="text-muted-foreground/70 text-[10px] leading-tight transition-colors duration-300 group-hover/pastel:text-zinc-800">
+                  {period === 'last12' ? '(12 mo)' : `(${activity.year})`}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-foreground text-base leading-tight font-bold tabular-nums">
-                {totalContributions > 0
-                  ? totalContributions.toLocaleString()
-                  : '—'}
-              </p>
-              <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
-                Contributions
-              </p>
-              <p className="text-muted-foreground/70 text-[10px] leading-tight">
-                {period === 'last12' ? '(12 mo)' : `(${activity.year})`}
-              </p>
-            </div>
-          </div>
+          </PastelHoverSurface>
 
-          <div className="border-border flex items-center gap-3 rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-              <Flame className="size-4" />
+          <PastelHoverSurface
+            as="div"
+            className="border-border rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]"
+          >
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="border-border bg-background flex size-8 shrink-0 items-center justify-center rounded-lg border text-zinc-900 transition-colors duration-300 group-hover/pastel:border-zinc-950/15 group-hover/pastel:bg-zinc-950/10 group-hover/pastel:text-zinc-950 dark:border-white/12 dark:bg-[#0b0b0d] dark:text-zinc-100">
+                <Flame className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-foreground text-base leading-tight font-bold tabular-nums transition-colors duration-300 group-hover/pastel:text-zinc-950">
+                  {currentStreak} days
+                </p>
+                <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight transition-colors duration-300 group-hover/pastel:text-zinc-900">
+                  Current streak
+                </p>
+                <p className="text-muted-foreground/70 text-[10px] leading-tight tabular-nums transition-colors duration-300 group-hover/pastel:text-zinc-800">
+                  Best: {maxStreak}d
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-foreground text-base leading-tight font-bold tabular-nums">
-                {currentStreak} days
-              </p>
-              <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
-                Current streak
-              </p>
-              <p className="text-muted-foreground/70 text-[10px] leading-tight tabular-nums">
-                Best: {maxStreak}d
-              </p>
-            </div>
-          </div>
+          </PastelHoverSurface>
 
-          <div className="border-border flex items-center gap-3 rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-              <GitPullRequest className="size-4" />
+          <PastelHoverSurface
+            as="div"
+            className="border-border rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]"
+          >
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="border-border bg-background flex size-8 shrink-0 items-center justify-center rounded-lg border text-zinc-900 transition-colors duration-300 group-hover/pastel:border-zinc-950/15 group-hover/pastel:bg-zinc-950/10 group-hover/pastel:text-zinc-950 dark:border-white/12 dark:bg-[#0b0b0d] dark:text-zinc-100">
+                <GitPullRequest className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-foreground text-base leading-tight font-bold tabular-nums transition-colors duration-300 group-hover/pastel:text-zinc-950">
+                  {activity.pullRequests !== null
+                    ? activity.pullRequests.toLocaleString()
+                    : '—'}
+                </p>
+                <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight transition-colors duration-300 group-hover/pastel:text-zinc-900">
+                  Pull requests
+                </p>
+                <p className="text-muted-foreground/70 text-[10px] leading-tight transition-colors duration-300 group-hover/pastel:text-zinc-800">
+                  All-time PRs
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-foreground text-base leading-tight font-bold tabular-nums">
-                {activity.pullRequests !== null
-                  ? activity.pullRequests.toLocaleString()
-                  : '—'}
-              </p>
-              <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
-                Pull requests
-              </p>
-              <p className="text-muted-foreground/70 text-[10px] leading-tight">
-                All-time PRs
-              </p>
-            </div>
-          </div>
+          </PastelHoverSurface>
 
-          <div className="border-border flex items-center gap-3 rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-500">
-              <Code2 className="size-4" />
+          <PastelHoverSurface
+            as="div"
+            className="border-border rounded-xl border bg-zinc-50 px-3.5 py-3 dark:border-white/[0.08] dark:bg-[#111113]"
+          >
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="border-border bg-background flex size-8 shrink-0 items-center justify-center rounded-lg border text-zinc-900 transition-colors duration-300 group-hover/pastel:border-zinc-950/15 group-hover/pastel:bg-zinc-950/10 group-hover/pastel:text-zinc-950 dark:border-white/12 dark:bg-[#0b0b0d] dark:text-zinc-100">
+                <Code2 className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-foreground truncate text-base leading-tight font-bold transition-colors duration-300 group-hover/pastel:text-zinc-950">
+                  {activity.topLanguage?.name ?? 'TypeScript'}
+                </p>
+                <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight transition-colors duration-300 group-hover/pastel:text-zinc-900">
+                  Top language
+                </p>
+                <p className="text-muted-foreground/70 text-[10px] leading-tight tabular-nums transition-colors duration-300 group-hover/pastel:text-zinc-800">
+                  {activity.topLanguage
+                    ? `${activity.topLanguage.percentage}%`
+                    : 'Primary stack'}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-foreground truncate text-base leading-tight font-bold">
-                {activity.topLanguage?.name ?? 'TypeScript'}
-              </p>
-              <p className="text-muted-foreground mt-0.5 text-[11px] leading-tight">
-                Top language
-              </p>
-              <p className="text-muted-foreground/70 text-[10px] leading-tight tabular-nums">
-                {activity.topLanguage
-                  ? `${activity.topLanguage.percentage}%`
-                  : 'Primary stack'}
-              </p>
-            </div>
-          </div>
+          </PastelHoverSurface>
         </div>
 
         {/* Contribution Heatmap */}
@@ -568,7 +589,7 @@ export default function GithubClient({
                 href={`https://github.com/${activity.username}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-foreground inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors hover:text-emerald-600 dark:hover:text-emerald-400"
+                className="text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1 text-xs font-medium transition-colors"
               >
                 <span>View all commits</span>
                 <ArrowUpRight className="size-3.5" />
@@ -578,12 +599,12 @@ export default function GithubClient({
             <div className="divide-border/70 divide-y dark:divide-white/[0.06]">
               {recentCommits.map((commit) => {
                 const rowContent = (
-                  <>
+                  <div className="relative z-10 flex w-full min-w-0 items-center gap-3">
                     <span
-                      className={`flex size-6 shrink-0 items-center justify-center rounded border ${
+                      className={`border-border bg-background flex size-6 shrink-0 items-center justify-center rounded border transition-colors duration-300 group-hover/pastel:border-zinc-950/15 group-hover/pastel:bg-zinc-950/10 group-hover/pastel:text-zinc-950 dark:border-white/12 dark:bg-[#0b0b0d] ${
                         commit.isPrivate
-                          ? 'border-amber-500/25 bg-amber-500/10 text-amber-500'
-                          : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500'
+                          ? 'text-muted-foreground dark:text-zinc-400'
+                          : 'text-zinc-900 dark:text-zinc-100'
                       }`}
                     >
                       {commit.isPrivate ? (
@@ -594,7 +615,7 @@ export default function GithubClient({
                     </span>
 
                     <span
-                      className={`hidden w-36 shrink-0 truncate font-mono text-xs font-medium sm:inline-block ${
+                      className={`hidden w-36 shrink-0 truncate font-mono text-xs font-medium transition-colors duration-300 group-hover/pastel:text-zinc-950 sm:inline-block ${
                         commit.isPrivate
                           ? 'text-muted-foreground italic'
                           : 'text-foreground/90'
@@ -605,15 +626,15 @@ export default function GithubClient({
 
                     <div className="min-w-0 flex-1">
                       <p
-                        className={`truncate text-xs font-medium transition-colors ${
+                        className={`truncate text-xs font-medium transition-colors duration-300 group-hover/pastel:text-zinc-950 ${
                           commit.isPrivate
                             ? 'text-muted-foreground'
-                            : 'text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
+                            : 'text-foreground'
                         }`}
                       >
                         {commit.message}
                       </p>
-                      <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px]">
+                      <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px] transition-colors duration-300 group-hover/pastel:text-zinc-800">
                         <span className="max-w-[115px] truncate sm:hidden">
                           {commit.repo}
                         </span>
@@ -621,10 +642,10 @@ export default function GithubClient({
                           &middot;
                         </span>
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 ${
+                          className={`inline-flex shrink-0 items-center gap-1 transition-colors duration-300 group-hover/pastel:text-zinc-900 ${
                             commit.isPrivate
-                              ? 'text-amber-500/90'
-                              : 'text-emerald-500'
+                              ? 'text-muted-foreground/80'
+                              : 'text-zinc-700 dark:text-zinc-300'
                           }`}
                         >
                           {commit.isPrivate ? (
@@ -641,34 +662,36 @@ export default function GithubClient({
 
                     <span
                       title={formatCommitTooltip(commit.date)}
-                      className="text-muted-foreground shrink-0 text-[11px] tabular-nums"
+                      className="text-muted-foreground shrink-0 text-[11px] tabular-nums transition-colors duration-300 group-hover/pastel:text-zinc-800"
                     >
                       {formatCommitTimestamp(commit.date, nowMs)}
                     </span>
-                  </>
+                  </div>
                 );
 
                 if (commit.isPrivate || !commit.url) {
                   return (
-                    <div
+                    <PastelHoverSurface
                       key={commit.sha}
-                      className="flex items-center gap-3 py-2.5 first:pt-1 last:pb-0"
+                      as="div"
+                      className="rounded-lg px-2.5 py-2.5"
                     >
                       {rowContent}
-                    </div>
+                    </PastelHoverSurface>
                   );
                 }
 
                 return (
-                  <a
+                  <PastelHoverSurface
                     key={commit.sha}
+                    as="a"
                     href={commit.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-3 py-2.5 first:pt-1 last:pb-0"
+                    className="block rounded-lg px-2.5 py-2.5"
                   >
                     {rowContent}
-                  </a>
+                  </PastelHoverSurface>
                 );
               })}
             </div>

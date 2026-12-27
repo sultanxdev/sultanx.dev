@@ -1,317 +1,245 @@
 'use client';
 
-import { dailyStack, skillGroups, skillsHeading } from '@/config/Skills';
+import { alsoInToolkit, skillGroups, skillsHeading } from '@/config/Skills';
 import { cn } from '@/lib/utils';
-import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import React, { useState } from 'react';
 
 import Container from '../common/Container';
+import PastelHoverSurface from '../common/PastelHoverSurface';
 import SkillIcon from './SkillIcon';
 
-const GRID_COLS_CLASS: Record<2 | 3 | 4, string> = {
-  2: 'grid-cols-2',
-  3: 'grid-cols-2 sm:grid-cols-3',
-  4: 'grid-cols-2 sm:grid-cols-4',
-};
-
-const STICKY_BASE_TOP = 112;
-const STICKY_STEP = 10;
-
-function formatCount(
-  count: number,
-  unit: { singular: string; plural: string } = {
-    singular: 'tool',
-    plural: 'tools',
-  },
-): string {
-  return `${count} ${count === 1 ? unit.singular : unit.plural}`;
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean;
+  const num = parseInt(full, 16);
+  const r = (num >> 16) & 255;
+  const g = (num >> 8) & 255;
+  const b = num & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
 export default function Skills() {
-  const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    const slots = slotRefs.current.slice(0, skillGroups.length);
-    const cards = cardRefs.current.slice(0, skillGroups.length);
-    if (slots.length === 0) return;
-
-    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let scrollRaf: number | null = null;
-    let bound = false;
-
-    const resetCards = () => {
-      cards.forEach((card) => {
-        if (!card) return;
-        card.style.transform = '';
-        card.style.opacity = '';
-      });
-    };
-
-    const updateStack = () => {
-      scrollRaf = null;
-      if (motionMq.matches) return;
-
-      const vh = window.innerHeight || 800;
-      const isMobile = window.innerWidth < 640;
-      const travelSpan = isMobile
-        ? Math.max(180, vh * 0.42)
-        : Math.max(240, vh * 0.56);
-      const stickyTops = slots.map((slot, idx) =>
-        slot
-          ? parseFloat(getComputedStyle(slot).top) ||
-            STICKY_BASE_TOP + idx * STICKY_STEP
-          : STICKY_BASE_TOP + idx * STICKY_STEP,
-      );
-      const rects = slots.map((slot) =>
-        slot ? slot.getBoundingClientRect() : null,
-      );
-
-      let nextActive = 0;
-
-      for (let i = 0; i < slots.length; i++) {
-        const card = cards[i];
-        const rect = rects[i];
-        if (!card || !rect) continue;
-
-        let depth = 0;
-        for (let j = i + 1; j < slots.length; j++) {
-          const nextRect = rects[j];
-          if (!nextRect) continue;
-          const p = Math.min(
-            1,
-            Math.max(0, 1 - (nextRect.top - stickyTops[j]) / travelSpan),
-          );
-          depth += p;
-        }
-
-        if (rect.top <= stickyTops[i] + 40) {
-          nextActive = i;
-        }
-
-        const scale = Math.max(0.9, 1 - depth * 0.032);
-        const yShift = -(depth * 8);
-        const opacity = Math.max(0.76, 1 - depth * 0.08);
-
-        card.style.transform = `translate3d(0, ${yShift.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-        card.style.opacity = opacity.toFixed(3);
-      }
-
-      setActiveIndex((prev) => (prev === nextActive ? prev : nextActive));
-    };
-
-    const scheduleUpdate = () => {
-      if (scrollRaf === null) {
-        scrollRaf = requestAnimationFrame(updateStack);
-      }
-    };
-
-    const bind = () => {
-      if (!bound) {
-        window.addEventListener('scroll', scheduleUpdate, { passive: true });
-        window.addEventListener('resize', scheduleUpdate, { passive: true });
-        bound = true;
-      }
-      resetCards();
-      updateStack();
-    };
-
-    const unbind = () => {
-      if (bound) {
-        window.removeEventListener('scroll', scheduleUpdate);
-        window.removeEventListener('resize', scheduleUpdate);
-        bound = false;
-      }
-      if (scrollRaf !== null) {
-        cancelAnimationFrame(scrollRaf);
-        scrollRaf = null;
-      }
-      resetCards();
-    };
-
-    const evaluate = () => {
-      if (motionMq.matches) unbind();
-      else bind();
-    };
-
-    motionMq.addEventListener('change', evaluate);
-    evaluate();
-
-    return () => {
-      unbind();
-      motionMq.removeEventListener('change', evaluate);
-    };
-  }, []);
-
-  const handleJump = (idx: number) => {
-    const slot = slotRefs.current[idx];
-    if (!slot) return;
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    const topOffset = STICKY_BASE_TOP + idx * STICKY_STEP;
-    const targetY = Math.max(
-      0,
-      window.scrollY + slot.getBoundingClientRect().top - topOffset,
-    );
-    window.scrollTo({
-      top: targetY,
-      behavior: reduced ? 'auto' : 'smooth',
-    });
-  };
+  const [activeLayer, setActiveLayer] = useState<string>('all');
+  const prefersReducedMotion = useReducedMotion();
 
   if (skillGroups.length === 0) return null;
 
-  const totalGroups = String(skillGroups.length).padStart(2, '0');
+  const totalCore = skillGroups.reduce((sum, g) => sum + g.skills.length, 0);
+  const visibleGroups =
+    activeLayer === 'all'
+      ? skillGroups
+      : skillGroups.filter((group) => group.id === activeLayer);
+
+  const revealTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
     <Container id="skills" className="mt-10 scroll-mt-24 sm:mt-14">
-      {/* Header */}
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
-            <span
-              aria-hidden="true"
-              className="bg-muted-foreground/50 inline-block h-px w-3.5"
-            />
-            {skillsHeading.subHeading}
-          </p>
-          <h2 className="text-foreground mt-1.5 text-2xl font-bold tracking-tight sm:text-[1.75rem]">
-            {skillsHeading.heading}
-            <span className="text-emerald-500">.</span>
-          </h2>
-          <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-            {skillsHeading.description}
-          </p>
-        </div>
-
-        <span className="border-border text-muted-foreground inline-flex w-fit items-center gap-1.5 rounded-full border bg-zinc-50 px-3 py-1 font-mono text-[10.5px] font-semibold dark:border-white/[0.08] dark:bg-[#111113]">
-          <span
-            aria-hidden="true"
-            className="size-1.5 rounded-full bg-emerald-500"
-          />
-          {totalGroups} layers &middot;{' '}
-          {skillGroups.reduce((sum, g) => sum + g.skills.length, 0)} technologies
-        </span>
-      </div>
-
-      {/* Daily Stack Highlight Strip */}
-      {dailyStack.length > 0 && (
-        <div className="border-border mb-5 flex flex-col gap-3 rounded-xl border bg-zinc-50 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-white/[0.08] dark:bg-[#111113]">
-          <span className="inline-flex shrink-0 items-center gap-2 font-mono text-[11px] font-bold tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-emerald-500"
-            />
-            Daily Stack
-          </span>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-            {dailyStack.map((name) => (
+      <div className="px-2 sm:px-4">
+        {/* Section Header */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={revealTransition}
+          className="mb-7 flex flex-wrap items-end justify-between gap-4"
+        >
+          <div>
+            <p className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
               <span
-                key={name}
-                className="border-border bg-background text-foreground inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-[13px] font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/35 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
-              >
-                <span className="flex size-[18px] shrink-0 items-center justify-center">
-                  <SkillIcon name={name} color="#10b981" />
-                </span>
-                <span className="truncate">{name}</span>
-              </span>
-            ))}
+                aria-hidden="true"
+                className="bg-muted-foreground/50 inline-block h-px w-3.5"
+              />
+              {skillsHeading.subHeading}
+            </p>
+            <h2 className="text-foreground mt-2 text-2xl leading-tight font-bold tracking-tight sm:text-[1.85rem]">
+              {skillsHeading.heading}
+              <span className="text-[#e8a86b] dark:text-[#fed7aa]">.</span>
+            </h2>
+            <p className="text-muted-foreground mt-1.5 max-w-[54ch] text-sm leading-relaxed">
+              {skillsHeading.description}
+            </p>
           </div>
-        </div>
-      )}
 
-      {/* Sticky Jump Navigation */}
-      <nav
-        aria-label="Jump to skill layer"
-        className="bg-background/90 sticky top-[56px] z-10 mb-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto py-2.5 backdrop-blur-md [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
-      >
-        {skillGroups.map((group, idx) => {
-          const isActive = idx === activeIndex;
-          return (
+          <span className="text-muted-foreground inline-flex items-center gap-2 pb-0.5 font-mono text-[11px] font-semibold tabular-nums">
+            <span
+              aria-hidden="true"
+              className="size-[7px] rounded-full bg-[#fed7aa] shadow-[0_0_0_3px_rgba(254,215,170,0.28)]"
+            />
+            {skillGroups.length} layers &middot; {totalCore} core tools
+          </span>
+        </motion.div>
+
+        {/* Open Header Bar with Baseline-Aligned Underline Filter Tabs */}
+        <div className="border-border flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b dark:border-white/[0.08]">
+          <div className="flex items-center gap-2.5 pb-3.5">
+            <span
+              aria-hidden="true"
+              className="size-[7px] rounded-full bg-[#fed7aa] shadow-[0_0_0_3px_rgba(254,215,170,0.28)]"
+            />
+            <h3 className="text-foreground text-sm font-bold tracking-[-0.015em]">
+              {skillsHeading.stackLabel}
+            </h3>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter tech stack layer"
+            className="inline-flex flex-wrap gap-4 sm:gap-5"
+          >
             <button
-              key={group.id}
               type="button"
-              onClick={() => handleJump(idx)}
+              role="tab"
+              aria-selected={activeLayer === 'all'}
+              onClick={() => setActiveLayer('all')}
               className={cn(
-                'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-semibold whitespace-nowrap transition-colors',
-                isActive
-                  ? 'border-foreground bg-foreground text-background'
-                  : 'border-border bg-zinc-50 text-muted-foreground hover:text-foreground dark:border-white/[0.08] dark:bg-[#111113] dark:hover:border-white/15',
+                'relative -mb-px cursor-pointer border-b-[1.5px] pb-3.5 font-mono text-[11px] font-semibold transition-colors',
+                activeLayer === 'all'
+                  ? 'text-foreground border-[#e8a86b] dark:border-[#fed7aa]'
+                  : 'text-muted-foreground hover:text-foreground border-transparent',
               )}
             >
-              <span>{String(idx + 1).padStart(2, '0')}</span>
-              <span>{group.shortLabel}</span>
+              All
             </button>
-          );
-        })}
-      </nav>
 
-      {/* Sticky Stacked Skill Cards */}
-      <div className="relative pb-2">
-        {skillGroups.map((group, idx) => {
-          const isLast = idx === skillGroups.length - 1;
-          const cols = group.columns ?? 4;
-          return (
-            <div
-              key={group.id}
-              ref={(el) => {
-                slotRefs.current[idx] = el;
-              }}
-              style={{ top: `${STICKY_BASE_TOP + idx * STICKY_STEP}px` }}
-              className={cn('sticky', !isLast && 'mb-[18vh] sm:mb-[20vh]')}
-            >
-              <article
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                className="border-border origin-top rounded-2xl border bg-zinc-50 p-4 shadow-sm transition-colors duration-200 will-change-[transform,opacity] sm:p-6 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.45)]"
+            {skillGroups.map((group) => {
+              const isActive = activeLayer === group.id;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveLayer(group.id)}
+                  className={cn(
+                    'relative -mb-px cursor-pointer border-b-[1.5px] pb-3.5 font-mono text-[11px] font-semibold transition-colors',
+                    isActive
+                      ? 'text-foreground border-[#e8a86b] dark:border-[#fed7aa]'
+                      : 'text-muted-foreground hover:text-foreground border-transparent',
+                  )}
+                >
+                  {group.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Open Hairline-Separated Layer Rows */}
+        <div className="flex flex-col">
+          {visibleGroups.map((group) => {
+            const idx = skillGroups.findIndex((g) => g.id === group.id);
+            return (
+              <motion.div
+                key={group.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={revealTransition}
+                className="border-border border-b py-6 dark:border-white/[0.08]"
               >
-                {/* Card Header */}
-                <div className="border-border/80 mb-4 flex items-start justify-between gap-4 border-b pb-3.5 sm:mb-5 sm:pb-4 dark:border-white/[0.08]">
-                  <div className="min-w-0">
-                    <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-emerald-600 dark:text-emerald-400">
-                      {String(idx + 1).padStart(2, '0')} / {totalGroups}
+                <div className="mb-4 flex items-baseline justify-between gap-3">
+                  <div className="inline-flex items-center gap-2.5">
+                    <span
+                      className="font-mono text-[11px] font-bold tracking-[0.08em] tabular-nums"
+                      style={{ color: group.accent }}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <h3 className="text-foreground mt-1 text-lg font-bold tracking-tight sm:text-xl">
+                    <h4 className="text-foreground text-[14.5px] font-bold tracking-[-0.015em]">
                       {group.label}
-                    </h3>
-                    <p className="text-muted-foreground mt-0.5 text-[13px] leading-relaxed">
-                      {group.description}
-                    </p>
+                    </h4>
                   </div>
-                  <span className="border-border bg-background/80 text-muted-foreground mt-0.5 shrink-0 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-semibold whitespace-nowrap dark:border-white/[0.08] dark:bg-[#0b0b0d]">
-                    {formatCount(group.skills.length, group.unit)}
+                  <span className="text-muted-foreground font-mono text-[10.5px] tracking-[0.02em]">
+                    {group.hint}
                   </span>
                 </div>
 
-                {/* Balanced Technology Icon Grid */}
-                <div className={cn('grid gap-2.5 sm:gap-3', GRID_COLS_CLASS[cols])}>
-                  {group.skills.map((skill) => (
-                    <div
-                      key={skill.name}
-                      className="group/tile border-border bg-background/80 flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/35 motion-reduce:hover:translate-y-0 sm:px-3 dark:border-white/[0.08] dark:bg-[#0b0b0d] dark:hover:border-emerald-400/35"
-                    >
-                      <span className="border-border flex size-7 shrink-0 items-center justify-center rounded-lg border bg-zinc-50 p-1.5 sm:size-[30px] dark:border-white/[0.08] dark:bg-[#111113]">
-                        <SkillIcon name={skill.name} color={skill.color} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <span className="text-foreground block truncate text-xs leading-tight font-semibold tracking-[-0.01em]">
-                          {skill.name}
-                        </span>
-                        {skill.subtitle && (
-                          <span className="text-muted-foreground mt-0.5 block truncate font-mono text-[9.5px] leading-tight">
-                            {skill.subtitle}
+                <div className="grid grid-cols-2 gap-x-2.5 gap-y-2.5 sm:grid-cols-4 sm:gap-x-3 sm:gap-y-3">
+                  {group.skills.map((skill) => {
+                    const isNext = skill.name === 'Next.js';
+                    return (
+                      <PastelHoverSurface
+                        key={skill.name}
+                        as="div"
+                        enterMs={560}
+                        leaveMs={460}
+                        className="flex min-h-[48px] min-w-0 items-center rounded-[10px] px-2 py-1.5"
+                      >
+                        <div
+                          style={
+                            {
+                              '--brand-bg-light': hexToRgba(skill.color, 0.08),
+                              '--brand-bg-dark': hexToRgba(skill.color, 0.15),
+                              '--brand-border-light': hexToRgba(skill.color, 0.22),
+                              '--brand-border-dark': hexToRgba(skill.color, 0.3),
+                            } as React.CSSProperties
+                          }
+                          className="relative z-10 flex w-full min-w-0 items-center gap-2.5"
+                        >
+                          <span
+                            className={cn(
+                              'flex size-9 shrink-0 items-center justify-center rounded-[9px] border p-[7px] transition-all duration-300',
+                              'border-[var(--brand-border-light)] bg-[var(--brand-bg-light)]',
+                              'dark:border-[var(--brand-border-dark)] dark:bg-[var(--brand-bg-dark)]',
+                              'group-hover/pastel:border-zinc-950/15 group-hover/pastel:bg-white/75',
+                              isNext &&
+                                'dark:[&_circle]:stroke-white/25 dark:[&_circle]:stroke-[3.5] dark:group-hover/pastel:[&_circle]:stroke-transparent',
+                            )}
+                          >
+                            <SkillIcon name={skill.name} color={skill.color} />
                           </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                          <span className="min-w-0 flex-1">
+                            <span className="text-foreground block truncate text-[13px] leading-snug font-semibold tracking-[-0.01em] transition-colors duration-300 group-hover/pastel:text-zinc-950">
+                              {skill.name}
+                            </span>
+                            {skill.subtitle && (
+                              <span className="text-muted-foreground mt-0.5 block truncate font-mono text-[10px] leading-tight transition-colors duration-300 group-hover/pastel:text-zinc-800">
+                                {skill.subtitle}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      </PastelHoverSurface>
+                    );
+                  })}
                 </div>
-              </article>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Open Secondary Toolkit Row */}
+        {alsoInToolkit.length > 0 && (
+          <div className="flex flex-col gap-3 pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground font-mono text-[10.5px] font-bold tracking-[0.14em] uppercase">
+                {skillsHeading.toolkitLabel}
+              </span>
+              <span className="text-muted-foreground font-mono text-[10.5px] tabular-nums">
+                {alsoInToolkit.length} technologies
+              </span>
             </div>
-          );
-        })}
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {alsoInToolkit.map((tech) => (
+                <span
+                  key={tech}
+                  className="text-muted-foreground hover:text-foreground font-mono text-[11.5px] font-medium transition-colors"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </Container>
   );
