@@ -7,8 +7,11 @@ export const preloaderConfig = {
   /** Master toggle to enable or disable the first-load intro */
   enabled: true,
 
-  /** Play only once per browser tab session (skips on internal navigation/refresh) */
+  /** Play only once per browser tab session (skips on internal navigation / back-forward) */
   showOncePerSession: true,
+
+  /** Also replay when the visitor explicitly reloads the page (F5 / refresh) */
+  showOnReload: true,
 
   /** sessionStorage key used when showOncePerSession is enabled */
   storageKey: 'sultanx_preloader_seen',
@@ -21,10 +24,14 @@ export const preloaderConfig = {
   welcomeText: 'Welcome to my world!',
   showEyes: true,
 
-  /** Theme-matched curtain colors (synced with globals.css --background) */
+  /** Theme-matched curtain & text colors (edit here to recolor the preloader) */
   colors: {
     lightBackground: '#ffffff',
+    lightText: '#09090b',
+    lightCaption: '#71717a',
     darkBackground: '#0a0a0a',
+    darkText: '#fafafa',
+    darkCaption: '#a1a1aa',
   },
 
   /** Preloader timing controls (in milliseconds) */

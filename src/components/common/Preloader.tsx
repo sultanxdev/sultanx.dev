@@ -25,6 +25,7 @@ export default function Preloader() {
 
     const {
       showOncePerSession,
+      showOnReload,
       storageKey,
       respectReducedMotion,
       timing,
@@ -37,7 +38,12 @@ export default function Preloader() {
       return;
     }
 
-    if (showOncePerSession) {
+    const navEntry = window.performance?.getEntriesByType?.(
+      'navigation',
+    )?.[0] as PerformanceNavigationTiming | undefined;
+    const isReload = navEntry?.type === 'reload';
+
+    if (showOncePerSession && !(showOnReload && isReload)) {
       try {
         if (window.sessionStorage.getItem(storageKey) === '1') {
           document.documentElement.dataset.preloaderDone = '1';
@@ -169,7 +175,17 @@ export default function Preloader() {
       id="site-preloader"
       ref={overlayRef}
       aria-hidden="true"
-      className="fixed inset-0 z-[140] bg-white text-[#09090b] select-none dark:bg-[#0a0a0a] dark:text-[#fafafa]"
+      className="fixed inset-0 z-[140] select-none bg-[var(--pl-bg-light)] text-[var(--pl-fg-light)] dark:bg-[var(--pl-bg-dark)] dark:text-[var(--pl-fg-dark)]"
+      style={
+        {
+          '--pl-bg-light': preloaderConfig.colors.lightBackground,
+          '--pl-fg-light': preloaderConfig.colors.lightText,
+          '--pl-cap-light': preloaderConfig.colors.lightCaption,
+          '--pl-bg-dark': preloaderConfig.colors.darkBackground,
+          '--pl-fg-dark': preloaderConfig.colors.darkText,
+          '--pl-cap-dark': preloaderConfig.colors.darkCaption,
+        } as React.CSSProperties
+      }
     >
       <canvas
         ref={canvasRef}
@@ -189,7 +205,7 @@ export default function Preloader() {
           0%
         </span>
         {preloaderConfig.caption && (
-          <span className="text-muted-foreground mt-2.5 font-mono text-[10px] tracking-[0.18em] uppercase">
+          <span className="mt-2.5 font-mono text-[10px] tracking-[0.18em] text-[var(--pl-cap-light)] uppercase dark:text-[var(--pl-cap-dark)]">
             {preloaderConfig.caption}
           </span>
         )}

@@ -257,20 +257,21 @@ export default function Footer() {
       <SectionDivider className="my-0" />
 
       {/* Bottom Metadata Row */}
-      <Container className="py-5">
-        <div className="flex flex-col items-start justify-between gap-2.5 font-mono text-[11px] text-zinc-500 sm:flex-row sm:items-center sm:gap-4 dark:text-white/45">
-          <p>
-            &copy; {year} {footerConfig.developer}. {footerConfig.copyright}
+      <Container className="py-4 sm:py-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 font-mono text-[11px] text-zinc-500 dark:text-white/45">
+          <p className="order-1">
+            &copy; {year} {footerConfig.developer}
+            <span className="hidden sm:inline">. {footerConfig.copyright}</span>
           </p>
 
-          <p className="text-zinc-500/90 dark:text-white/40">
+          <p className="order-3 w-full text-zinc-500/90 sm:order-2 sm:w-auto dark:text-white/40">
             {footerConfig.tagline}
           </p>
 
           <button
             type="button"
             onClick={handleBackToTop}
-            className="oaksun-link group inline-flex cursor-pointer items-center gap-1 text-zinc-600 transition-colors hover:text-zinc-950 dark:text-white/55 dark:hover:text-white"
+            className="oaksun-link group order-2 inline-flex cursor-pointer items-center gap-1 whitespace-nowrap text-zinc-600 transition-colors hover:text-zinc-950 sm:order-3 dark:text-white/55 dark:hover:text-white"
           >
             <span>Back to top</span>
             <ArrowUp

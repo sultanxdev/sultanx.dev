@@ -27,7 +27,7 @@ export default function RootLayout({
           {preloaderConfig.enabled && (
             <script
               dangerouslySetInnerHTML={{
-                __html: `(function(){try{var k=${JSON.stringify(preloaderConfig.storageKey)};var once=${preloaderConfig.showOncePerSession};var rm=${preloaderConfig.respectReducedMotion}&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||(once&&window.sessionStorage.getItem(k)==='1')){document.documentElement.dataset.preloaderDone='1';}}catch(e){}})();`,
+                __html: `(function(){try{var k=${JSON.stringify(preloaderConfig.storageKey)};var once=${preloaderConfig.showOncePerSession};var onReload=${preloaderConfig.showOnReload};var rm=${preloaderConfig.respectReducedMotion}&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;var nav=window.performance&&window.performance.getEntriesByType&&window.performance.getEntriesByType('navigation')[0];var isReload=nav&&nav.type==='reload';if(rm||(once&&!(onReload&&isReload)&&window.sessionStorage.getItem(k)==='1')){document.documentElement.dataset.preloaderDone='1';}}catch(e){}})();`,
               }}
             />
           )}
