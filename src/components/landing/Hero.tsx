@@ -101,26 +101,37 @@ export default function Hero() {
                 <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
                   Core Technologies
                 </p>
-                <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
+                <div className="mt-2.5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-1.5">
                   {skills.map((skill) => {
                     const SkillComponent =
                       skillComponents[
                         skill.component as keyof typeof skillComponents
                       ];
+                    const isCloudflare = skill.name === 'Cloudflare';
+                    const isLiveKit = skill.name === 'LiveKit / WebRTC';
                     return (
                       <Link
                         key={skill.name}
                         href={skill.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="skill-inner-shadow inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-black/10 bg-black/[0.02] px-2 py-1 text-[10.5px] font-semibold text-neutral-800 transition-transform duration-150 hover:-translate-y-0.5 sm:justify-start sm:px-2.5 sm:py-1 sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200"
+                        className={`skill-inner-shadow inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-md border border-black/10 bg-black/[0.02] px-2 py-1.5 text-[11px] leading-none font-semibold whitespace-nowrap text-neutral-800 transition-transform duration-150 hover:-translate-y-0.5 sm:h-auto sm:shrink-0 sm:justify-start sm:px-2.5 sm:py-1 sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200 ${isCloudflare ? 'hidden sm:inline-flex' : ''}`}
                       >
                         {SkillComponent && (
-                          <span className="size-3 shrink-0 sm:size-3.5">
+                          <span className="inline-flex size-3.5 shrink-0 items-center justify-center [&>svg]:size-full">
                             <SkillComponent />
                           </span>
                         )}
-                        <span>{skill.name}</span>
+                        {isLiveKit ? (
+                          <>
+                            <span className="truncate sm:hidden">LiveKit</span>
+                            <span className="hidden sm:inline">
+                              {skill.name}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="truncate">{skill.name}</span>
+                        )}
                       </Link>
                     );
                   })}

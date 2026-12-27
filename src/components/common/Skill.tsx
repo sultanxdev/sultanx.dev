@@ -12,10 +12,13 @@ export default function Skill({ name, href, children }: SkillProps) {
     <Link
       href={href ?? ''}
       target="_blank"
-      className="skill-inner-shadow inline-flex items-center self-end rounded-md border border-dashed border-black/20 bg-black/5 px-2 py-1 text-sm text-black dark:border-white/30 dark:bg-white/15 dark:text-white"
+      rel="noopener noreferrer"
+      className="skill-inner-shadow inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-black/10 bg-black/[0.03] px-2 py-1 text-[11.5px] leading-none font-semibold whitespace-nowrap text-neutral-900 transition-colors hover:border-black/25 hover:bg-black/[0.06] sm:px-2.5 sm:text-xs dark:border-white/12 dark:bg-white/[0.06] dark:text-neutral-100 dark:hover:border-white/25 dark:hover:bg-white/[0.1]"
     >
-      <div className="size-4 flex-shrink-0">{children}</div>
-      <p className="ml-1 text-sm font-bold">{name}</p>
+      <span className="inline-flex size-3.5 shrink-0 items-center justify-center [&>svg]:size-full">
+        {children}
+      </span>
+      <span>{name}</span>
     </Link>
   );
 }

@@ -39,14 +39,14 @@ function ToolCallingIcon() {
 
 function CloudflareWorkersIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M17.2 17.5H6.6a3.6 3.6 0 0 1-.5-7.16A5.2 5.2 0 0 1 16.3 9.4a3.9 3.9 0 0 1 .9 8.1Z"
+        d="M16.51 16.82l.23-.8c.26-.88.17-1.7-.24-2.31-.38-.56-1.01-.88-1.77-.91l-8.1-.11a.14.14 0 0 1-.12-.07.18.18 0 0 1-.02-.15.22.22 0 0 1 .18-.15l8.18-.11c.97-.04 2.02-.83 2.38-1.8l.47-1.22a.41.41 0 0 0 .02-.22A5.36 5.36 0 0 0 7.5 8.12a2.41 2.41 0 0 0-1.69-.46 2.46 2.46 0 0 0-2.16 2.86c.02.16.05.32.1.47A3.47 3.47 0 0 0 .5 14.45c0 .18.01.36.04.53a.17.17 0 0 0 .17.14h15.62c.09 0 .17-.06.2-.15l-.02-.15z"
         fill="#F38020"
-        fillOpacity="0.22"
-        stroke="#F38020"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
+      />
+      <path
+        d="M19.34 10.67c-.08 0-.16 0-.24.01a.12.12 0 0 0-.1.09l-.32 1.1c-.26.88-.17 1.7.24 2.31.38.56 1.01.88 1.77.91l1.54.09c.07 0 .13.03.16.08a.18.18 0 0 1 .02.15.22.22 0 0 1-.18.15l-1.6.09c-.97.04-2.02.83-2.38 1.8l-.12.3a.12.12 0 0 0 .11.16h5.49a.14.14 0 0 0 .14-.11 4.16 4.16 0 0 0-4.53-7.13z"
+        fill="#FAAE40"
       />
     </svg>
   );
@@ -103,14 +103,14 @@ const parsonaTechnologies: Technology[] = [
     icon: <RabbitMQ />,
   },
   {
-    name: 'LiveKit / WebRTC',
-    href: 'https://livekit.io/',
-    icon: <LiveKit />,
-  },
-  {
     name: 'Redis',
     href: 'https://redis.io/',
     icon: <Redis />,
+  },
+  {
+    name: 'LiveKit',
+    href: 'https://livekit.io/',
+    icon: <LiveKit />,
   },
   {
     name: 'AI Agents',
@@ -135,14 +135,10 @@ const parsonaTechnologies: Technology[] = [
   {
     name: 'AWS',
     href: 'https://aws.amazon.com/',
-    icon: (
-      <span className="inline-flex size-full rounded-sm bg-neutral-900 p-0.5 dark:bg-transparent dark:p-0">
-        <AWS />
-      </span>
-    ),
+    icon: <AWS />,
   },
   {
-    name: 'Cloudflare Workers',
+    name: 'Cloudflare',
     href: 'https://workers.cloudflare.com/',
     icon: <CloudflareWorkersIcon />,
   },

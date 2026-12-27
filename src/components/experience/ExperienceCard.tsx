@@ -150,7 +150,7 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
           />
           Technology Stack
         </h4>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {experience.technologies.map((technology, techIndex: number) => (
             <Skill
               key={techIndex}
