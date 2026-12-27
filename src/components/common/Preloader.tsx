@@ -79,11 +79,18 @@ export default function Preloader() {
       return;
     }
 
-    const isDark = document.documentElement.classList.contains('dark');
-    const activeRgb = hexToRgbNorm(
-      isDark ? colors.darkBackground : colors.lightBackground,
-    );
-    const dir = isDark ? -1.0 : 1.0;
+    const isSiteDark = document.documentElement.classList.contains('dark');
+    const isFixed = preloaderConfig.colorMode === 'fixed';
+
+    // 'invert' => light site gets dark preloader, dark site gets light preloader
+    const bgHex = isFixed
+      ? preloaderConfig.fixed.background
+      : isSiteDark
+        ? colors.lightBackground
+        : colors.darkBackground;
+
+    const activeRgb = hexToRgbNorm(bgHex);
+    const dir = isSiteDark ? 1.0 : -1.0;
     const draw = createZigzagDissolveRenderer(canvas, shader);
     const seed = Math.random() * 50;
 
@@ -170,14 +177,29 @@ export default function Preloader() {
     return null;
   }
 
+  const isFixed = preloaderConfig.colorMode === 'fixed';
+  const fixedRgb = hexToRgbNorm(preloaderConfig.fixed.background);
+  const fixedLuminance =
+    0.299 * fixedRgb[0] + 0.587 * fixedRgb[1] + 0.114 * fixedRgb[2];
+  const fixedIsLight = fixedLuminance > 0.55;
+
   return (
     <div
       id="site-preloader"
       ref={overlayRef}
       aria-hidden="true"
-      className="fixed inset-0 z-[140] select-none bg-[var(--pl-bg-light)] text-[var(--pl-fg-light)] dark:bg-[var(--pl-bg-dark)] dark:text-[var(--pl-fg-dark)]"
+      data-color-mode={preloaderConfig.colorMode}
+      data-fixed-tone={isFixed ? (fixedIsLight ? 'light' : 'dark') : undefined}
+      className={
+        isFixed
+          ? 'fixed inset-0 z-[140] select-none bg-[var(--pl-fixed-bg)] text-[var(--pl-fixed-fg)]'
+          : 'fixed inset-0 z-[140] select-none bg-[var(--pl-bg-dark)] text-[var(--pl-fg-dark)] dark:bg-[var(--pl-bg-light)] dark:text-[var(--pl-fg-light)]'
+      }
       style={
         {
+          '--pl-fixed-bg': preloaderConfig.fixed.background,
+          '--pl-fixed-fg': preloaderConfig.fixed.text,
+          '--pl-fixed-cap': preloaderConfig.fixed.caption,
           '--pl-bg-light': preloaderConfig.colors.lightBackground,
           '--pl-fg-light': preloaderConfig.colors.lightText,
           '--pl-cap-light': preloaderConfig.colors.lightCaption,
@@ -205,7 +227,13 @@ export default function Preloader() {
           0%
         </span>
         {preloaderConfig.caption && (
-          <span className="mt-2.5 font-mono text-[10px] tracking-[0.18em] text-[var(--pl-cap-light)] uppercase dark:text-[var(--pl-cap-dark)]">
+          <span
+            className={
+              isFixed
+                ? 'mt-2.5 font-mono text-[10px] tracking-[0.18em] text-[var(--pl-fixed-cap)] uppercase'
+                : 'mt-2.5 font-mono text-[10px] tracking-[0.18em] text-[var(--pl-cap-dark)] uppercase dark:text-[var(--pl-cap-light)]'
+            }
+          >
             {preloaderConfig.caption}
           </span>
         )}

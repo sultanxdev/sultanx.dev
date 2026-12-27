@@ -24,7 +24,21 @@ export const preloaderConfig = {
   welcomeText: 'Welcome to my world!',
   showEyes: true,
 
-  /** Theme-matched curtain & text colors (edit here to recolor the preloader) */
+  /**
+   * Preloader color mode:
+   * - 'invert': Light site -> Black preloader, Dark site -> White preloader
+   * - 'fixed':  Always use the universal `fixed` color regardless of site theme
+   */
+  colorMode: 'invert' as 'invert' | 'fixed',
+
+  /** Universal preloader colors used when colorMode is set to 'fixed' */
+  fixed: {
+    background: '#0a0a0a',
+    text: '#fafafa',
+    caption: '#a1a1aa',
+  },
+
+  /** Site theme backgrounds (used for 'invert' preloader & Light <-> Dark switch) */
   colors: {
     lightBackground: '#ffffff',
     lightText: '#09090b',

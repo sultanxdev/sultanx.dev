@@ -476,21 +476,24 @@ html.is-theme-dissolving body {
 }
 
 .preloader-eyes {
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.18));
-}
-
-.dark .preloader-eyes {
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
 }
 
 .preloader-sclera {
   fill: #ffffff;
-  stroke: #09090b;
-  stroke-width: 2.6;
+  stroke: none;
 }
 
-.dark .preloader-sclera {
-  stroke: none;
+/* Invert mode on dark site -> light preloader needs crisp dark eye outlines */
+.dark #site-preloader[data-color-mode='invert'] .preloader-eyes,
+#site-preloader[data-fixed-tone='light'] .preloader-eyes {
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.16));
+}
+
+.dark #site-preloader[data-color-mode='invert'] .preloader-sclera,
+#site-preloader[data-fixed-tone='light'] .preloader-sclera {
+  stroke: #09090b;
+  stroke-width: 2.6;
 }
 
 .preloader-eye {
