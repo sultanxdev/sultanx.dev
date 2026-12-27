@@ -58,6 +58,15 @@ export default function CTA({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
   const lastColorRef = useRef<string>('');
+  const leaveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current);
+      }
+    };
+  }, []);
 
   const pickPastel = useCallback(() => {
     let next: string = PASTEL_COLORS[0];
@@ -98,14 +107,23 @@ export default function CTA({
     const card = cardRef.current;
     const glow = glowRef.current;
     if (!card || !glow || prefersReducedMotion) return;
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    glow.style.backgroundColor = pickPastel();
-    glow.style.left = `${x}px`;
-    glow.style.top = `${y}px`;
-    glow.style.opacity = '0.22';
-    glow.style.transform = 'translate(-50%, -50%) scale(1)';
+    glow.style.willChange = 'transform, opacity';
+    glow.style.background = `radial-gradient(circle, ${pickPastel()} 0%, transparent 68%)`;
+    glow.style.transition = 'none';
+    glow.style.transform = `translate3d(${x - 200}px, ${y - 200}px, 0) scale(0.85)`;
+    requestAnimationFrame(() => {
+      glow.style.transition =
+        'opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1)';
+      glow.style.opacity = '0.28';
+      glow.style.transform = `translate3d(${x - 200}px, ${y - 200}px, 0) scale(1)`;
+    });
   };
 
   const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -113,15 +131,19 @@ export default function CTA({
     const glow = glowRef.current;
     if (!card || !glow || prefersReducedMotion) return;
     const rect = card.getBoundingClientRect();
-    glow.style.left = `${e.clientX - rect.left}px`;
-    glow.style.top = `${e.clientY - rect.top}px`;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    glow.style.transform = `translate3d(${x - 200}px, ${y - 200}px, 0) scale(1)`;
   };
 
   const handleCardLeave = () => {
     const glow = glowRef.current;
     if (!glow) return;
     glow.style.opacity = '0';
-    glow.style.transform = 'translate(-50%, -50%) scale(0.75)';
+    leaveTimerRef.current = window.setTimeout(() => {
+      leaveTimerRef.current = null;
+      glow.style.willChange = 'auto';
+    }, 720);
   };
 
   return (
@@ -148,24 +170,24 @@ export default function CTA({
             className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-[#a7f3d0] via-[#fbcfe8] to-[#ddd6fe] opacity-80 dark:opacity-65"
           />
 
-          {/* Soft ambient pastel washes */}
+          {/* Soft ambient pastel washes (radial gradients avoid heavy blur rasterization) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-28 -right-24 size-72 rounded-full bg-[#ddd6fe]/35 blur-3xl dark:bg-[#ddd6fe]/12"
+            className="pointer-events-none absolute -top-28 -right-24 size-80 rounded-full bg-[radial-gradient(circle,rgba(221,214,254,0.45)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(221,214,254,0.16)_0%,transparent_70%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -left-24 size-72 rounded-full bg-[#fed7aa]/30 blur-3xl dark:bg-[#fbcfe8]/10"
+            className="pointer-events-none absolute -bottom-28 -left-24 size-80 rounded-full bg-[radial-gradient(circle,rgba(254,215,170,0.42)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(251,207,232,0.14)_0%,transparent_70%)]"
           />
 
-          {/* Interactive slow cursor-tracking pastel spotlight */}
+          {/* Interactive slow GPU-composited cursor-tracking pastel spotlight */}
           <div
             ref={glowRef}
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 size-80 rounded-full opacity-0 blur-3xl transition-[opacity,transform,left,top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="pointer-events-none absolute top-0 left-0 size-[400px] rounded-full opacity-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              backgroundColor: PASTEL_COLORS[5],
-              transform: 'translate(-50%, -50%) scale(0.75)',
+              background: `radial-gradient(circle, ${PASTEL_COLORS[5]} 0%, transparent 68%)`,
+              transform: 'translate3d(0, 0, 0) scale(0.85)',
             }}
           />
 

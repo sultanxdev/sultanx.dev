@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 
 export const PASTEL_COLORS = [
   '#a7f3d0', // soft mint
@@ -29,9 +29,9 @@ interface PastelHoverSurfaceProps {
 }
 
 /**
- * Reusable cursor-tracking pastel bubble hover surface matching the
- * Selected Engineering Work / SULTAN / BubbleButton interaction.
- * Exposes `group/pastel` for child contrast inversion on hover.
+ * Reusable GPU-composited cursor-tracking pastel bubble hover surface.
+ * Uses pure translate3d + scale (no left/top layout/paint work) and enables
+ * will-change only during active hover to keep idle GPU memory near zero.
  */
 export default function PastelHoverSurface({
   as = 'div',
@@ -45,9 +45,18 @@ export default function PastelHoverSurface({
   leaveMs = 600,
 }: PastelHoverSurfaceProps) {
   const surfaceRef = useRef<HTMLElement | null>(null);
-  const bubbleRef = useRef<HTMLSpanElement | null>(null);
+  const posRef = useRef<HTMLSpanElement | null>(null);
+  const scaleRef = useRef<HTMLSpanElement | null>(null);
   const lastColorRef = useRef<string>('');
-  const scaleRef = useRef<number>(3);
+  const rafRef = useRef<number | null>(null);
+  const leaveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
 
   const pickPastel = useCallback(() => {
     let next: string = PASTEL_COLORS[0];
@@ -69,61 +78,91 @@ export default function PastelHoverSurface({
     return { rect, x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
+  const clearPending = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  };
+
   const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
-    const bubble = bubbleRef.current;
+    const pos = posRef.current;
+    const scaler = scaleRef.current;
     const coords = getCoords(e);
-    if (!bubble || !coords) return;
+    if (!pos || !scaler || !coords) return;
+
+    clearPending();
 
     const { rect, x, y } = coords;
     const targetScale = (Math.max(rect.width, rect.height) / 100) * 2.25;
-    scaleRef.current = targetScale;
-    bubble.style.backgroundColor = pickPastel();
+    scaler.style.backgroundColor = pickPastel();
+    pos.style.willChange = 'transform';
+    scaler.style.willChange = 'transform';
 
     if (prefersReducedMotion()) {
-      bubble.style.transition = 'none';
-      bubble.style.left = '50%';
-      bubble.style.top = '50%';
-      bubble.style.transform = `translate(-50%, -50%) scale(${targetScale})`;
+      pos.style.transition = 'none';
+      scaler.style.transition = 'none';
+      pos.style.transform = `translate3d(${rect.width / 2}px, ${rect.height / 2}px, 0)`;
+      scaler.style.transform = `scale(${targetScale})`;
       return;
     }
 
-    bubble.style.transition = 'none';
-    bubble.style.left = `${x}px`;
-    bubble.style.top = `${y}px`;
-    bubble.style.transform = 'translate(-50%, -50%) scale(0.08)';
-    void bubble.offsetWidth;
-    bubble.style.transition = `transform ${enterMs}ms cubic-bezier(0.22, 1, 0.36, 1), left 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1)`;
-    bubble.style.transform = `translate(-50%, -50%) scale(${targetScale})`;
+    pos.style.transition = 'none';
+    scaler.style.transition = 'none';
+    pos.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    scaler.style.transform = 'scale(0.08)';
+
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      pos.style.transition =
+        'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+      scaler.style.transition = `transform ${enterMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+      scaler.style.transform = `scale(${targetScale})`;
+    });
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (prefersReducedMotion()) return;
-    const bubble = bubbleRef.current;
+    const pos = posRef.current;
     const coords = getCoords(e);
-    if (!bubble || !coords) return;
-    bubble.style.left = `${coords.x}px`;
-    bubble.style.top = `${coords.y}px`;
-    bubble.style.transform = `translate(-50%, -50%) scale(${scaleRef.current})`;
+    if (!pos || !coords) return;
+    pos.style.transform = `translate3d(${coords.x}px, ${coords.y}px, 0)`;
   };
 
   const handleMouseLeave = (e: React.MouseEvent<HTMLElement>) => {
-    const bubble = bubbleRef.current;
+    const pos = posRef.current;
+    const scaler = scaleRef.current;
     const coords = getCoords(e);
-    if (!bubble || !coords) return;
+    if (!pos || !scaler || !coords) return;
+
+    clearPending();
 
     if (prefersReducedMotion()) {
-      bubble.style.transition = 'none';
-      bubble.style.transform = 'translate(-50%, -50%) scale(0)';
+      pos.style.transition = 'none';
+      scaler.style.transition = 'none';
+      scaler.style.transform = 'scale(0)';
+      pos.style.willChange = 'auto';
+      scaler.style.willChange = 'auto';
       return;
     }
 
     const { rect, x, y } = coords;
     const angle = Math.atan2(y - rect.height / 2, x - rect.width / 2);
     const dist = Math.max(rect.width, rect.height) * 0.5;
-    bubble.style.transition = `transform ${leaveMs}ms cubic-bezier(0.4, 0, 0.2, 1), left ${leaveMs}ms cubic-bezier(0.4, 0, 0.2, 1), top ${leaveMs}ms cubic-bezier(0.4, 0, 0.2, 1)`;
-    bubble.style.left = `${x + Math.cos(angle) * dist}px`;
-    bubble.style.top = `${y + Math.sin(angle) * dist}px`;
-    bubble.style.transform = 'translate(-50%, -50%) scale(0)';
+    pos.style.transition = `transform ${leaveMs}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+    scaler.style.transition = `transform ${leaveMs}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+    pos.style.transform = `translate3d(${x + Math.cos(angle) * dist}px, ${y + Math.sin(angle) * dist}px, 0)`;
+    scaler.style.transform = 'scale(0)';
+
+    leaveTimerRef.current = window.setTimeout(() => {
+      leaveTimerRef.current = null;
+      pos.style.willChange = 'auto';
+      scaler.style.willChange = 'auto';
+    }, leaveMs + 30);
   };
 
   const sharedClasses = cn(
@@ -135,11 +174,17 @@ export default function PastelHoverSurface({
 
   const bubbleLayer = (
     <span
-      ref={bubbleRef}
+      ref={posRef}
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 size-[100px] rounded-full will-change-transform"
-      style={{ transform: 'translate(-50%, -50%) scale(0)' }}
-    />
+      className="pointer-events-none absolute top-0 left-0 size-0"
+      style={{ transform: 'translate3d(0, 0, 0)' }}
+    >
+      <span
+        ref={scaleRef}
+        className="block -mt-[50px] -ml-[50px] size-[100px] rounded-full"
+        style={{ transform: 'scale(0)' }}
+      />
+    </span>
   );
 
   if (as === 'a') {

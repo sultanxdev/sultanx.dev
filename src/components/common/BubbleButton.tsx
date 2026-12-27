@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils';
 import { Link } from 'next-view-transitions';
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 
 const PASTEL_COLORS = [
   '#a7f3d0', // soft mint / emerald
@@ -42,7 +42,7 @@ export type BubbleButtonProps = BubbleButtonAsLink | BubbleButtonAsButton;
 
 /**
  * Button/Link replicating oaksun.studio's cursor-tracking expanding bubble fill
- * and overshoot pop scale on hover, without requiring GSAP.
+ * and overshoot pop scale using pure GPU translate3d + scale transforms.
  */
 export default function BubbleButton({
   children,
@@ -51,9 +51,18 @@ export default function BubbleButton({
   ...props
 }: BubbleButtonProps) {
   const containerRef = useRef<HTMLElement | null>(null);
+  const posRef = useRef<HTMLSpanElement | null>(null);
   const bubbleRef = useRef<HTMLSpanElement | null>(null);
   const lastColorRef = useRef<string>('');
-  const scaleRef = useRef<number>(2);
+  const rafRef = useRef<number | null>(null);
+  const leaveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
 
   const pickPastel = useCallback(() => {
     let next: string = PASTEL_COLORS[0];
@@ -63,6 +72,17 @@ export default function BubbleButton({
     lastColorRef.current = next;
     return next;
   }, []);
+
+  const clearPending = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  };
 
   const getCoords = (e: React.MouseEvent<HTMLElement>) => {
     const el = containerRef.current;
@@ -80,72 +100,84 @@ export default function BubbleButton({
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    const pos = posRef.current;
     const bubble = bubbleRef.current;
     const coords = getCoords(e);
-    if (!bubble || !coords) return;
+    if (!pos || !bubble || !coords) return;
+
+    clearPending();
 
     const { rect, x, y } = coords;
-    const targetScale = Math.max(rect.width, rect.height) / 100 * 2.3;
-    scaleRef.current = targetScale;
+    const targetScale = (Math.max(rect.width, rect.height) / 100) * 2.3;
 
     if (variant === 'primary') {
       bubble.style.backgroundColor = pickPastel();
     }
 
+    pos.style.willChange = 'transform';
+    bubble.style.willChange = 'transform';
+
     if (prefersReducedMotion()) {
+      pos.style.transition = 'none';
       bubble.style.transition = 'none';
-      bubble.style.left = '50%';
-      bubble.style.top = '50%';
-      bubble.style.transform = `translate(-50%, -50%) scale(${targetScale})`;
+      pos.style.transform = `translate3d(${rect.width / 2}px, ${rect.height / 2}px, 0)`;
+      bubble.style.transform = `scale(${targetScale})`;
       return;
     }
 
+    pos.style.transition = 'none';
     bubble.style.transition = 'none';
-    bubble.style.left = `${x}px`;
-    bubble.style.top = `${y}px`;
-    bubble.style.transform = 'translate(-50%, -50%) scale(0.1)';
-    // Commit starting frame before animating expansion
-    void bubble.offsetWidth;
-    bubble.style.transition =
-      'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), left 0.1s linear, top 0.1s linear';
-    bubble.style.transform = `translate(-50%, -50%) scale(${targetScale})`;
+    pos.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    bubble.style.transform = 'scale(0.1)';
+
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      pos.style.transition = 'transform 0.12s linear';
+      bubble.style.transition = 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)';
+      bubble.style.transform = `scale(${targetScale})`;
+    });
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (prefersReducedMotion()) return;
-    const bubble = bubbleRef.current;
+    const pos = posRef.current;
     const coords = getCoords(e);
-    if (!bubble || !coords) return;
+    if (!pos || !coords) return;
 
-    bubble.style.left = `${coords.x}px`;
-    bubble.style.top = `${coords.y}px`;
-    bubble.style.transform = `translate(-50%, -50%) scale(${scaleRef.current})`;
+    pos.style.transform = `translate3d(${coords.x}px, ${coords.y}px, 0)`;
   };
 
   const handleMouseLeave = (e: React.MouseEvent<HTMLElement>) => {
+    const pos = posRef.current;
     const bubble = bubbleRef.current;
     const coords = getCoords(e);
-    if (!bubble || !coords) return;
+    if (!pos || !bubble || !coords) return;
+
+    clearPending();
 
     if (prefersReducedMotion()) {
+      pos.style.transition = 'none';
       bubble.style.transition = 'none';
-      bubble.style.transform = 'translate(-50%, -50%) scale(0)';
+      bubble.style.transform = 'scale(0)';
+      pos.style.willChange = 'auto';
+      bubble.style.willChange = 'auto';
       return;
     }
 
     const { rect, x, y } = coords;
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    const angle = Math.atan2(y - cy, x - cx);
+    const angle = Math.atan2(y - rect.height / 2, x - rect.width / 2);
     const dist = Math.max(rect.width, rect.height) * 0.65;
-    const exitX = x + Math.cos(angle) * dist;
-    const exitY = y + Math.sin(angle) * dist;
 
-    bubble.style.transition =
-      'transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), left 0.45s cubic-bezier(0.4, 0, 0.2, 1), top 0.45s cubic-bezier(0.4, 0, 0.2, 1)';
-    bubble.style.left = `${exitX}px`;
-    bubble.style.top = `${exitY}px`;
-    bubble.style.transform = 'translate(-50%, -50%) scale(0)';
+    pos.style.transition = 'transform 0.45s cubic-bezier(0.4, 0, 0.2, 1)';
+    bubble.style.transition = 'transform 0.45s cubic-bezier(0.4, 0, 0.2, 1)';
+    pos.style.transform = `translate3d(${x + Math.cos(angle) * dist}px, ${y + Math.sin(angle) * dist}px, 0)`;
+    bubble.style.transform = 'scale(0)';
+
+    leaveTimerRef.current = window.setTimeout(() => {
+      leaveTimerRef.current = null;
+      pos.style.willChange = 'auto';
+      bubble.style.willChange = 'auto';
+    }, 480);
   };
 
   const baseClasses = cn(
@@ -163,14 +195,20 @@ export default function BubbleButton({
   const innerContent = (
     <>
       <span
-        ref={bubbleRef}
+        ref={posRef}
         aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute top-0 left-0 size-[100px] rounded-full will-change-transform',
-          variant === 'outline' && 'bg-foreground',
-        )}
-        style={{ transform: 'translate(-50%, -50%) scale(0)' }}
-      />
+        className="pointer-events-none absolute top-0 left-0 size-0"
+        style={{ transform: 'translate3d(0, 0, 0)' }}
+      >
+        <span
+          ref={bubbleRef}
+          className={cn(
+            'block -mt-[50px] -ml-[50px] size-[100px] rounded-full',
+            variant === 'outline' && 'bg-foreground',
+          )}
+          style={{ transform: 'scale(0)' }}
+        />
+      </span>
       <span className="relative z-10 inline-flex w-full items-center justify-center gap-1.5 transition-colors duration-300">
         {children}
       </span>
