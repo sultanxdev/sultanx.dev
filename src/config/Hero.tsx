@@ -28,6 +28,7 @@ import LinkedIn from '@/components/svgs/LinkedIn';
 import Mail from '@/components/svgs/Mail';
 import X from '@/components/svgs/X';
 import AWS from '@/components/technologies/AWS';
+import Cloudflare from '@/components/technologies/Cloudflare';
 import Docker from '@/components/technologies/Docker';
 import JavaScript from '@/components/technologies/JavaScript';
 import LiveKit from '@/components/technologies/LiveKit';
@@ -52,6 +53,7 @@ export const skillComponents = {
   MongoDB: MongoDB,
   Prisma: Prisma,
   AWS: AWS,
+  Cloudflare: Cloudflare,
   Docker: Docker,
   LiveKit: LiveKit,
   Redis: Redis,
@@ -116,6 +118,11 @@ export const heroConfig = {
       name: 'AWS',
       href: 'https://aws.amazon.com/',
       component: 'AWS',
+    },
+    {
+      name: 'Cloudflare',
+      href: 'https://www.cloudflare.com/',
+      component: 'Cloudflare',
     },
   ],
 
