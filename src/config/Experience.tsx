@@ -27,16 +27,6 @@ function RagIcon() {
   );
 }
 
-function ToolCallingIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="#EC4899" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M8 5c-2 0-2.5 1.5-2.5 3.5V10c0 1-.8 2-1.8 2 1 0 1.8 1 1.8 2v1.5c0 2 .5 3.5 2.5 3.5" />
-      <path d="M16 5c2 0 2.5 1.5 2.5 3.5V10c0 1 .8 2 1.8 2-1 0-1.8 1-1.8 2v1.5c0 2-.5 3.5-2.5 3.5" />
-      <circle cx="12" cy="12" r="2" fill="#EC4899" />
-    </svg>
-  );
-}
-
 function CloudflareWorkersIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
