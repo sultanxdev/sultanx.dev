@@ -107,7 +107,6 @@ export default function Hero() {
                       skillComponents[
                         skill.component as keyof typeof skillComponents
                       ];
-                    const isCloudflare = skill.name === 'Cloudflare';
                     const isLiveKit = skill.name === 'LiveKit / WebRTC';
                     return (
                       <Link
@@ -115,7 +114,7 @@ export default function Hero() {
                         href={skill.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`skill-inner-shadow inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-md border border-black/10 bg-black/[0.02] px-2 py-1.5 text-[11px] leading-none font-semibold whitespace-nowrap text-neutral-800 transition-transform duration-150 hover:-translate-y-0.5 sm:h-auto sm:shrink-0 sm:justify-start sm:px-2.5 sm:py-1 sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200 ${isCloudflare ? 'hidden sm:inline-flex' : ''}`}
+                        className="skill-inner-shadow inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-md border border-black/10 bg-black/[0.02] px-2 py-1.5 text-[11px] leading-none font-semibold whitespace-nowrap text-neutral-800 transition-transform duration-150 hover:-translate-y-0.5 sm:h-auto sm:shrink-0 sm:justify-start sm:px-2.5 sm:py-1 sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200"
                       >
                         {SkillComponent && (
                           <span className="inline-flex size-3.5 shrink-0 items-center justify-center [&>svg]:size-full">
