@@ -81,15 +81,15 @@ export default function Hero() {
                 {heading}
               </h1>
 
-              <p className="text-secondary mt-1.5 flex flex-wrap items-center gap-1.5 text-[0.85rem] font-medium sm:mt-2 sm:gap-2 sm:text-[0.95rem]">
-                <strong className="text-foreground font-semibold">
+              <div className="mt-1.5 flex w-full min-w-0 flex-col items-start gap-1.5 sm:mt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+                <strong className="text-foreground text-[clamp(0.7rem,3.18vw,0.9rem)] leading-tight font-semibold tracking-[-0.02em] whitespace-nowrap sm:text-[0.95rem] sm:tracking-normal">
                   {title}
                 </strong>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-green-500/25 bg-green-500/10 px-2 py-0.5 text-[11px] font-semibold text-green-700 sm:text-xs dark:text-green-400">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-green-500/25 bg-green-500/10 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-green-700 sm:text-xs dark:text-green-400">
                   <span className="size-1.5 animate-pulse rounded-full bg-green-500" />
                   {status}
                 </span>
-              </p>
+              </div>
             </div>
 
             <div className="col-span-2 row-start-3 min-w-0 sm:mt-3.5">
@@ -105,7 +105,7 @@ export default function Hero() {
                   {skills.map((skill) => {
                     const SkillComponent =
                       skillComponents[
-                        skill.component as keyof typeof skillComponents
+                      skill.component as keyof typeof skillComponents
                       ];
                     const isCloudflare = skill.name === 'Cloudflare';
                     const isLiveKit = skill.name === 'LiveKit / WebRTC';

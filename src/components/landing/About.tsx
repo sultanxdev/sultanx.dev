@@ -134,10 +134,10 @@ export default function About() {
       </motion.div>
 
       {/* Main Two-Column Open Layout */}
-      <div className="mt-5 grid grid-cols-1 gap-6 sm:mt-7 sm:grid-cols-[308px_minmax(0,1fr)] sm:items-start sm:gap-9">
+      <div className="mt-5 grid grid-cols-1 gap-6 sm:mt-7 sm:grid-cols-[308px_minmax(0,1fr)] sm:items-stretch sm:gap-9">
         {/* Left Column — Complete, Centered, Static B&W Portrait & Open Social Row */}
-        <div className="flex w-full flex-col gap-3 sm:w-[308px]">
-          <div className="border-border relative mx-auto aspect-square w-full overflow-hidden rounded-[12px] border bg-zinc-100 dark:border-white/12 dark:bg-zinc-950">
+        <div className="flex w-full flex-col gap-3 sm:h-full sm:w-[308px]">
+          <div className="border-border relative mx-auto aspect-[5/6] w-full overflow-hidden rounded-[12px] border bg-zinc-100 sm:aspect-auto sm:min-h-[380px] sm:flex-1 dark:border-white/12 dark:bg-zinc-950">
             <Image
               src={about.image}
               alt={about.name}

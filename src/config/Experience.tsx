@@ -122,11 +122,7 @@ const parsonaTechnologies: Technology[] = [
     href: 'https://parsona.live',
     icon: <RagIcon />,
   },
-  {
-    name: 'Tool Calling',
-    href: 'https://parsona.live',
-    icon: <ToolCallingIcon />,
-  },
+
   {
     name: 'Docker',
     href: 'https://www.docker.com/',
@@ -136,12 +132,12 @@ const parsonaTechnologies: Technology[] = [
     name: 'AWS',
     href: 'https://aws.amazon.com/',
     icon: <AWS />,
-  },
-  {
+  },{
     name: 'Cloudflare',
     href: 'https://workers.cloudflare.com/',
     icon: <CloudflareWorkersIcon />,
   },
+  
 ];
 
 export const experiences: Experience[] = [
